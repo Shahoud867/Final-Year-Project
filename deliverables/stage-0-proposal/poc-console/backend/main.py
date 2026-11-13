@@ -18,6 +18,8 @@ from fastapi.middleware.cors import CORSMiddleware
 from data_loader import load_all
 from scope_data import get_scope
 
+import utils.transport
+import utils.session
 app = FastAPI(title="Granite POC Demo API", version="0.1.0")
 
 app.add_middleware(

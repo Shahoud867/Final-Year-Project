@@ -105,8 +105,9 @@ class Intervention(BaseModel):
     fresh re-execution of the step itself."""
     step_id: str
     patches: dict[str, Any] = Field(default_factory=dict)  # a single atomic field per patch (Spike 8 lesson)
-    # "check": derived from a failed check (ADR-011); "reexecute": no patch, the step runs again (ADR-013)
-    source: Literal["truth", "contract", "user", "check", "reexecute"]
+    # "check": derived from a failed check (ADR-011); "reexecute": no patch, the step runs again (ADR-013);
+    # "suggestion": proposed by a language model (F15) and only trusted once VR-1 confirms it
+    source: Literal["truth", "contract", "user", "check", "reexecute", "suggestion"]
     description: str = ""
     derived_from: list[str] = Field(default_factory=list)  # ids of the checks the values came from
 

@@ -117,3 +117,57 @@ def test_an_intervention_is_either_a_patch_or_a_reexecution() -> None:
     with pytest.raises(ValueError, match="at least one field"):
         Intervention(step_id="s1", source="check")
     assert Intervention(step_id="s1", source="reexecute").reexecute is True
+
+
+def test_no_replay_is_planned_for_a_workflow_granite_cannot_run():
+    from granite_core.checks import CheckDef
+    from granite_core.experiment import plan_intervention, replayable
+    from granite_core.runner import WorkflowDef
+    from granite_core.trace import TraceV1
+
+    trace = TraceV1.model_validate({"run": {"workflow": "other", "task_input": {"x": 2}}, "steps": [
+        {"step_id": "a", "agent": "Adder", "kind": "llm", "outputs": {"y": 5}, "reads": ["task.x"]},
+        {"step_id": "b", "agent": "Writer", "kind": "llm", "outputs": {"t": "5"}, "reads": ["a.y"]}]})
+    check = CheckDef(id="ADD", name="adds two", scope="step", step="a", expression="a.y == task.x + 2")
+    defn = WorkflowDef(key="other", title="Other", steps=[], checks=[check], repairs={}, truth=dict)
+    assert not replayable(defn, trace, "a")
+    assert plan_intervention(defn, trace, "a", allow_reexecute=True) is None
+
+
+# ---- fix suggestion (F15) -------------------------------------------------------------------------------
+
+
+class _Says:
+    def __init__(self, text: str) -> None:
+        self.text = text
+
+    def complete(self, request):  # noqa: ANN001, ANN201
+        from granite_core.llm import Completion
+
+        return Completion(text=self.text, model="test", provider="t", tokens_in=1, tokens_out=1, latency_ms=1,
+                          recorded=False)
+
+
+def _trace():
+    from granite_core.trace import TraceV1
+
+    return TraceV1.model_validate({"run": {"workflow": "w", "task_input": {}}, "steps": [
+        {"step_id": "a", "agent": "A", "kind": "llm", "outputs": {"total": 5.0, "note": "x"}}]})
+
+
+def test_a_well_formed_suggestion_becomes_a_suggestion_intervention():
+    from granite_core.repair import as_intervention, suggest_fix
+
+    s = suggest_fix(_Says('{"field": "total", "value": 7, "reason": "add the missing item"}'), _trace(), "a", [], "m")
+    assert s is not None and s.field == "total" and s.value == 7
+    inter = as_intervention(s)
+    assert inter.source == "suggestion" and inter.patches == {"total": 7} and not inter.reexecute
+
+
+def test_unusable_suggestions_are_refused():
+    from granite_core.repair import suggest_fix
+
+    for text in ["not json", '{"field": "nope", "value": 1}', '{"field": "total", "value": "seven"}',
+                 '{"field": "total", "value": 5.0}', '{"field": "note"}']:
+        assert suggest_fix(_Says(text), _trace(), "a", [], "m") is None, text
+    assert suggest_fix(_Says('{"field": "total", "value": 7}'), _trace(), "zz", [], "m") is None

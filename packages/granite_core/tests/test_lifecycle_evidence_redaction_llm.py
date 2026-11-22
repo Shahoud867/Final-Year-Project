@@ -192,3 +192,39 @@ def test_live_recording_is_really_live_unless_reuse_is_requested(tmp_path) -> No
 
 def test_provider_errors_are_distinct_exception_types() -> None:
     assert issubclass(ProviderUnavailable, Exception) and not issubclass(RecordedMiss, ProviderUnavailable)
+
+
+# ---- redaction vault (FR-SEC-01, D-07) ------------------------------------------------------------------
+
+
+def test_vault_restores_the_originals_exactly() -> None:
+    from granite_core.redaction import Redactor, restore
+
+    rd = Redactor()
+    src = {"task": {"email": "sophia@example.com", "message": "I am sophia@example.com, call 0300-123-4567"}}
+    stored = rd.value(src)
+    assert "sophia" not in str(stored) and stored["task"]["email"] == "<EMAIL_1>"
+    assert restore(stored, rd.vault) == src
+
+
+def test_a_redactor_seeded_with_a_vault_keeps_the_same_tokens() -> None:
+    from granite_core.redaction import Redactor
+
+    first = Redactor()
+    first.text("a@example.com and b@example.com")
+    again = Redactor(first.vault)
+    assert again.text("b@example.com") == "<EMAIL_2>" and again.text("c@example.com") == "<EMAIL_3>"
+
+
+def test_allow_list_keeps_order_payment_and_record_ids() -> None:
+    from granite_core.redaction import redact as r
+
+    s = "order #W1234567890123 paid with credit_card_4111111111111111, run run_0123456789ab"
+    assert r(s) == s
+    assert r("card 4111 1111 1111 1111") == "card <CARD_1>"
+
+
+def test_restore_without_a_vault_changes_nothing() -> None:
+    from granite_core.redaction import restore
+
+    assert restore({"a": "<EMAIL_1>"}, {}) == {"a": "<EMAIL_1>"}

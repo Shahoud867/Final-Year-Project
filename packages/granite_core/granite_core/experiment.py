@@ -49,6 +49,15 @@ class ExperimentRun(BaseModel):
     replays: list[ReplayRecord]
 
 
+def replayable(defn: WorkflowDef, trace: TraceV1, step_id: str) -> bool:
+    """Whether Granite can replay from ``step_id``: the step is in the trace and every step after it is defined."""
+    if trace.step(step_id) is None:
+        return False
+    known = set(defn.step_ids())
+    later = trace.steps[trace.step_index(step_id) + 1:]
+    return all(s.step_id in known for s in later)
+
+
 def plan_intervention(
     defn: WorkflowDef,
     trace: TraceV1,
@@ -58,11 +67,14 @@ def plan_intervention(
 ) -> Intervention | None:
     """What a replay of ``step_id`` would test: a patch derived from the step's failed checks (ADR-011), else from the
     workflow's repair rules. When neither says what the correct value is, ``allow_reexecute`` falls back to a
-    re-execution test of the step (ADR-013); otherwise the answer is ``None``.
+    re-execution test of the step (ADR-013); otherwise the answer is ``None``. It is also ``None`` when the workflow
+    has no definition for a step the replay would have to run (a trace of a system Granite cannot execute).
 
     Only the caller knows whether Granite can run the workflow that produced ``trace`` (an imported trace cannot be
     re-executed), so the fallback is off unless asked for.
     """
+    if not replayable(defn, trace, step_id):
+        return None
     truth: Mapping[str, Callable[..., Any]] = defn.truth()
     found = results if results is not None else evaluate_checks(trace, defn.checks, truth)
     derived = derive_intervention(trace, step_id, defn.checks, found, truth)

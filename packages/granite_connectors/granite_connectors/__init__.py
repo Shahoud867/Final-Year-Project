@@ -11,8 +11,10 @@ from .langfuse import LangfuseClient
 from .mapping import MAPPER_VERSION, Edge, MappedTrace, map_trace
 from .phoenix import PhoenixClient
 from .spans import READS_KEY, STEP_KEY, Profile, SpanRecord
+from .whowhen import WhoWhenCase, WhoWhenLabel, convert
 
 __all__ = [
     "MAPPER_VERSION", "READS_KEY", "STEP_KEY", "ConnectorError", "Edge", "HttpClient", "LangfuseClient",
-    "MappedTrace", "PhoenixClient", "Profile", "SpanRecord", "hex_id", "map_trace", "trace_to_spans",
+    "MappedTrace", "PhoenixClient", "Profile", "SpanRecord", "WhoWhenCase", "WhoWhenLabel", "convert", "hex_id",
+    "map_trace", "trace_to_spans",
 ]

@@ -1,0 +1,41 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "granite-math-crew"
+version = "0.1.0"
+description = "Math Crew: a four-step multi-agent workflow on GSM8K problems, Granite's second system under test."
+requires-python = ">=3.11"
+dependencies = ["granite-core"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "pytest-cov", "ruff", "mypy"]
+
+[tool.setuptools.packages.find]
+include = ["math_crew*"]
+
+[tool.setuptools.package-data]
+math_crew = ["prompts/*.md"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "C90", "UP", "N", "D100", "D101", "D102", "D103", "D104"]
+ignore = ["N818"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["E501", "D", "N"]
+
+[tool.ruff.lint.mccabe]
+max-complexity = 12
+
+[tool.mypy]
+python_version = "3.11"
+strict = true

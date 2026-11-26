@@ -16,7 +16,7 @@ dev = ["pytest>=8", "pytest-cov", "ruff", "mypy"]
 include = ["refund_desk*"]
 
 [tool.setuptools.package-data]
-refund_desk = ["prompts/*.md"]
+refund_desk = ["prompts/*.md", "py.typed"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

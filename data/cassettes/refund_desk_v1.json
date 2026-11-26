@@ -13879,6 +13879,66 @@
     "seed": 1004,
     "temperature": 0.2
    }
+  },
+  "0bded4dfff4d94d80c66389ebf2f25e1db329af9c942da55f47f27b288d58201": {
+   "completion": {
+    "extra": {},
+    "latency_ms": 55983,
+    "model": "llama3.2:3b",
+    "provider": "ollama",
+    "recorded": false,
+    "text": "{\"field\": \"item_names\", \"value\": [\"Luggage Set\", \"Pet Bed\", \"Pet Bed\"], \"reason\": \"The item names should include the quantity for 'Pet Bed' to accurately represent the order.\"}",
+    "tokens_in": 547,
+    "tokens_out": 47
+   },
+   "last_user_message": "Step s1 (Intake, llm).\nInputs: {\"task.message\": \"Please return the Luggage Set and the Pet Bed from order #W1023987.\"}\nOutputs: {\"order_id\": \"#W1023987\", \"item_names\": [\"Luggage Set\", \"Pet Bed\"]}\nFail",
+   "model": "llama3.2:3b",
+   "params": {
+    "json_mode": true,
+    "max_tokens": 300,
+    "seed": 7,
+    "temperature": 0.0
+   }
+  },
+  "afea9cd105fa6d8faf978be879e97e40e4cac7e202c7d1952aad00c7191b4cde": {
+   "completion": {
+    "extra": {},
+    "latency_ms": 66812,
+    "model": "llama3.2:3b",
+    "provider": "ollama",
+    "recorded": false,
+    "text": "{\"field\": \"refund_amount\", \"value\": 662.23, \"reason\": \"The stated refund amount should match the catalogue total of the refunded items.\"}",
+    "tokens_in": 587,
+    "tokens_out": 35
+   },
+   "last_user_message": "Step s5 (Writer, llm).\nInputs: {\"s4.refund_amount\": 662.0, \"s3.refund_method\": \"gift_card_9450778\", \"s3.eligible\": true, \"s3.reason\": \"delivered order owned by the customer\"}\nOutputs: {\"message\": \"Dea",
+   "model": "llama3.2:3b",
+   "params": {
+    "json_mode": true,
+    "max_tokens": 300,
+    "seed": 7,
+    "temperature": 0.0
+   }
+  },
+  "d5cba9b4aa05eaeef8c8b41484790e030156aa78b7defd6dc7644893ad9b29b3": {
+   "completion": {
+    "extra": {},
+    "latency_ms": 80734,
+    "model": "llama3.2:3b",
+    "provider": "ollama",
+    "recorded": false,
+    "text": "{\"field\": \"price\", \"value\": 452.28, \"reason\": \"The price of 'Luggage Set' should be $452.28 to match the catalogue total.\"}",
+    "tokens_in": 711,
+    "tokens_out": 40
+   },
+   "last_user_message": "Step s3 (Policy, code).\nInputs: {\"s2.status\": \"delivered\", \"s2.user_id\": \"sophia_garcia_1101\", \"s2.items\": [{\"item_id\": \"8926329222\", \"name\": \"Luggage Set\", \"price\": 452.03}, {\"item_id\": \"5067898160\",",
+   "model": "llama3.2:3b",
+   "params": {
+    "json_mode": true,
+    "max_tokens": 300,
+    "seed": 7,
+    "temperature": 0.0
+   }
   }
  },
  "format": "granite.cassette/v1",

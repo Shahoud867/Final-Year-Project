@@ -13,6 +13,8 @@ class Base(DeclarativeBase):
     """Declarative base of all tables."""
     pass
 
+SQLITE_BUSY_S = 30.0
+
 
 def make_engine(url: str) -> Engine:
     """Create the engine; for SQLite also create the folder and enable foreign keys and WAL."""
@@ -22,7 +24,12 @@ def make_engine(url: str) -> Engine:
             import os
 
             os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
-        engine = create_engine(url, connect_args={"check_same_thread": False}, pool_pre_ping=True)
+        # A writer waits up to SQLITE_BUSY_S for another writer's transaction instead of failing with "database is
+        # locked" after Python's default 5 s; under load (background jobs plus several users) 5 s was observed to be
+        # too short.
+        engine = create_engine(
+            url, connect_args={"check_same_thread": False, "timeout": SQLITE_BUSY_S}, pool_pre_ping=True
+        )
 
         @event.listens_for(engine, "connect")
         def _pragmas(dbapi_conn, _record):  # type: ignore[no-untyped-def]
@@ -35,9 +42,9 @@ def make_engine(url: str) -> Engine:
     return create_engine(url, pool_pre_ping=True)
 
 
-def make_session_factory(engine: Engine) -> sessionmaker[Session]:
-    """Session factory bound to the engine."""
-    return sessionmaker(engine, expire_on_commit=False)
+def make_session_factory(engine: Engine, redact: bool = False) -> sessionmaker[Session]:
+    """Session factory bound to the engine; ``redact`` tells the services to store redacted copies (FR-SEC-01)."""
+    return sessionmaker(engine, expire_on_commit=False, info={"redact": redact})
 
 
 @contextmanager

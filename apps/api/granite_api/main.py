@@ -22,6 +22,7 @@ from .routes import public, router
 
 MUTATING = {"POST", "PUT", "PATCH", "DELETE"}
 MAX_BODY_BYTES = 256_000  # a task is a few hundred bytes; refuse anything absurd before parsing it
+MAX_IMPORT_BYTES = 4_000_000  # an imported trace file (the largest Who&When log is about 0.35 MB)
 SECURITY_HEADERS = {
     "X-Content-Type-Options": "nosniff",
     "X-Frame-Options": "DENY",
@@ -40,7 +41,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     settings.validate()
     engine = make_engine(settings.db_url)
     Base.metadata.create_all(engine)
-    factory = make_session_factory(engine)
+    factory = make_session_factory(engine, settings.redact)
     recover_interrupted(factory)
     runner = JobRunner(factory, inline=settings.jobs_inline, max_workers=settings.max_workers)
 
@@ -63,8 +64,13 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     async def guard(request: Request, call_next: Callable[[Request], Awaitable[Response]]) -> Response:
         request.state.request_id = uuid.uuid4().hex[:12]
         declared = request.headers.get("content-length", "0")
-        if declared.isdigit() and int(declared) > MAX_BODY_BYTES:
-            return problem(request, 413, "Request too large", f"The body may be at most {MAX_BODY_BYTES} bytes.")
+        cap = MAX_IMPORT_BYTES if request.url.path == "/api/imports" else MAX_BODY_BYTES
+        if declared.isdigit() and int(declared) > cap:
+            return problem(request, 413, "Request too large", f"The body may be at most {cap} bytes.")
+        if "chunked" in request.headers.get("transfer-encoding", "").lower():
+            # A chunked body declares no length, so the cap above could not see it. Browsers and HTTP clients send
+            # JSON with a Content-Length, so nothing legitimate is lost by refusing these.
+            return problem(request, 411, "Length required", "Send the body with a Content-Length header.")
         limit = settings.rate_limit_per_minute
         if limit and request.method in MUTATING and request.url.path.startswith("/api"):
             client = request.client.host if request.client else "unknown"

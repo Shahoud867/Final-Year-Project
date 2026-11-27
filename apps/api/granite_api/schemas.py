@@ -24,12 +24,56 @@ class RunCreate(BaseModel):
     mode: Literal["live", "recorded", "auto"] | None = None
 
 
+class CheckSave(BaseModel):
+    """A check written in the check editor (F3), saved as a new version."""
+    model_config = ConfigDict(extra="forbid")
+
+    check: dict[str, Any]
+    author: str = Field(default="analyst", max_length=80)
+    note: str = Field(default="", max_length=500)
+
+
+class CheckDryRun(BaseModel):
+    """An unsaved check to try on a stored run."""
+    model_config = ConfigDict(extra="forbid")
+
+    check: dict[str, Any]
+    run_id: str = Field(max_length=32)
+
+
+class ImportCreate(BaseModel):
+    """A trace file to import (F10): a Granite Trace v1 document or a Who&When log, with optional extra checks."""
+    model_config = ConfigDict(extra="forbid")
+
+    format: Literal["granite", "whowhen"] = "granite"
+    document: dict[str, Any]
+    checks: list[dict[str, Any]] = Field(default_factory=list, max_length=50)
+    source: str = Field(default="", max_length=80, description="where the file came from, e.g. Hand-Crafted")
+
+
+class ImportOut(BaseModel):
+    """The run an import created and what the analysis found."""
+    run_id: str
+    workflow: str
+    steps: int
+    findings: list[str]
+    replayable: bool
+
+
 class ExperimentCreate(BaseModel):
     """Request to verify a hypothesis."""
     model_config = ConfigDict(extra="forbid")
 
     n: int = Field(default=5, ge=1, le=10, description="replays with the fix applied")
     m: int = Field(default=2, ge=0, le=5, description="control replays without the fix")
+    mode: Literal["live", "recorded", "auto"] | None = None
+    suggestion: dict[str, Any] | None = Field(default=None, description="a suggested fix to verify (F15): field, value")
+
+
+class SuggestCreate(BaseModel):
+    """Ask the model for a fix suggestion (F15)."""
+    model_config = ConfigDict(extra="forbid")
+
     mode: Literal["live", "recorded", "auto"] | None = None
 
 
@@ -245,6 +289,8 @@ class FindingDetail(FindingSummary):
     allowed_actions: list[str]
     investigations: list[InvestigationOut] = []
     can_export_regression: bool = False
+    can_recover: bool = False
+    recovered_run_id: str | None = None
 
 
 class BatchCreate(BaseModel):
@@ -254,7 +300,7 @@ class BatchCreate(BaseModel):
     workflow: str = Field(default="refund_desk", max_length=60)
     faults: list[str] = Field(min_length=1, max_length=10, description="fault names; 'none' adds clean runs")
     task_ids: list[str] | None = Field(default=None, max_length=50,
-                                       description="order ids of example tasks; null means every example task")
+                                       description="ids of example tasks (order or problem ids); null: every one")
     seed: int = Field(default=1, ge=0, le=2_000_000)
     mode: Literal["live", "recorded", "auto"] | None = None
 

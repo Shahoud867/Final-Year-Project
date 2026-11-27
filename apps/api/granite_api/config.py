@@ -37,6 +37,7 @@ class Settings:
     phoenix_api_key: str = ""  # only when the Phoenix server has authentication on
     langfuse_public_key: str = ""
     langfuse_secret_key: str = ""
+    redact: bool = True  # store personal data as tokens, originals in a separate vault (FR-SEC-01)
     extra: dict[str, str] = field(default_factory=dict)
 
     @classmethod
@@ -66,6 +67,7 @@ class Settings:
             phoenix_api_key=env("GRANITE_PHOENIX_API_KEY", ""),
             langfuse_public_key=env("GRANITE_LANGFUSE_PUBLIC_KEY", ""),
             langfuse_secret_key=env("GRANITE_LANGFUSE_SECRET_KEY", ""),
+            redact=_bool("GRANITE_REDACT", True),
         )
 
     def validate(self) -> None:

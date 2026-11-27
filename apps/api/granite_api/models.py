@@ -305,6 +305,47 @@ class TraceLink(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
 
 
+class CheckVersion(Base):
+    """One saved version of a check from the check editor (F3). Versions are append-only; the newest one applies."""
+
+    __tablename__ = "check_versions"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    workflow_key: Mapped[str] = mapped_column(String(60), index=True)
+    check_id: Mapped[str] = mapped_column(String(64), index=True)
+    version: Mapped[int] = mapped_column(Integer)
+    definition: Mapped[dict[str, Any]] = mapped_column(JSON)  # a granite_core CheckDef
+    author: Mapped[str] = mapped_column(String(80), default="analyst")
+    note: Mapped[str] = mapped_column(Text, default="")
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+
+
+class RunCheckSet(Base):
+    """Checks that belong to one run only: those of an imported trace (F10)."""
+
+    __tablename__ = "run_checks"
+    run_id: Mapped[str] = mapped_column(ForeignKey("runs.id"), primary_key=True)
+    checks: Mapped[list[dict[str, Any]]] = mapped_column(JSON, default=list)
+
+
+class RecoveredRun(Base):
+    """The run that results from applying a confirmed correction (F16), linked to its finding."""
+
+    __tablename__ = "recovered_runs"
+    finding_id: Mapped[str] = mapped_column(ForeignKey("findings.id"), primary_key=True)
+    run_id: Mapped[str] = mapped_column(ForeignKey("runs.id"))
+    original_run_id: Mapped[str] = mapped_column(String(32))
+    experiment_id: Mapped[str] = mapped_column(String(32))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+
+
+class RedactionVault(Base):
+    """Original values behind the tokens of one run's stored copy (FR-SEC-01). Never returned by the API."""
+
+    __tablename__ = "redaction_vault"
+    run_id: Mapped[str] = mapped_column(ForeignKey("runs.id"), primary_key=True)
+    entries: Mapped[dict[str, str]] = mapped_column(JSON, default=dict)  # token -> original
+
+
 class AuditLog(Base):
     """Append-only record of who did what (FR-AUD)."""
 

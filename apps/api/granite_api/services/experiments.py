@@ -3,12 +3,12 @@
 from __future__ import annotations
 
 from collections.abc import Callable
+from typing import Any
 
 from granite_core.evidence import EvidenceType
-from granite_core.experiment import ReplayRecord, plan_intervention, run_experiment
+from granite_core.experiment import ReplayRecord, plan_intervention, replayable, run_experiment
 from granite_core.lifecycle import Event
-from granite_core.trace import TraceV1
-from granite_core.verification import RULE_VERSION, RULE_VERSION_RX, ReplayUnavailable, Verdict
+from granite_core.verification import RULE_VERSION, RULE_VERSION_RX, Intervention, ReplayUnavailable, Verdict
 from sqlalchemy.orm import Session, sessionmaker
 
 from ..config import Settings
@@ -17,8 +17,10 @@ from ..errors import ProblemError
 from ..jobs import JobHandle
 from ..llm_factory import build_provider, resolve_mode
 from ..models import Experiment, Finding, Hypothesis, ReplayRow, Run, new_id, now
+from ..registry import registry_entry
 from .common import add_evidence, audit, move
-from .runs import entry_for
+from .definitions import for_run
+from .privacy import protect, stored_trace
 
 BASE_SEED = 1000
 VERDICT_EVENT = {
@@ -39,7 +41,8 @@ def can_reexecute(run: Run) -> bool:
 
 
 def create_experiment(
-    session: Session, settings: Settings, hypothesis_id: str, n: int, m: int, mode: str | None, actor: str
+    session: Session, settings: Settings, hypothesis_id: str, n: int, m: int, mode: str | None, actor: str,
+    suggestion: dict[str, Any] | None = None,
 ) -> Experiment:
     """Validate and queue a verification; refuses a step nothing can test or an illegal state."""
     hyp = session.get(Hypothesis, hypothesis_id)
@@ -48,10 +51,18 @@ def create_experiment(
     finding = session.get(Finding, hyp.finding_id)
     run = session.get(Run, finding.run_id) if finding else None
     assert finding is not None and run is not None and run.trace is not None
-    entry = entry_for(run.workflow_key)
-    defn = entry.build(run.model)
-    trace = TraceV1.model_validate(run.trace)
+    defn = for_run(session, run)
+    trace = stored_trace(session, run)
     planned = plan_intervention(defn, trace, hyp.step_id, allow_reexecute=can_reexecute(run))
+    if suggestion is not None:
+        from .recovery import suggestion_intervention
+
+        step = trace.step(hyp.step_id)
+        if step is None or not replayable(defn, trace, hyp.step_id):
+            raise ProblemError(422, "Cannot be replayed", "Granite cannot run this workflow; nothing can be replayed.")
+        planned = suggestion_intervention(hyp, suggestion)
+        if any(f not in step.outputs for f in planned.patches):
+            raise ProblemError(422, "Unknown field", f"Step '{hyp.step_id}' has no output field with that name.")
     if planned is None:
         why = ("this run was imported, so Granite cannot run the step again" if not can_reexecute(run)
                else "Granite cannot run this step again")
@@ -65,6 +76,7 @@ def create_experiment(
         id=new_id("exp"), hypothesis_id=hyp.id, finding_id=finding.id, status="queued",
         llm_mode=resolve_mode(settings, mode), n=n, m=m, base_seed=BASE_SEED,
         rule_version=RULE_VERSION_RX if planned.reexecute else RULE_VERSION,
+        intervention=planned.model_dump(mode="json") if planned.source == "suggestion" else None,
     )
     session.add(exp)
     session.flush()
@@ -72,14 +84,16 @@ def create_experiment(
     return exp
 
 
-def _store_replay(factory: sessionmaker[Session], exp_id: str, rec: ReplayRecord) -> None:
+def _store_replay(factory: sessionmaker[Session], exp_id: str, run_id: str, rec: ReplayRecord) -> None:
     with session_scope(factory) as s:
+        results, final_output = protect(s, run_id, [[r.model_dump(mode="json") for r in rec.results],
+                                                    rec.trace.run.final_output])
         s.add(ReplayRow(
             experiment_id=exp_id, kind=rec.kind, idx=rec.index, seed=rec.seed, completed=rec.completed,
             passed=None if rec.judgement is None else rec.judgement.passed,
             judgement=None if rec.judgement is None else rec.judgement.model_dump(mode="json"),
-            results=[r.model_dump(mode="json") for r in rec.results],
-            final_output=rec.trace.run.final_output,
+            results=results,
+            final_output=final_output,
         ))
 
 
@@ -96,24 +110,27 @@ def experiment_job(factory: sessionmaker[Session], settings: Settings, exp_id: s
             assert finding is not None
             run = s.get(Run, finding.run_id)
             assert run is not None and run.trace is not None
-            trace = TraceV1.model_validate(run.trace)
-            step_id, n, m, mode, model, workflow = hyp.step_id, exp.n, exp.m, exp.llm_mode, run.model, run.workflow_key
+            trace = stored_trace(s, run)
+            run_id, run_workflow_key = run.id, run.workflow_key
+            step_id, n, m, mode = hyp.step_id, exp.n, exp.m, exp.llm_mode
             targets = [c.check_id for c in run.check_results if c.scope == "outcome" and c.status == "fail"]
             rerun_ok = can_reexecute(run)
-        defn = entry_for(workflow).build(model)
+            defn = for_run(s, run)
+            chosen = Intervention.model_validate(exp.intervention) if exp.intervention else None
         done = 0
 
         def on_replay(rec: ReplayRecord) -> None:
             nonlocal done
             done += 1
-            _store_replay(factory, exp_id, rec)
+            _store_replay(factory, exp_id, run_id, rec)
             handle.progress(done, n + m, f"{rec.kind} {rec.index + 1} finished")
 
+        provider = build_provider(settings, mode, registry_entry(run_workflow_key).cassette)
         handle.progress(0, n + m, "starting replays")
         try:
             result = run_experiment(
-                defn, trace, step_id, build_provider(settings, mode), n, m, targets, BASE_SEED, on_replay,
-                allow_reexecute=rerun_ok,
+                defn, trace, step_id, provider, n, m, targets, BASE_SEED, on_replay,
+                allow_reexecute=rerun_ok, intervention=chosen,
             )
         except ReplayUnavailable as exc:
             _fail(factory, exp_id, str(exc))

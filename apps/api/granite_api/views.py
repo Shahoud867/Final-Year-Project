@@ -11,10 +11,9 @@ from granite_core.lifecycle import Event, FindingStatus, allowed_events, verific
 from granite_core.lineage import edges
 from granite_core.trace import TASK, TraceV1, split_read
 from sqlalchemy import func
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, object_session
 
-from .models import Batch, BatchRun, Evidence, Finding, Investigation, Run
-from .registry import WORKFLOWS
+from .models import Batch, BatchRun, Evidence, Finding, Investigation, RecoveredRun, Run
 from .schemas import (
     BatchOut,
     EvidenceOut,
@@ -30,7 +29,9 @@ from .schemas import (
     RunDetail,
     RunSummary,
 )
+from .services.definitions import for_run
 from .services.experiments import can_reexecute
+from .services.privacy import stored_trace
 from .services.reviews import AWAITING_REVIEW
 
 USER_ACTIONS = {
@@ -135,6 +136,7 @@ def finding_detail(session: Session, f: Finding) -> FindingDetail:
         hypotheses.append(ho)
     ev_rows = sorted(session.query(Evidence).filter(Evidence.finding_id == f.id), key=evidence_sort_key)
     experiments = [experiment_out(e) for h in f.hypotheses for e in h.experiments]
+    recovered = session.get(RecoveredRun, f.id)
     return FindingDetail.model_validate(
         {
             **finding_summary(f).model_dump(),
@@ -148,6 +150,8 @@ def finding_detail(session: Session, f: Finding) -> FindingDetail:
                                session.query(Investigation).filter(Investigation.finding_id == f.id)
                                .order_by(Investigation.created_at)],
             "can_export_regression": any(e.verdict == "confirmed" for h in f.hypotheses for e in h.experiments),
+            "can_recover": any(e.verdict == "confirmed" for h in f.hypotheses for e in h.experiments),
+            "recovered_run_id": recovered.run_id if recovered else None,
         }
     )
 
@@ -158,8 +162,10 @@ def verify_methods(run: Run, step_ids: list[str]) -> dict[str, Literal["patch", 
     can test are left out."""
     if run.trace is None:
         return {}
-    defn = WORKFLOWS[run.workflow_key].build(run.model)
-    trace = TraceV1.model_validate(run.trace)
+    session = object_session(run)
+    assert session is not None
+    defn = for_run(session, run)
+    trace = stored_trace(session, run)  # checks run on the real values, as they did when the run was analysed
     results = evaluate_checks(trace, defn.checks, defn.truth())
     out: dict[str, Literal["patch", "reexecute"]] = {}
     for s in step_ids:

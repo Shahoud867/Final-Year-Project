@@ -12,7 +12,6 @@ from collections.abc import Callable
 from granite_core.experiment import plan_intervention
 from granite_core.investigation import Attempt, VerifyOutcome, check_budget, investigate
 from granite_core.lifecycle import Event, FindingStatus, allowed_events
-from granite_core.trace import TraceV1
 from granite_core.verification import Verdict
 from sqlalchemy.orm import Session, sessionmaker
 
@@ -23,8 +22,9 @@ from ..jobs import JobHandle
 from ..llm_factory import resolve_mode
 from ..models import Experiment, Finding, Investigation, Run, new_id, now
 from .common import audit
+from .definitions import for_run
 from .experiments import can_reexecute, create_experiment, experiment_job
-from .runs import entry_for
+from .privacy import stored_trace
 
 
 def create_investigation(
@@ -80,8 +80,8 @@ def investigation_job(factory: sessionmaker[Session], settings: Settings, inv_id
             assert run is not None and run.trace is not None
             ranked = [(h.id, h.step_id, h.agent) for h in sorted(finding.hypotheses, key=lambda h: h.rank)]
             n, m, budget, mode = inv.n, inv.m, inv.budget, inv.llm_mode
-            defn = entry_for(run.workflow_key).build(run.model)
-            trace = TraceV1.model_validate(run.trace)
+            defn = for_run(s, run)
+            trace = stored_trace(s, run)
             rerun_ok = can_reexecute(run)
         by_step = {step: (hid, agent) for hid, step, agent in ranked}
         attempts: list[dict[str, object]] = []

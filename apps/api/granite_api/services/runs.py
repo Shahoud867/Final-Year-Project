@@ -15,9 +15,11 @@ from ..errors import ProblemError
 from ..jobs import JobHandle
 from ..llm_factory import build_provider, resolve_mode
 from ..models import Project, Run, new_id
-from ..registry import WORKFLOWS, WorkflowEntry
+from ..registry import WorkflowEntry, registry_entry
 from .analysis import persist_outcome
 from .common import audit
+from .definitions import definition
+from .privacy import original_task, protect
 
 RECORDED_HINT = (
     " Recorded mode can only replay the saved example tasks; start Ollama (or set a hosted endpoint) "
@@ -25,12 +27,7 @@ RECORDED_HINT = (
 )
 
 
-def entry_for(key: str) -> WorkflowEntry:
-    """The registry entry of a workflow, or a 404 problem."""
-    entry = WORKFLOWS.get(key)
-    if entry is None:
-        raise ProblemError(404, "Unknown workflow", f"No workflow named '{key}'. Available: {', '.join(WORKFLOWS)}.")
-    return entry
+entry_for = registry_entry  # kept under its old name for the services that import it from here
 
 
 def ensure_project(session: Session, entry: WorkflowEntry) -> Project:
@@ -67,10 +64,11 @@ def create_run(
     run = Run(
         id=new_id("run"), project_id=project.id, workflow_key=entry.key, status="queued",
         llm_mode=resolve_mode(settings, mode), model=settings.model, seed=seed,
-        fault_type=None if fault in (None, "none") else fault, task_input=clean,
+        fault_type=None if fault in (None, "none") else fault, task_input={},
     )
     session.add(run)
     session.flush()
+    run.task_input = protect(session, run.id, clean)
     audit(session, actor, "run_created", "run", run.id, workflow=entry.key, fault=run.fault_type, mode=run.llm_mode)
     return run
 
@@ -84,9 +82,11 @@ def run_job(factory: sessionmaker[Session], settings: Settings, run_id: str) -> 
             assert run is not None
             run.status = "running"
             entry = entry_for(run.workflow_key)
-            mode, task, seed, fault_name, model = run.llm_mode, run.task_input, run.seed, run.fault_type, run.model
-        defn = entry.build(model)
-        provider = build_provider(settings, mode)
+            mode, task, seed = run.llm_mode, original_task(s, run), run.seed
+            fault_name, model = run.fault_type, run.model
+        with session_scope(factory) as s:
+            defn = definition(s, entry.key, model)
+        provider = build_provider(settings, mode, entry.cassette)
         outcome = run_workflow(
             defn, task, provider, fault=entry.make_fault(fault_name), seed=seed, external_id=run_id
         )

@@ -20,8 +20,10 @@ def add_evidence(
     payload: dict[str, Any],
     reproduce: str = "",
 ) -> Evidence:
-    """Hash and store one evidence record."""
-    rec = make_evidence(type_, payload, reproduce)
+    """Hash and store one evidence record (redacted first when redaction is on, so the hash covers what is stored)."""
+    from .privacy import protect
+
+    rec = make_evidence(type_, protect(session, run_id, payload), reproduce)
     row = Evidence(
         id=new_id("ev"),
         run_id=run_id,

@@ -26,6 +26,8 @@ from .schemas import (
     Accepted,
     BatchCreate,
     BatchOut,
+    CheckDryRun,
+    CheckSave,
     ConnectionCreate,
     ConnectionOut,
     EvidenceOut,
@@ -34,6 +36,8 @@ from .schemas import (
     ExportRequest,
     FindingDetail,
     FindingSummary,
+    ImportCreate,
+    ImportOut,
     ImportRequest,
     InvestigationCreate,
     InvestigationOut,
@@ -43,17 +47,22 @@ from .schemas import (
     RunCreate,
     RunDetail,
     RunSummary,
+    SuggestCreate,
     TraceLinkOut,
 )
 from .services import batches as batch_service
+from .services import checks as check_service
 from .services import connections as con_service
 from .services import evaluations as eval_service
 from .services import experiments as exp_service
+from .services import imports as import_service
 from .services import investigations as inv_service
+from .services import recovery as recovery_service
 from .services import reviews as review_service
 from .services import runs as run_service
 from .services.regression import regression_zip
 from .services.report import finding_report
+from .services.report_pdf import markdown_to_pdf
 from .views import (
     batch_out,
     count_by_status,
@@ -123,10 +132,13 @@ def list_workflows(settings: Cfg) -> list[dict[str, Any]]:
     """List the workflows that can be run, with their steps, checks and available faults."""
     out = []
     for e in WORKFLOWS.values():
+        if not e.runnable:
+            continue
         defn = e.build(settings.model)
         out.append(
             {
                 "key": e.key, "title": e.title, "description": e.description, "faults": list(e.fault_types),
+                "example_id": e.example_id,
                 "steps": [{"id": s.step_id, "agent": s.agent, "kind": s.kind, "name": s.name} for s in defn.steps],
                 "checks": [{"id": c.id, "name": c.name, "scope": c.scope, "step": c.step} for c in defn.checks],
             }
@@ -147,6 +159,46 @@ def create_run(body: RunCreate, db: Db, settings: Cfg, jobs: Jobs) -> Accepted:
     db.commit()
     job_id = jobs.submit("run", run.id, run_service.run_job(jobs.factory, settings, run.id))
     return Accepted(job_id=job_id, run_id=run.id)
+
+
+@router.get("/workflows/{key}/checks", tags=["checks"])
+def list_checks(key: str, db: Db) -> dict[str, Any]:
+    """The checks that apply to a workflow now (code or check editor), its steps and its truth functions (F3)."""
+    return check_service.list_checks(db, key)
+
+
+@router.get("/workflows/{key}/checks/{check_id}/versions", tags=["checks"])
+def check_versions(key: str, check_id: str, db: Db) -> list[dict[str, Any]]:
+    """Every saved version of one check, newest first; version 0 is the one in code."""
+    return check_service.versions(db, key, check_id)
+
+
+@router.post("/workflows/{key}/checks", status_code=201, tags=["checks"])
+def save_check(key: str, body: CheckSave, db: Db) -> dict[str, Any]:
+    """Save a check as a new version. It applies to runs, replays and investigations started from now on."""
+    row = check_service.save(db, key, body.check, body.author, body.note)
+    out = {"check_id": row.check_id, "version": row.version, "check": row.definition}
+    db.commit()
+    return out
+
+
+@router.post("/workflows/{key}/checks/dry-run", tags=["checks"])
+def dry_run_check(key: str, body: CheckDryRun, db: Db) -> dict[str, Any]:
+    """Evaluate an unsaved check on a stored run, so its author sees what it would say before saving it."""
+    out = check_service.dry_run(db, key, body.check, body.run_id)
+    db.commit()  # the answer may add a token to the run's redaction vault
+    return out
+
+
+@router.post("/imports", status_code=201, tags=["runs"])
+def import_trace(body: ImportCreate, db: Db) -> ImportOut:
+    """Import a trace file (F10): a Granite Trace v1 document or a Who&When log. It is checked and ranked at once;
+    suspects can be verified by patch replays only when the trace belongs to a workflow Granite can run."""
+    run = import_service.import_document(db, body.format, body.document, body.checks, body.source)
+    out = ImportOut(run_id=run.id, workflow=run.workflow_key, steps=len((run.trace or {}).get("steps", [])),
+                    findings=[f.id for f in run.findings], replayable=WORKFLOWS[run.workflow_key].runnable)
+    db.commit()
+    return out
 
 
 PAGE = 25  # FR-HIS-01: paginated, 25 per page by default
@@ -243,11 +295,15 @@ def get_finding(finding_id: str, db: Db) -> FindingDetail:
 
 
 @router.get("/findings/{finding_id}/report", tags=["findings"], response_model=None)
-def get_report(finding_id: str, db: Db, format: Literal["md", "json"] = "md") -> Response:
-    """The investigation as a document: Markdown for people, JSON (with evidence hashes) for tools."""
+def get_report(finding_id: str, db: Db, format: Literal["md", "json", "pdf"] = "md") -> Response:
+    """The investigation as a document: Markdown or PDF for people, JSON (with evidence hashes) for tools."""
     finding = _finding(db, finding_id)
     if format == "md":
         return PlainTextResponse(finding_report(db, finding), media_type="text/markdown; charset=utf-8")
+    if format == "pdf":
+        pdf = markdown_to_pdf(finding_report(db, finding), f"Granite finding {finding.id}")
+        return Response(pdf, media_type="application/pdf",
+                        headers={"Content-Disposition": f'attachment; filename="granite-{finding.id}.pdf"'})
     run = finding.run
     body = {
         "finding": finding_detail(db, finding).model_dump(mode="json"),
@@ -260,10 +316,31 @@ def get_report(finding_id: str, db: Db, format: Literal["md", "json"] = "md") ->
 @router.post("/hypotheses/{hypothesis_id}/experiments", status_code=202, tags=["verification"])
 def start_experiment(hypothesis_id: str, body: ExperimentCreate, db: Db, settings: Cfg, jobs: Jobs) -> Accepted:
     """Verify a hypothesis with N replays that apply the fix and M controls. Returns a job to poll."""
-    exp = exp_service.create_experiment(db, settings, hypothesis_id, body.n, body.m, body.mode, "analyst")
+    exp = exp_service.create_experiment(db, settings, hypothesis_id, body.n, body.m, body.mode, "analyst",
+                                        body.suggestion)
     db.commit()
     job_id = jobs.submit("experiment", exp.id, exp_service.experiment_job(jobs.factory, settings, exp.id))
     return Accepted(job_id=job_id, experiment_id=exp.id)
+
+
+@router.post("/hypotheses/{hypothesis_id}/suggestions", tags=["verification"])
+def suggest_fix(hypothesis_id: str, body: SuggestCreate, db: Db, settings: Cfg) -> dict[str, Any]:
+    """Ask a language model to propose one corrected output field (F15). Verify it before trusting it."""
+    out = recovery_service.suggest(db, settings, hypothesis_id, body.mode)
+    db.commit()
+    return out
+
+
+@router.post("/findings/{finding_id}/recovery", status_code=201, tags=["verification"])
+def recover_run(finding_id: str, db: Db, settings: Cfg) -> dict[str, Any]:
+    """Apply the confirmed correction and keep the corrected run (F16); calling again returns the same run."""
+    link = recovery_service.recover(db, settings, finding_id)
+    run = db.get(Run, link.run_id)
+    assert run is not None
+    out = {"run_id": link.run_id, "experiment_id": link.experiment_id, "status": run.status,
+           "outcome_checks_failed": sum(1 for c in run.check_results if c.scope == "outcome" and c.status == "fail")}
+    db.commit()
+    return out
 
 
 @router.post("/findings/{finding_id}/investigations", status_code=202, tags=["verification"])

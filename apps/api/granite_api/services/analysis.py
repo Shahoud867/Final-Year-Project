@@ -16,22 +16,26 @@ from sqlalchemy.orm import Session
 
 from ..models import CheckResultRow, FaultInjection, Finding, Hypothesis, Run, new_id
 from .common import add_evidence, audit, move
+from .privacy import protect
 
 
-def _result_row(run_id: str, r: CheckResult) -> CheckResultRow:
+def _result_row(session: Session, run_id: str, r: CheckResult) -> CheckResultRow:
+    observed, expected, message, computation = protect(session, run_id, [r.observed, r.expected, r.message,
+                                                                         r.computation])
     return CheckResultRow(
         run_id=run_id, check_id=r.check_id, check_version=r.check_version, scope=r.scope, step=r.step, type=r.type,
-        severity=r.severity, status=r.status.value, observed=r.observed, expected=r.expected, message=r.message,
-        computation=r.computation,
+        severity=r.severity, status=r.status.value, observed=observed, expected=expected, message=message,
+        computation=computation,
     )
 
 
 def _open_finding(
     session: Session, run: Run, defn: WorkflowDef, trace: TraceV1, results: list[CheckResult], spec: FindingSpec
 ) -> Finding:
+    title, detail = protect(session, run.id, [spec.title, spec.detail])
     finding = Finding(
-        id=new_id("fnd"), run_id=run.id, kind=spec.kind, severity=spec.severity, title=spec.title,
-        detail=spec.detail, check_id=spec.check_id, symptom_step=spec.symptom_step,
+        id=new_id("fnd"), run_id=run.id, kind=spec.kind, severity=spec.severity, title=title,
+        detail=detail, check_id=spec.check_id, symptom_step=spec.symptom_step,
     )
     session.add(finding)
     session.flush()
@@ -56,7 +60,8 @@ def _open_finding(
     for h in hypotheses:
         session.add(Hypothesis(
             id=new_id("hyp"), finding_id=finding.id, rank=h.rank, step_id=h.step_id, agent=h.agent, method=h.method,
-            evidence_kind=h.evidence_kind, score=h.score, rationale=h.rationale, evidence=h.evidence,
+            evidence_kind=h.evidence_kind, score=h.score, rationale=protect(session, run.id, h.rationale),
+            evidence=protect(session, run.id, h.evidence),
         ))
         add_evidence(
             session, run.id, finding.id, EvidenceType.PROVENANCE_PATH,
@@ -66,8 +71,12 @@ def _open_finding(
     if hypotheses:
         move(session, finding, Event.HYPOTHESES_READY)
         top = hypotheses[0]
-        if top.method == "provenance" and plan_intervention(defn, trace, top.step_id, results) is None:
-            move(session, finding, Event.EVIDENCE_SUPPORTED)  # strong provenance evidence, but nothing to replay
+        # Strong provenance evidence with nothing to replay: no patch, and (for an imported run) no re-run test either.
+        # A run Granite executed can still test the suspect by running it again (ADR-013), so it stays open to verify.
+        rerun = run.llm_mode != "imported"
+        if top.method == "provenance" and plan_intervention(defn, trace, top.step_id, results,
+                                                            allow_reexecute=rerun) is None:
+            move(session, finding, Event.EVIDENCE_SUPPORTED)
     return finding
 
 
@@ -83,16 +92,17 @@ def _store_fault(run: Run, fault: FaultRecord | None) -> None:
 def persist_outcome(session: Session, run: Run, defn: WorkflowDef, outcome: RunOutcome) -> list[Finding]:
     """Store a finished run: trace, check results, findings, hypotheses and evidence."""
     trace = outcome.trace
-    doc: dict[str, Any] = trace.model_dump(mode="json")
-    run.trace, run.trace_sha256 = doc, sha256_of(doc)
+    doc: dict[str, Any] = protect(session, run.id, trace.model_dump(mode="json"))
+    run.trace, run.trace_sha256 = doc, sha256_of(doc)  # the hash covers the stored (redacted) document
+    run.task_input = protect(session, run.id, run.task_input)
     run.status = trace.run.status
     run.finished_at = datetime.now(UTC)
     bad = next((s for s in trace.steps if s.error), None)
-    run.error = f"{bad.agent}: {bad.error}" if bad else ""
+    run.error = protect(session, run.id, f"{bad.agent}: {bad.error}") if bad else ""
     _store_fault(run, outcome.fault)
 
     results = evaluate_checks(trace, defn.checks, defn.truth())
-    run.check_results = [_result_row(run.id, r) for r in results]
+    run.check_results = [_result_row(session, run.id, r) for r in results]
     session.flush()
     findings = [_open_finding(session, run, defn, trace, results, spec) for spec in derive_findings(trace, results)]
     audit(session, "system", "run_finished", "run", run.id, status=run.status, findings=len(findings))

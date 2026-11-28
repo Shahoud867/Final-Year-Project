@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import time
 import urllib.request
+from pathlib import Path
 
 from granite_core.llm import Cassette, LLMProvider, RecordedProvider, RecordingProvider
 
@@ -48,10 +49,16 @@ def resolve_mode(settings: Settings, requested: str | None = None) -> str:
     return mode
 
 
-def build_provider(settings: Settings, mode: str) -> LLMProvider:
+def cassette_for(settings: Settings, name: str | None) -> Path:
+    """Each workflow keeps its recorded answers in its own file, next to the configured cassette."""
+    return settings.cassette_path if not name else settings.cassette_path.with_name(name)
+
+
+def build_provider(settings: Settings, mode: str, cassette: str | None = None) -> LLMProvider:
     """Return the provider for a mode: recorded answers, or a live model (optionally recording)."""
+    path = cassette_for(settings, cassette)
     if mode == "recorded":
-        return RecordedProvider(Cassette(settings.cassette_path))
+        return RecordedProvider(Cassette(path))
     live: LLMProvider
     if settings.openai_base_url:
         live = OpenAICompatProvider(
@@ -59,4 +66,4 @@ def build_provider(settings: Settings, mode: str) -> LLMProvider:
         )
     else:
         live = OllamaProvider(settings.ollama_url, timeout=settings.llm_timeout_s or LOCAL_TIMEOUT_S)
-    return RecordingProvider(live, Cassette(settings.cassette_path)) if settings.record_live else live
+    return RecordingProvider(live, Cassette(path)) if settings.record_live else live

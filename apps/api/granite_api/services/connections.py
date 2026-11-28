@@ -124,7 +124,9 @@ def _int(value: Any, default: int) -> int:
 def _store_import(session: Session, conn: Connection, mapped: MappedTrace) -> Run:
     entry = entry_for(conn.workflow_key)
     attrs = mapped.run_attrs
-    defn = entry.build(str(attrs.get("model") or "imported"))
+    from .definitions import definition
+
+    defn = definition(session, entry.key, str(attrs.get("model") or "imported"))
     trace = mapped.trace
     run = Run(
         id=new_id("run"), project_id=ensure_project(session, entry).id, workflow_key=entry.key, status="running",
@@ -180,9 +182,11 @@ def export_run(session: Session, settings: Settings, conn: Connection, run: Run)
     """Send a run's trace to the platform as spans (idempotent) and remember the span of each step."""
     if run.trace is None:
         raise ProblemError(409, "Run has no trace yet", "Wait for the run to finish, then send it.")
-    from granite_core.trace import TraceV1
+    # The platform is the team's own trace store, so the run goes out with its original values (as the workflow would
+    # have sent it); a redacted copy could not be replayed after a round trip.
+    from .privacy import stored_trace
 
-    trace = TraceV1.model_validate(run.trace)
+    trace = stored_trace(session, run)
     spans = trace_to_spans(trace, run.id, {"seed": run.seed, "model": run.model, "mode": run.llm_mode,
                                            "fault": run.fault_type})
     client = client_for(conn, settings)

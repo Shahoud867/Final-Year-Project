@@ -6,10 +6,12 @@ import io
 import zipfile
 
 from granite_core.regression import RegressionCase, render_pytest, safe_name
+from sqlalchemy.orm import object_session
 
 from ..errors import ProblemError
 from ..models import Finding
 from ..registry import WORKFLOWS
+from .privacy import original, original_task
 
 README = """Granite regression test for finding {finding}
 
@@ -36,11 +38,13 @@ def build_case(f: Finding) -> RegressionCase:
     if run.trace is None or not run.trace_sha256:
         raise ProblemError(409, "No trace", "The run behind this finding has no stored trace.")
     entry = WORKFLOWS[run.workflow_key]
+    s = object_session(f)
+    assert s is not None  # the regression test re-runs the workflow, so it needs the real task (not the tokens)
     return RegressionCase(
         finding_id=f.id, title=f.title, workflow=run.workflow_key, workflow_module=entry.module, model=run.model,
-        seed=run.seed, task_input=dict(run.task_input), target_checks=[f.check_id] if f.check_id else [],
+        seed=run.seed, task_input=original_task(s, run), target_checks=[f.check_id] if f.check_id else [],
         origin_step=hyp.step_id, origin_agent=hyp.agent, intervention=exp.intervention or {},
-        verdict=exp.summary or {}, trace_sha256=run.trace_sha256, failing_trace=run.trace,
+        verdict=exp.summary or {}, trace_sha256=run.trace_sha256, failing_trace=original(s, run.id, run.trace),
     )
 
 

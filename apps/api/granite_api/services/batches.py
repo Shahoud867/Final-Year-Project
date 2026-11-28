@@ -40,11 +40,11 @@ def create_batch(
     examples = entry.examples()
     if task_ids is not None:
         wanted = list(dict.fromkeys(task_ids))
-        known = {t["order_id"] for t in examples}
+        known = {t[entry.example_id] for t in examples}
         missing = [t for t in wanted if t not in known]
         if missing:
             raise ProblemError(422, "Unknown task", f"Not an example task: {', '.join(missing)}.")
-        examples = [t for t in examples if t["order_id"] in wanted]
+        examples = [t for t in examples if t[entry.example_id] in wanted]
     if not examples:
         raise ProblemError(422, "No tasks", "Choose at least one task.")
     total = len(examples) * len(ordered)
@@ -56,7 +56,7 @@ def create_batch(
     session.flush()
     position = 0
     for task in examples:
-        clean = {k: task[k] for k in ("message", "email", "order_id")}
+        clean = {k: task[k] for k in entry.task_fields}
         for fault in ordered:
             run = create_run(session, settings, entry.key, clean, None if fault == "none" else fault, seed,
                              batch.llm_mode, actor)

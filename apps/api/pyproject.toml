@@ -10,15 +10,19 @@ requires-python = ">=3.11"
 dependencies = [
   "granite-core",
   "granite-refund-desk",
+  "granite-math-crew",
+  "granite-sdk[langgraph]",
+  "granite-refund-desk-langgraph",
   "granite-connectors",
   "fastapi>=0.110",
   "uvicorn>=0.29",
   "sqlalchemy>=2.0",
   "pydantic>=2.8",
+  "reportlab>=4.0",
 ]
 
 [project.optional-dependencies]
-dev = ["pytest>=8", "pytest-cov", "httpx", "ruff", "mypy", "bandit", "pip-audit"]
+dev = ["pytest>=8", "pytest-cov", "httpx", "ruff", "mypy", "bandit", "pip-audit", "pypdf"]
 
 [tool.setuptools.packages.find]
 include = ["granite_api*"]
@@ -47,5 +51,9 @@ max-complexity = 12
 [tool.mypy]
 python_version = "3.11"
 strict = true
-mypy_path = "../../packages/granite_core:../../packages/granite_connectors:../../workflows/refund_desk"
+mypy_path = "../../packages/granite_core:../../packages/granite_connectors:../../packages/granite_sdk:../../workflows/refund_desk:../../workflows/math_crew:../../workflows/refund_desk_langgraph"
 plugins = ["pydantic.mypy"]
+
+[[tool.mypy.overrides]]
+module = ["reportlab.*", "langgraph.*"]
+ignore_missing_imports = true

@@ -36,6 +36,8 @@ def list_evaluations(directory: Path) -> list[dict[str, Any]]:
     out = []
     for path in _files(directory):
         data = _read(path)
+        if "meta" not in data:  # a study in another format (benchmark v2 is reported in Markdown only)
+            continue
         meta = data.get("meta", {})
         expected_runs = meta.get("n_tasks", 0) * (1 + len(meta.get("faults", [])))
         out.append({

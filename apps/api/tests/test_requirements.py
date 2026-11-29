@@ -99,7 +99,8 @@ def test_fr_rep_01_report_is_available_as_markdown_and_json_with_evidence_hashes
     assert doc["run"]["trace_sha256"] == run["trace_sha256"] and doc["finding"]["status"] == "confirmed"
     for ev in doc["finding"]["evidence"]:
         assert client.get(f"/api/evidence/{ev['id']}").json()["sha256"] == ev["sha256"] and ev["sha256"] in md
-    assert client.get(f"/api/findings/{finding['id']}/report", params={"format": "pdf"}).status_code == 422
+    pdf = client.get(f"/api/findings/{finding['id']}/report", params={"format": "pdf"})  # F8: PDF added
+    assert pdf.status_code == 200 and pdf.content.startswith(b"%PDF")
 
 
 def test_fr_his_01_runs_and_findings_can_be_filtered_searched_and_paged(client, example):

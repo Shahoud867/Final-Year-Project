@@ -125,6 +125,11 @@ class TestSecurity:
         r = client.post("/api/runs", content=b"{" + b" " * 300_000 + b"}", headers={"Content-Type": "application/json"})
         assert r.status_code == 413 and r.json()["title"] == "Request too large"
 
+    def test_a_body_without_a_declared_length_cannot_slip_past_the_size_cap(self, client):
+        chunks = (b"{" if i == 0 else b" " for i in range(300))  # streamed: sent chunked, no Content-Length
+        r = client.post("/api/runs", content=chunks, headers={"Content-Type": "application/json"})
+        assert r.status_code == 411 and r.json()["title"] == "Length required"
+
     def test_rate_limit_applies_to_changes_not_reads(self, make_client, example):
         c = make_client(rate_limit_per_minute=3)
         codes = [post_run(c, {"task_input": {**example, "email": "bad"}}).status_code for _ in range(4)]
@@ -308,3 +313,14 @@ def test_field_messages_are_plain_sentences(client, example):
     r = post_run(client, {"task_input": {**example, "message": "hi", "order_id": "12"}})
     messages = {e["field"]: e["message"] for e in r.json()["errors"]}
     assert messages == {"message": "Enter at least 3 characters", "order_id": "Must look like #W1234567"}
+
+
+def test_sqlite_writers_wait_for_a_busy_database_instead_of_failing(tmp_path):
+    """A second writer waits for the first one's transaction (busy timeout) rather than failing after 5 s."""
+    from granite_api.db import SQLITE_BUSY_S
+
+    engine = make_engine(f"sqlite:///{(tmp_path / 'busy.db').as_posix()}")
+    with engine.connect() as conn:
+        busy_ms = conn.exec_driver_sql("PRAGMA busy_timeout").scalar()
+    assert busy_ms == int(SQLITE_BUSY_S * 1000)
+    assert SQLITE_BUSY_S >= 30

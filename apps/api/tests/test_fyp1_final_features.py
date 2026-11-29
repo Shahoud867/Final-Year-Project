@@ -110,3 +110,27 @@ def test_new_faults_are_offered_and_runnable_in_the_catalogue(client, example):
     assert set(wf["faults"]) == {"stale_price", "dropped_item", "handoff_drift"}
     run = start_run(client, example, "stale_price")["run"]
     assert run["injected_fault"]["fault_type"] == "stale_price"
+
+
+class TestPdfReport:
+    def test_finding_report_downloads_as_a_pdf_with_the_same_content(self, client, example):
+        finding = open_finding(client, example)
+        client.post(f"/api/findings/{finding['id']}/investigations", json={})
+        r = client.get(f"/api/findings/{finding['id']}/report", params={"format": "pdf"})
+        assert r.status_code == 200 and r.headers["content-type"] == "application/pdf"
+        assert r.content.startswith(b"%PDF") and f"granite-{finding['id']}.pdf" in r.headers["content-disposition"]
+        import io
+
+        from pypdf import PdfReader  # BSD licence; reads the text back
+
+        text = "".join(page.extract_text() for page in PdfReader(io.BytesIO(r.content)).pages)
+        assert finding["id"] in text and "Order Lookup" in text and "confirmed" in text.lower()
+        assert example["email"] not in text and "<EMAIL_1>" in text
+
+
+def test_the_evaluation_page_skips_result_files_in_another_format(make_client, tmp_path):
+    import json as _json
+
+    (tmp_path / "2026-12-05_benchmark-v2-run2.json").write_text(_json.dumps({"protocol": "x", "rows": []}))
+    client = make_client(eval_dir=tmp_path)
+    assert client.get("/api/evaluations").json() == []

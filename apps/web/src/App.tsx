@@ -1,10 +1,11 @@
-import { BookOpen, ChevronRight, FileCode2, FlaskConical, GitBranch, GitCommitHorizontal, Inbox, Moon, PlugZap, Plus, ShieldCheck, Sigma, Sun, Workflow } from "lucide-react";
+import { BookOpen, ChevronRight, FileCode2, FlaskConical, GitBranch, GitCommitHorizontal, Inbox, ListChecks, Moon, PlugZap, Plus, ShieldCheck, Sigma, Sun, Workflow } from "lucide-react";
 import { useEffect, useState } from "react";
 import { api, getToken, setToken } from "./api";
 import { BrandMark, Card, ModeBadge } from "./components/ui";
 import type { Icon } from "./components/ui";
 import { BUILD, commitUrl, repoUrl } from "./delivery";
 import { useLoad, useRoute, useTheme } from "./hooks";
+import { Checks } from "./pages/Checks";
 import { Connections } from "./pages/Connections";
 import { Evaluation } from "./pages/Evaluation";
 import { Evidence } from "./pages/Evidence";
@@ -26,6 +27,7 @@ const NAV: NavItem[] = [
   { route: "lab", href: "#/lab", label: "Fault Lab", icon: FlaskConical },
   { route: "evaluation", href: "#/evaluation", label: "Evaluation", icon: Sigma },
   { route: "connections", href: "#/connections", label: "Connections", icon: PlugZap },
+  { route: "checks", href: "#/checks", label: "Checks", icon: ListChecks },
 ];
 const HELP: NavItem[] = [
   { route: "guide", href: "#/guide", label: "How it works", icon: BookOpen },
@@ -33,7 +35,7 @@ const HELP: NavItem[] = [
 ];
 const SECTION: Record<string, string> = {
   "": "Inbox", findings: "Inbox", runs: "Runs", new: "New run", lab: "Fault Lab", evaluation: "Evaluation",
-  connections: "Connections", guide: "How it works", evidence: "Why Granite", styleguide: "Style guide",
+  connections: "Connections", checks: "Checks", guide: "How it works", evidence: "Why Granite", styleguide: "Style guide",
 };
 /** The style guide renders every component in every state; it ships only in development or when the build asks for it. */
 const STYLEGUIDE = import.meta.env.DEV || import.meta.env.VITE_STYLEGUIDE === "1";
@@ -102,6 +104,7 @@ export default function App() {
   else if (page === "lab") view = <Lab />;
   else if (page === "evaluation") view = <Evaluation />;
   else if (page === "connections") view = <Connections />;
+  else if (page === "checks") view = <Checks />;
   else if (page === "guide") view = <Guide />;
   else if (page === "evidence") view = <Evidence />;
   else if (page === "runs" && id) view = <RunDetail id={id} key={id} />;

@@ -4,8 +4,9 @@ export type Status = "ok" | "failed" | "error";
 
 export interface Step { id: string; agent: string; kind: string; name: string }
 export interface CheckDef { id: string; name: string; scope: string; step: string }
-export interface Workflow { key: string; title: string; description: string; faults: string[]; steps: Step[]; checks: CheckDef[] }
-export interface Example { order_id: string; email: string; message: string; label: string }
+export interface Workflow { key: string; title: string; description: string; faults: string[]; steps: Step[]; checks: CheckDef[]; example_id?: string }
+/** An example task: Refund Desk examples carry order_id, email and message; Math Crew examples problem_id and question. */
+export interface Example { order_id: string; email: string; message: string; label: string; problem_id?: string; question?: string }
 export interface TaskInput { message: string; email: string; order_id: string }
 
 /** The suspect a finding leads with (confirmed by replay, else first-ranked) and its latest replay counts. */
@@ -157,7 +158,20 @@ export interface Evidence {
 export interface FindingDetail extends FindingSummary {
   detail: string; hypotheses: Hypothesis[]; experiments: Experiment[]; reviews: Review[]; evidence: Evidence[];
   allowed_actions: string[]; investigations?: Investigation[]; can_export_regression?: boolean;
+  can_recover?: boolean; recovered_run_id?: string | null;
 }
+/** A fix a language model proposed for a suspect step (F15); trusted only once replays confirm it. */
+export interface Suggestion { step_id: string; field: string; value: unknown; reason: string; model: string; mode: string; hypothesis_id: string }
+export interface Recovery { run_id: string; experiment_id: string; status: string; outcome_checks_failed: number }
+/** A check as written in the check editor (F3). */
+export interface EditableCheck {
+  id: string; name: string; type?: string; scope: "outcome" | "step"; step: string; expression: string;
+  tolerance?: number; severity?: string; enabled?: boolean; version?: number; description?: string;
+}
+export interface CheckList { workflow: string; checks: { check: EditableCheck; origin: "code" | "editor"; in_code: boolean }[]; steps: { id: string; agent: string }[]; truth_functions: string[] }
+export interface CheckVersionRow { version: number; check: EditableCheck; author: string; note: string; created_at: string | null }
+export interface DryRun { check_id: string; status: string; observed: unknown; expected: unknown; message: string; computation?: Record<string, unknown> }
+export interface FileImportResult { run_id: string; workflow: string; steps: number; findings: string[]; replayable: boolean }
 export interface Job {
   id: string; status: string; progress_done: number; progress_total: number; message: string;
   kind?: string; target_id?: string; created_at?: string; finished_at?: string | null;

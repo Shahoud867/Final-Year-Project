@@ -1,7 +1,7 @@
 import type {
   Batch, Connection, Evaluation, EvaluationSummary, Example, Experiment, ExportResult, FindingCounts, FindingDetail,
   FindingSummary, Graph, Health, ImportResult, Investigation, Job, RunDetail, RunSummary, TaskInput, TraceLink, Workflow,
-  WriteBackResult,
+  WriteBackResult, Suggestion, Recovery, CheckList, CheckVersionRow, DryRun, EditableCheck, FileImportResult,
 } from "./types";
 
 /** An error from the API, already phrased for a person (RFC 7807 problem body). */
@@ -68,7 +68,7 @@ export function qs(params: Record<string, string | number | undefined>): string 
   return u.toString();
 }
 
-export interface RunRequest { task_input: TaskInput; fault: string | null; mode?: string; seed?: number }
+export interface RunRequest { task_input: TaskInput | Record<string, string>; fault: string | null; mode?: string; seed?: number; workflow?: string }
 
 /** Fetch the regression-test zip of a confirmed finding and hand it to the browser as a download. */
 export async function downloadRegression(id: string): Promise<void> {
@@ -89,6 +89,21 @@ export async function downloadRegression(id: string): Promise<void> {
   URL.revokeObjectURL(url);
 }
 
+/** Fetch the finding report as PDF (F8) and hand it to the browser as a download. */
+export async function downloadPdf(id: string): Promise<void> {
+  const token = getToken();
+  let res: Response;
+  try {
+    res = await fetch(`/api/findings/${id}/report?format=pdf`, { headers: token ? { Authorization: `Bearer ${token}` } : {} });
+  } catch {
+    throw new ApiError("Cannot reach the Granite server. Is it running?", 0);
+  }
+  if (!res.ok) throw new ApiError(`The PDF could not be made (${res.status})`, res.status);
+  const url = URL.createObjectURL(await res.blob());
+  Object.assign(document.createElement("a"), { href: url, download: `granite-${id}.pdf` }).click();
+  URL.revokeObjectURL(url);
+}
+
 /** Fetch a finding report and hand it to the browser as a file download. */
 export async function downloadReport(id: string, format: "md" | "json" = "md"): Promise<void> {
   const body = await request<unknown>(`/findings/${id}/report?format=${format}`);
@@ -103,6 +118,19 @@ export const api = {
   workflows: () => request<Workflow[]>("/workflows"),
   examples: (key: string) => request<Example[]>(`/workflows/${key}/examples`),
   createRun: (body: RunRequest) => post<{ run_id: string; job_id: string }>("/runs", { workflow: "refund_desk", ...body }),
+  importFile: (body: { format: "granite" | "whowhen"; document: unknown; checks?: unknown[]; source?: string }) =>
+    post<FileImportResult>("/imports", body),
+  checks: (workflow: string) => request<CheckList>(`/workflows/${workflow}/checks`),
+  checkVersions: (workflow: string, id: string) => request<CheckVersionRow[]>(`/workflows/${workflow}/checks/${encodeURIComponent(id)}/versions`),
+  saveCheck: (workflow: string, check: EditableCheck, note: string, author = "analyst") =>
+    post<{ check_id: string; version: number }>(`/workflows/${workflow}/checks`, { check, note, author }),
+  dryRunCheck: (workflow: string, check: EditableCheck, runId: string) =>
+    post<DryRun>(`/workflows/${workflow}/checks/dry-run`, { check, run_id: runId }),
+  suggest: (hypothesisId: string) => post<Suggestion>(`/hypotheses/${hypothesisId}/suggestions`, {}),
+  verifySuggestion: (hypothesisId: string, s: Suggestion) =>
+    post<{ job_id: string; experiment_id: string }>(`/hypotheses/${hypothesisId}/experiments`,
+      { n: 5, m: 2, suggestion: { field: s.field, value: s.value, reason: s.reason } }),
+  recover: (findingId: string) => post<Recovery>(`/findings/${findingId}/recovery`, {}),
   runs: (f: RunFilter | string = {}) => {
     const filter = typeof f === "string" ? { q: f } : f;
     return request<RunSummary[]>(`/runs?${qs({ ...filter, limit: filter.limit ?? PAGE })}`);
@@ -121,7 +149,7 @@ export const api = {
   investigate: (findingId: string, body: { n: number; m: number; budget: number }) =>
     post<{ job_id: string; investigation_id: string }>(`/findings/${findingId}/investigations`, body),
   investigation: (id: string) => request<Investigation>(`/investigations/${id}`),
-  createBatch: (body: { faults: string[]; task_ids: string[] | null; mode?: LlmMode; seed?: number }) =>
+  createBatch: (body: { faults: string[]; task_ids: string[] | null; mode?: LlmMode; seed?: number; workflow?: string }) =>
     post<{ job_id: string; batch_id: string }>("/batches", { workflow: "refund_desk", ...body }),
   batches: () => request<Batch[]>("/batches"),
   batch: (id: string) => request<Batch>(`/batches/${id}`),

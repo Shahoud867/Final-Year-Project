@@ -14,7 +14,7 @@ describe("application shell", () => {
     window.location.hash = "#/evidence";
     render(<App />);
     const nav = screen.getByRole("navigation", { name: "Main" });
-    expect(within(nav).getAllByRole("link").map((a) => a.textContent)).toEqual(["Inbox", "Runs", "Fault Lab", "Evaluation", "Connections", "How it works", "Why Granite"]);
+    expect(within(nav).getAllByRole("link").map((a) => a.textContent)).toEqual(["Inbox", "Runs", "Fault Lab", "Evaluation", "Connections", "Checks", "How it works", "Why Granite"]);
     expect(within(within(nav).getByRole("group", { name: "Help" })).getAllByRole("link").map((a) => a.textContent)).toEqual(["How it works", "Why Granite"]);
     expect(within(nav).getByRole("link", { name: "Why Granite" })).toHaveAttribute("aria-current", "page");
     expect(within(nav).getByRole("link", { name: "Inbox" })).not.toHaveAttribute("aria-current");

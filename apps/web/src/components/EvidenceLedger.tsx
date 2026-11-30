@@ -1,6 +1,6 @@
-import { Download, Eye, FileJson, Fingerprint } from "lucide-react";
+import { Download, Eye, FileJson, FileText, Fingerprint } from "lucide-react";
 import { useState } from "react";
-import { ApiError, downloadReport } from "../api";
+import { ApiError, downloadPdf, downloadReport } from "../api";
 import { evidenceType, when } from "../format";
 import type { Evidence, FindingDetail } from "../types";
 import { Badge, Card, ErrorBox, Hash, InfoTip, JsonView, KV, Drawer, Notice } from "./ui";
@@ -8,9 +8,9 @@ import { Badge, Card, ErrorBox, Hash, InfoTip, JsonView, KV, Drawer, Notice } fr
 /** Download the finding's report as Markdown or JSON; the server's own error is shown if it cannot be built. */
 export function ReportButtons({ id }: { id: string }) {
   const [error, setError] = useState("");
-  async function download(format: "md" | "json") {
+  async function download(format: "md" | "json" | "pdf") {
     setError("");
-    try { await downloadReport(id, format); }
+    try { await (format === "pdf" ? downloadPdf(id) : downloadReport(id, format)); }
     catch (e) { setError(e instanceof ApiError ? e.message : "Could not create the report."); }
   }
   return (
@@ -18,6 +18,7 @@ export function ReportButtons({ id }: { id: string }) {
       <span className="row tight">
         <button type="button" className="btn sm" onClick={() => download("md")}><Download size={13} aria-hidden="true" />Download report (.md)</button>
         <button type="button" className="btn sm" onClick={() => download("json")}><FileJson size={13} aria-hidden="true" />Report (.json)</button>
+        <button type="button" className="btn sm" onClick={() => download("pdf")}><FileText size={13} aria-hidden="true" />Report (.pdf)</button>
       </span>
       <ErrorBox message={error} />
     </>

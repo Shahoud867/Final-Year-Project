@@ -1,6 +1,7 @@
 import { Download, PlugZap, Plus } from "lucide-react";
 import { useState } from "react";
 import { ApiError, api } from "../api";
+import { ImportFile } from "../components/ImportFile";
 import { Badge, Card, Chip, Empty, ErrorBox, Field, Loading, Notice, PageHeader, Segmented, describe } from "../components/ui";
 import { when } from "../format";
 import { useLoad } from "../hooks";
@@ -157,6 +158,7 @@ export function Connections() {
         : !list.data?.length ? <Empty title="No connections yet">Add Phoenix or Langfuse below. On a run page, “Send to” puts that run into the platform.</Empty>
           : list.data.map((c) => <ConnectionRow key={c.id} c={c} onChange={list.reload} />)}
       <AddConnection onAdded={list.reload} />
+      <ImportFile />
     </div>
   );
 }

@@ -103,3 +103,7 @@ hr { border: 0; border-top: 1px solid var(--line); margin: var(--s-3) 0; }
 @media (prefers-contrast: more) {
   :root { --text-2: var(--text); --text-3: var(--text); --line: var(--line-strong); }
 }
+
+/* Two equal columns that stack on narrow screens (check editor). */
+.grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: var(--s-4); align-items: start; }
+.plain { list-style: none; margin: 0; padding: 0; }

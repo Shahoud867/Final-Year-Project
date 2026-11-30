@@ -55,7 +55,10 @@ function guidance(e: ApiError): string {
 }
 
 export function NewRun() {
-  const examples = useLoad(() => api.examples("refund_desk"), []);
+  const [wfKey, setWfKey] = useState("refund_desk");
+  const isMath = wfKey === "math_crew";
+  const [problem, setProblem] = useState("");
+  const examples = useLoad(() => api.examples(wfKey), [wfKey]);
   const workflows = useLoad(() => api.workflows(), []);
   const health = useLoad(() => api.health(), []);
   const [task, setTask] = useState<TaskInput>(EMPTY);
@@ -80,10 +83,10 @@ export function NewRun() {
     return () => clearInterval(timer);
   }, [busy]);
 
-  const workflow = workflows.data?.find((w) => w.key === "refund_desk") ?? workflows.data?.[0] ?? null;
+  const workflow = workflows.data?.find((w) => w.key === wfKey) ?? workflows.data?.[0] ?? null;
   const faults = workflow?.faults ?? (fault !== "none" ? [fault] : []);
   const seedOk = Number.isInteger(seed) && seed >= 0 && seed <= SEED_MAX;
-  const body = { workflow: "refund_desk", task_input: task, fault: fault === "none" ? null : fault, seed, mode };
+  const body = { workflow: wfKey, task_input: task, fault: fault === "none" ? null : fault, seed, mode };
   const liveDown = mode === "live" && health.data ? !health.data.live_model_reachable : false;
 
   const edit = (k: keyof TaskInput) => (e: { target: { value: string } }) => {
@@ -139,6 +142,16 @@ export function NewRun() {
   async function submit(e: FormEvent) {
     e.preventDefault();
     if (view === "json" && jsonError) return;
+    if (isMath) {
+      if (!problem) { setError("Choose a problem."); return; }
+      setBusy(true); setError(""); setJob(null); setElapsed(0);
+      try {
+        const { run_id, job_id } = await api.createRun({ workflow: wfKey, task_input: { problem_id: problem }, fault: fault === "none" ? null : fault, mode, seed });
+        await waitForJob(job_id, setJob);
+        window.location.hash = `#/runs/${run_id}`;
+      } catch (err) { setError(err instanceof ApiError ? err.message : "Something went wrong."); setHint(err instanceof ApiError ? guidance(err) : ""); setBusy(false); }
+      return;
+    }
     const problems: Record<string, string> = { ...validateTask(task) };
     if (!seedOk) problems.seed = `Use a whole number from 0 to ${SEED_MAX.toLocaleString("en-US")}`;
     setHint("");
@@ -149,7 +162,7 @@ export function NewRun() {
     }
     setBusy(true); setError(""); setFields({}); setJob(null); setElapsed(0);
     try {
-      const { run_id, job_id } = await api.createRun({ task_input: task, fault: fault === "none" ? null : fault, mode, seed });
+      const { run_id, job_id } = await api.createRun({ workflow: wfKey, task_input: task, fault: fault === "none" ? null : fault, mode, seed });
       await waitForJob(job_id, setJob);
       window.location.hash = `#/runs/${run_id}`;
     } catch (err) {
@@ -171,9 +184,32 @@ export function NewRun() {
   const fieldsInJson = view === "json" ? Object.entries(fields) : [];
   return (
     <div className="page studio">
-      <PageHeader title="New run" sub="Run the Refund Desk on one request, with or without an injected fault." />
+      <PageHeader title="New run" sub="Run a workflow on one task, with or without an injected fault." />
+      <div className="row">
+        <label htmlFor="wf" className="small">Workflow</label>
+        <select id="wf" value={wfKey} disabled={busy} onChange={(e) => {
+          const next = e.target.value; setWfKey(next); setProblem(""); setError(""); setFields({});
+          const offered = workflows.data?.find((w) => w.key === next)?.faults ?? [];
+          setFault(offered.includes(fault) ? fault : offered[0] ?? "none"); if (next === "math_crew") setView("form");
+        }}>
+          {(workflows.data ?? [{ key: "refund_desk", title: "Refund Desk" }]).map((w) => <option key={w.key} value={w.key}>{w.title}</option>)}
+        </select>
+        {workflow ? <span className="small muted">{workflow.description}</span> : null}
+      </div>
       <div className="studio-cols">
         <form className="studio-form" onSubmit={submit} noValidate>
+          {isMath ? (
+            <Card title="1. Problem" sub="a GSM8K word problem; the reference answer is the source of truth">
+              <Field id="problem" label="Problem" hint="Recorded mode can run the problems whose answers were saved.">
+                <select id="problem" value={problem} disabled={busy || !examples.data} onChange={(e) => setProblem(e.target.value)} aria-describedby="problem-hint">
+                  <option value="" disabled>{examples.loading ? "Loading problems…" : "Choose…"}</option>
+                  {examples.data?.map((ex) => <option key={ex.problem_id} value={ex.problem_id}>{ex.label}</option>)}
+                </select>
+              </Field>
+              {problem ? <p className="small">{examples.data?.find((e) => e.problem_id === problem)?.question}</p> : null}
+              <ErrorBox message={examples.error} onRetry={examples.reload} />
+            </Card>
+          ) : <>
           <Card title="1. Scenario" sub="expected results were verified in recorded mode">
             <div className="studio-scns" role="radiogroup" aria-label="Scenario">
               {SCENARIOS.map((s) => {
@@ -225,8 +261,9 @@ export function NewRun() {
               </Field>
             )}
           </Card>
+          </>}
 
-          <Card title="3. Fault and execution">
+          <Card title={isMath ? "2. Fault and execution" : "3. Fault and execution"}>
             <div className="studio-two">
               <Field id="fault" label="Inject a fault" hint={fault === "none" ? "A clean run: the baseline that must raise no finding." : FAULT_INFO[fault]?.text ?? "No description is available for this fault."}>
                 <select id="fault" value={fault} disabled={busy} onChange={(e) => { setFault(e.target.value); setScenario("custom"); }} aria-describedby="fault-hint">

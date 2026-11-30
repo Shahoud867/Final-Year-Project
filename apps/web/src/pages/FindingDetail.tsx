@@ -1,6 +1,7 @@
 import { ArrowRight, CircleCheck, FileCode2, FlaskConical, History, Siren, Workflow } from "lucide-react";
 import { useState } from "react";
 import { ApiError, api, downloadRegression } from "../api";
+import { ApplyFix, SuggestFix } from "../components/FixTools";
 import { SendVerdict } from "../components/Platforms";
 import { EvidenceLedger, ReportButtons } from "../components/EvidenceLedger";
 import { BUTTON, Experiments, ReviewPanel } from "../components/Outcome";
@@ -50,7 +51,7 @@ export function ExportRegression({ id, enabled }: { id: string; enabled: boolean
 }
 
 /** The rail: the verdict with the replays behind it, the one next step, exports and the finding's identity. */
-function CaseRail({ f }: { f: Finding }) {
+function CaseRail({ f, onDone }: { f: Finding; onDone: () => void }) {
   const lead = leading(f.hypotheses);
   const experiments = lead ? f.experiments.filter((e) => e.hypothesis_id === lead.id && e.summary) : [];
   const latest = experiments.sort((a, b) => (parseTime(b.created_at)?.getTime() ?? 0) - (parseTime(a.created_at)?.getTime() ?? 0))[0];
@@ -95,6 +96,7 @@ function CaseRail({ f }: { f: Finding }) {
         <h2 id="rail-export" className="eyebrow">Export and share</h2>
         <ReportButtons id={f.id} />
         <ExportRegression id={f.id} enabled={!!f.can_export_regression} />
+        <ApplyFix f={f} onDone={onDone} />
         <SendVerdict findingId={f.id} runId={f.run_id} />
         <a className="btn sm" href={`#/runs/${f.run_id}`}><Workflow size={13} aria-hidden="true" />View the run</a>
       </section>
@@ -144,7 +146,7 @@ export function FindingDetail({ id }: { id: string }) {
       </nav>
 
       <div className="case">
-        <CaseRail f={f} />
+        <CaseRail f={f} onDone={q.reload} />
         <div className="case-main">
           <div className="lab-rail card">
             <ol className="stepper" aria-label="Investigation progress">
@@ -170,6 +172,7 @@ export function FindingDetail({ id }: { id: string }) {
           </div>
 
           <div id="case-origin" className="case-anchor" tabIndex={-1}><Verify f={f} graph={g.data} onDone={q.reload} /></div>
+          {f.hypotheses.some((h) => h.can_verify) ? <SuggestFix f={f} onDone={q.reload} /> : null}
 
           <div id="case-verification" className="case-anchor" tabIndex={-1}>
             {f.experiments.length > 0 ? <Experiments f={f} /> : (

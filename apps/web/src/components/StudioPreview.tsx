@@ -7,7 +7,9 @@ import { Card, Chip, Skeleton } from "./ui";
 export const FAULT_INFO: Record<string, { target: string; text: string }> = {
   stale_price: { target: "s2", text: "The order-lookup tool returns an outdated price for one requested item. No error is raised." },
   dropped_item: { target: "s1", text: "Intake keeps only the first item the customer named and loses the rest. No error is raised." },
-  handoff_drift: { target: "s4", text: "The item list arrives at the Refund Calculator with one price changed in transit; Policy sent it correctly. No error is raised." },
+  handoff_drift: { target: "s4", text: "A value is changed in transit to step s4 (Refund Desk: a price on its way to the Refund Calculator; Math Crew: the result on its way to the Writer). The sender's output is correct. No error is raised." },
+  wrong_operator: { target: "s2", text: "The Planner's expression has its first + turned into - (or * into /). No error is raised." },
+  calculator_drift: { target: "s3", text: "The Calculator tool returns its result plus one. No error is raised." },
 };
 
 /** Field rules, exactly as the server enforces them (registry.py RefundTask, schemas.py RunCreate). */

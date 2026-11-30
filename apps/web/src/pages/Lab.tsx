@@ -47,7 +47,8 @@ function BatchResult({ b }: { b: Batch }) {
 /** Fault Lab: generate a batch of runs over chosen faults and tasks, then read detection per condition. */
 export function Lab() {
   const wf = useLoad(() => api.workflows(), []);
-  const ex = useLoad(() => api.examples("refund_desk"), []);
+  const [workflow, setWorkflow] = useState("refund_desk");
+  const ex = useLoad(() => api.examples(workflow), [workflow]);
   const recent = useLoad(() => api.batches(), []);
   const [faults, setFaults] = useState<string[]>(["stale_price", "dropped_item", "handoff_drift", "none"]);
   const [tasks, setTasks] = useState<"all" | "delivered">("delivered");
@@ -57,8 +58,11 @@ export function Lab() {
   const [batch, setBatch] = useState<Batch | null>(null);
   const [error, setError] = useState("");
 
-  const offered = wf.data?.[0]?.faults ?? [];
-  const chosen = (ex.data ?? []).filter((t) => tasks === "all" || (t.label ?? "").includes("(delivered)"));
+  const current = wf.data?.find((w) => w.key === workflow) ?? wf.data?.[0];
+  const offered = current?.faults ?? [];
+  const idKey = (current?.example_id ?? "order_id") as "order_id" | "problem_id";
+  const refund = idKey === "order_id";
+  const chosen = (ex.data ?? []).filter((t) => !refund || tasks === "all" || (t.label ?? "").includes("(delivered)"));
   const total = chosen.length * faults.length;
   const minutes = Math.ceil((total * (SECONDS_PER_RUN[mode] ?? 25)) / 60);
   const why = faults.length === 0 ? "Choose at least one condition." : total > MAX_RUNS ? `At most ${MAX_RUNS} runs per batch.` : "";
@@ -68,7 +72,7 @@ export function Lab() {
   async function generate() {
     setBusy(true); setError(""); setBatch(null); setJob(null);
     try {
-      const { job_id, batch_id } = await api.createBatch({ faults, task_ids: chosen.map((t) => t.order_id), mode });
+      const { job_id, batch_id } = await api.createBatch({ workflow, faults, task_ids: chosen.map((t) => String(t[idKey] ?? "")), mode });
       await waitForJob(job_id, (j) => { setJob(j); void api.batch(batch_id).then(setBatch, () => undefined); }, 1200);
       setBatch(await api.batch(batch_id));
       recent.reload();
@@ -80,6 +84,13 @@ export function Lab() {
   return (
     <div className="page lab-page">
       <PageHeader title="Fault Lab" sub="Generate many runs at once: every chosen fault, and clean runs, on every chosen task." />
+      <div className="row">
+        <label htmlFor="lab-wf" className="small">Workflow</label>
+        <select id="lab-wf" value={workflow} disabled={busy}
+                onChange={(e) => { const w = wf.data?.find((x) => x.key === e.target.value); setWorkflow(e.target.value); setFaults([...(w?.faults ?? []), "none"]); }}>
+          {(wf.data ?? []).map((w) => <option key={w.key} value={w.key}>{w.title}</option>)}
+        </select>
+      </div>
       <Card title="1. Conditions" icon={FlaskConical} sub="each fault is a silent failure: the run completes and raises no error">
         <fieldset className="lab-conditions" disabled={busy}>
           <legend className="sr-only">Faults to inject</legend>
@@ -98,8 +109,8 @@ export function Lab() {
       </Card>
       <Card title="2. Tasks and mode">
         <div className="row loose">
-          <Segmented label="Tasks" name="tasks" value={tasks} onChange={setTasks}
-                     options={[{ value: "delivered", label: "Delivered orders" }, { value: "all", label: "All examples" }]} />
+          {refund ? <Segmented label="Tasks" name="tasks" value={tasks} onChange={setTasks}
+                     options={[{ value: "delivered", label: "Delivered orders" }, { value: "all", label: "All examples" }]} /> : null}
           <Segmented label="Model answers" name="mode" value={mode} onChange={setMode}
                      options={[{ value: "recorded", label: "Recorded" }, { value: "live", label: "Live model" }]} />
         </div>

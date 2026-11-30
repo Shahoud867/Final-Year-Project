@@ -50,7 +50,8 @@ test("Granite FYP-1 Final demonstration", async ({ page }) => {
   await page.getByRole("tab", { name: /Checks/ }).click();
   await caption(page, "Granite's outcome check compares the refund with the shop's catalogue: it fails.", 4000);
   await page.getByRole("tab", { name: /Trace/ }).click();
-  await caption(page, "Every step is recorded with what it received and what it produced.", 3000);
+  await caption(page, "Every step is recorded with what it received and what it produced. Personal data is stored as tokens such as <EMAIL_1>; "
+    + "the originals sit in a separate vault that only replays read.", 4500);
 
   await page.getByRole("link", { name: "Investigate" }).click();
   await expect(page.getByText("Case file")).toBeVisible();
@@ -62,6 +63,23 @@ test("Granite FYP-1 Final demonstration", async ({ page }) => {
   await expect(page.getByRole("article", { name: /Experiment on Intake:/ })).toBeVisible();
   await page.getByRole("article", { name: /Experiment on Intake:/ }).scrollIntoViewIfNeeded();
   await caption(page, "Re-running Intake fixes the outcome, but so do the controls that keep its recorded output: a later step made the difference, so Intake is not confirmed.", 6500);
+
+  const suggestCard = page.locator(".card", { has: page.getByRole("heading", { name: "Suggest a fix" }) });
+  await suggestCard.scrollIntoViewIfNeeded();
+  await page.locator("#suggest-for").selectOption({ label: await page.locator("#suggest-for option", { hasText: "Intake" }).innerText() });
+  await caption(page, "New for the Final: a language model can suggest a fix for a suspect that no check can correct.", 3000);
+  await suggestCard.getByRole("button", { name: "Ask for a suggestion" }).click();
+  await expect(suggestCard.getByText(/Suggested: change/)).toBeVisible();
+  await caption(page, "The model proposes one changed field. Granite does not trust it: it is tested with the same replays and controls as any fix.", 5000);
+  await suggestCard.getByRole("button", { name: "Verify this suggestion" }).click();
+  const intake = page.getByRole("article", { name: /Experiment on Intake: (Refuted|Inconclusive|Confirmed)/ });
+  await expect(intake).toHaveCount(2);
+  const tested = intake.filter({ hasText: "With the fix" }).first();
+  await tested.scrollIntoViewIfNeeded();
+  const verdict = ((await tested.getAttribute("aria-label")) ?? "").split(": ")[1] ?? "";
+  await caption(page, verdict === "Refuted"
+    ? "Refuted: the model's suggestion did not fix the outcome in any replay. A wrong suggestion is caught, not applied."
+    : `${verdict}: the replays, not the model, decide whether a suggestion counts.`, 5500);
 
   await page.getByRole("button", { name: "Investigate", exact: true }).click();
   await caption(page, "Investigate: test the suspects in order, 5 replays with the change and 2 controls without, until one is confirmed.", 3000);
@@ -81,6 +99,30 @@ test("Granite FYP-1 Final demonstration", async ({ page }) => {
   await page.getByRole("button", { name: "Export regression test" }).click();
   await download;
   await caption(page, "Exported as a regression test: it fails while the cause is present and passes once it is fixed.", 4000);
+  const pdf = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Report (.pdf)" }).click();
+  await pdf;
+  await caption(page, "The finding report can also be downloaded as a PDF, with the evidence hashes.", 3500);
+
+  await page.getByRole("button", { name: "Apply the verified fix" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: /^Run #W/ })).toBeVisible();
+  await caption(page, "Apply the verified fix: Granite replays the run with the confirmed correction and keeps the recovered run beside the original.", 5000);
+
+  await page.goto("/#/new");
+  await page.locator("#wf").selectOption("math_crew");
+  await page.locator("#problem").selectOption({ index: 1 });
+  await page.getByRole("radiogroup", { name: "Execution mode" }).getByRole("radio", { name: /Recorded cassette/ }).check();
+  await caption(page, "A second workflow: Math Crew, four agents solving GSM8K word problems, with its own faults and checks.", 4000);
+  await page.getByRole("button", { name: "Run workflow" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: /^Run / })).toBeVisible();
+  await caption(page, "The same loop runs on it unchanged: record, check, rank, prove. A LangGraph version of Refund Desk runs the same way.", 5000);
+
+  await page.goto("/#/checks");
+  await expect(page.getByRole("heading", { level: 1, name: "Checks" })).toBeVisible();
+  await page.getByRole("button", { name: "Edit CT-LOOKUP" }).click();
+  await page.getByRole("button", { name: "Dry run" }).click();
+  await expect(page.getByRole("status").filter({ hasText: /^On run_/ }).first()).toBeVisible();
+  await caption(page, "Check editor: write or change a check, try it on a stored run, and save it as a new version. Old findings keep the version they used.", 5500);
 
   await page.goto("/#/evaluation");
   await expect(page.getByRole("heading", { level: 1, name: "Evaluation" })).toBeVisible();
@@ -95,6 +137,8 @@ test("Granite FYP-1 Final demonstration", async ({ page }) => {
   await caption(page, "Fault Lab generates many runs at once: three fault types and clean runs.", 3500);
   await page.goto("/#/connections");
   await caption(page, "Connections: import runs from Arize Phoenix or Langfuse, and write the verdict back.", 3500);
+  await page.getByRole("heading", { name: "Import a file" }).scrollIntoViewIfNeeded();
+  await caption(page, "Or import a trace file: Granite's own format, or a log from the Who&When benchmark. Imported runs are checked and ranked at once.", 5000);
 
   await card(page, "Granite", "Find the failure. Prove the cause. A person decides.<br>Source and results: github.com/Shahoud867/Final-Year-Project", 4000);
 });

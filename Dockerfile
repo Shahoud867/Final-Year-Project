@@ -20,11 +20,16 @@ WORKDIR /app
 COPY packages/granite_core packages/granite_core
 COPY packages/granite_connectors packages/granite_connectors
 COPY workflows/refund_desk workflows/refund_desk
+COPY workflows/math_crew workflows/math_crew
+COPY packages/granite_sdk packages/granite_sdk
+COPY workflows/refund_desk_langgraph workflows/refund_desk_langgraph
 COPY apps/api apps/api
-RUN pip install ./packages/granite_core ./packages/granite_connectors ./workflows/refund_desk ./apps/api \
-    && rm -rf packages/granite_core/tests workflows/refund_desk/tests apps/api/tests
+RUN pip install ./packages/granite_core ./packages/granite_connectors "./packages/granite_sdk[langgraph]" \
+    ./workflows/refund_desk ./workflows/math_crew ./workflows/refund_desk_langgraph ./apps/api \
+    && rm -rf packages/*/tests workflows/*/tests apps/api/tests
 COPY data/seed data/seed
 COPY data/cassettes/refund_desk_v1.json data/cassettes/refund_desk_v1.json
+COPY data/cassettes/math_crew_v1.json data/cassettes/math_crew_v1.json
 # Benchmark results for the Evaluation page (read-only; written by research/eval/benchmark_v0.py).
 COPY research/eval/results/ data/evaluations/
 COPY --from=web /web/dist /app/web

@@ -5,7 +5,10 @@
 Rules (docs/diagrams/architecture.md, ADR-001):
   granite_core   may import the standard library, pydantic and itself. Nothing else: no web framework, database
                  driver, HTTP client, workflow or application code.
-  refund_desk    may import the standard library, granite_core and itself.
+  refund_desk    may import the standard library, granite_core and itself (so does math_crew).
+  granite_sdk    may import the standard library, granite_core, langgraph and itself (no workflow or application code).
+  refund_desk_langgraph
+                 may import refund_desk, granite_sdk, granite_core and langgraph: it exists so refund_desk stays clean.
   granite_connectors
                  may import the standard library, pydantic, granite_core and itself (no workflow or application
                  code); it talks to third-party platforms over HTTP with urllib only (ADR-012).
@@ -27,6 +30,12 @@ LAYERS: dict[str, tuple[Path, set[str]]] = {
     "granite_connectors": (
         ROOT / "packages" / "granite_connectors" / "granite_connectors",
         {"granite_connectors", "granite_core", "pydantic"},
+    ),
+    "math_crew": (ROOT / "workflows" / "math_crew" / "math_crew", {"math_crew", "granite_core"}),
+    "granite_sdk": (ROOT / "packages" / "granite_sdk" / "granite_sdk", {"granite_sdk", "granite_core", "langgraph"}),
+    "refund_desk_langgraph": (
+        ROOT / "workflows" / "refund_desk_langgraph" / "refund_desk_langgraph",
+        {"refund_desk_langgraph", "refund_desk", "granite_sdk", "granite_core", "langgraph"},
     ),
 }
 # Even from the standard library, the core must not reach the network, a database or a subprocess.

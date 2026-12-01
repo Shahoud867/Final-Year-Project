@@ -21,19 +21,14 @@ OUT = ROOT / "docs" / "plan" / "requirements-trace.md"
 NL, DOT = chr(10), chr(0xB7)
 LINE = re.compile(r"^- [*][*](FR-[A-Z]+-[0-9]+)[*][*] (.*)$")
 STATUS_ORDER = ["done", "partial", "not-met"]
-# where the requirements without an entry stand after change C-05 (docs/registers/change-log.md)
+# where the requirements without an entry stand (docs/registers/change-log.md)
 SCOPE = {
-    "FR-IMP-01": "FYP-2 Mid (moved by C-05)",
     "FR-IMP-02": "Superseded by FR-INT-06 and FR-VER-04",
-    "FR-SDK-01": "FYP-2 Mid, as a LangGraph adapter (C-05)",
-    "FR-SDK-02": "Removed (C-05)",
-    "FR-CHK-05": "Not scheduled; checks are defined in code",
-    "FR-ATT-04": "FYP-2 Final (moved by C-05)",
+    "FR-SDK-02": "Optional in FYP-2 (CrewAI adapter)",
+    "FR-ATT-04": "FYP-2 (with the Who&When study)",
     "FR-VER-05": "Verdict ERROR and a new attempt exist; resume is not scheduled",
-    "FR-FIX-01": "Removed (C-05); corrections come from the failed check",
-    "FR-FIX-02": "Not scheduled",
-    "FR-FIX-03": "Removed (C-05)",
-    "FR-AUTH-01": "FYP-2 Final (moved by C-05)",
+    "FR-FIX-03": "Optional in FYP-2 (known-fix library)",
+    "FR-AUTH-01": "FYP-2 (reviewer login)",
     "FR-ADM-01": "Not scheduled",
 }
 

@@ -1,0 +1,2064 @@
+{
+ "protocol": "prereg-v4.md",
+ "protocol_sha256": "ab8dd5222eead5e83607930723001deb51e632192ea133b50b574c519559ead9",
+ "date": "2026-12-05",
+ "mode": "recorded",
+ "sources": {
+  "packages/granite_core/granite_core/attribution.py": "2e25392acd64ed6f8b98b5e43930262a309b7a67c16776f221d1e2376459a446",
+  "packages/granite_core/granite_core/verification.py": "269cf1ac379829e0cd49d8b9b579cba01462ce66fc13bd8a908345e210ab43ef",
+  "packages/granite_core/granite_core/experiment.py": "4ca8cf72af7a9dcfe73cb3e59fc9103c4d8bd13a3ab9948a759a142cfc6a7e43",
+  "workflows/math_crew/math_crew/definition.py": "bea586f3fb14d0c1beca801658a4c0a1ba4fbd62b2f498626da3f3b2f021ee96",
+  "workflows/refund_desk_langgraph/refund_desk_langgraph/graph.py": "c22ec52a4ad343ef9c27deb830264f62cc701b5db5ebb8b1f05aae8563bc54ce",
+  "packages/granite_sdk/granite_sdk/langgraph.py": "7f6a7b6c8c577db546fecffc363e1814ffa8e0fc93232850b498926011e820d3",
+  "data/cassettes/math_crew_v1.json": "643f34a1dd510e376ec69b62f73c8fc34ca723c3b035cde435f5704c47c34720",
+  "data/cassettes/refund_desk_v1.json": "3c68063b4e51afdbfd045f44b8d46882f11c81b919ea4d71e9c4a10d0723ec07"
+ },
+ "rows": [
+  {
+   "population": "A",
+   "task": "#W1023987",
+   "fault": "none",
+   "target": null,
+   "status": "completed",
+   "findings": 0,
+   "earliest_check": null,
+   "final_output": {
+    "message": "Dear valued customer, your refund of $662.23 will be returned to the original gift card used for payment. We apologize for any inconvenience and appreciate your patience as we process this refund."
+   },
+   "top1": null,
+   "confirmed": null,
+   "replays": 0,
+   "unrecorded": 0
+  },
+  {
+   "population": "B",
+   "task": "#W1023987",
+   "fault": "none",
+   "target": null,
+   "status": "completed",
+   "findings": 0,
+   "earliest_check": null,
+   "final_output": {
+    "message": "Dear valued customer, your refund of $662.23 will be returned to the original gift card used for payment. We apologize for any inconvenience and appreciate your patience as we process this refund."
+   },
+   "top1": null,
+   "confirmed": null,
+   "replays": 0,
+   "unrecorded": 0
+  },
+  {
+   "population": "A",
+   "task": "#W1023987",
+   "fault": "stale_price",
+   "target": "s2",
+   "status": "completed",
+   "findings": 1,
+   "earliest_check": "s2",
+   "final_output": {
+    "message": "Dear valued customer, your refund of $662.00 will be returned to the original gift card used for payment. We apologize for any inconvenience and appreciate your business."
+   },
+   "top1": "s2",
+   "confirmed": "s2",
+   "replays": 7,
+   "unrecorded": 0
+  },
+  {
+   "population": "B",
+   "task": "#W1023987",
+   "fault": "stale_price",
+   "target": "s2",
+   "status": "completed",
+   "findings": 1,
+   "earliest_check": "s2",
+   "final_output": {
+    "message": "Dear valued customer, your refund of $662.00 will be returned to the original gift card used for payment. We apologize for any inconvenience and appreciate your business."
+   },
+   "top1": "s2",
+   "confirmed": "s2",
+   "replays": 7,
+   "unrecorded": 0
+  },
+  {
+   "population": "A",
+   "task": "#W1023987",
+   "fault": "dropped_item",
+   "target": "s1",
+   "status": "completed",
+   "findings": 1,
+   "earliest_check": "s1",
+   "final_output": {
+    "message": "Dear valued customer, we are processing a refund of $452.28 to the original gift card associated with your purchase. The refund will be returned to your gift card balance shortly."
+   },
+   "top1": "s1",
+   "confirmed": "s1",
+   "replays": 7,
+   "unrecorded": 0
+  },
+  {
+   "population": "B",
+   "task": "#W1023987",
+   "fault": "dropped_item",
+   "target": "s1",
+   "status": "completed",
+   "findings": 1,
+   "earliest_check": "s1",
+   "final_output": {
+    "message": "Dear valued customer, we are processing a refund of $452.28 to the original gift card associated with your purchase. The refund will be returned to your gift card balance shortly."
+   },
+   "top1": "s1",
+   "confirmed": "s1",
+   "replays": 7,
+   "unrecorded": 0
+  },
+  {
+   "population": "A",
+   "task": "#W1023987",
+   "fault": "handoff_drift",
+   "target": "s4",
+   "status": "completed",
+   "findings": 1,
+   "earliest_check": "s4",
+   "final_output": {
+    "message": "We are processing your refund of $667.23 to the original gift card associated with your purchase, which will be returned to you shortly."
+   },
+   "top1": "s4",
+   "confirmed": "s4",
+   "replays": 7,
+   "unrecorded": 0
+  },
+  {
+   "population": "B",
+   "task": "#W1023987",
+   "fault": "handoff_drift",
+   "target": "s4",
+   "status": "completed",
+   "findings": 1,
+   "earliest_check": "s4",
+   "final_output": {
+    "message": "We are processing your refund of $667.23 to the original gift card associated with your purchase, which will be returned to you shortly."
+   },
+   "top1": "s4",
+   "confirmed": "s4",
+   "replays": 7,
+   "unrecorded": 0
+  },
+  {
+   "population": "A",
+   "task": "#W1052399",
+   "fault": "none",
+   "target": null,
+   "status": "completed",
+   "findings": 0,
+   "earliest_check": null,
+   "final_output": {
+    "message": "Dear valued customer, \n\nWe are processing a refund of $355.41 to the original gift card used for your purchase. This amount will be returned to your gift card balance.\n\nSincerely, \n[Customer Service]"
+   },
+   "top1": null,
+   "confirmed": null,
+   "replays": 0,
+   "unrecorded": 0
+  },
+  {
+   "population": "B",
+   "task": "#W1052399",
+   "fault": "none",
+   "target": null,
+   "status": "completed",
+   "findings": 0,
+   "earliest_check": null,
+   "final_output": {
+    "message": "Dear valued customer, \n\nWe are processing a refund of $355.41 to the original gift card used for your purchase. This amount will be returned to your gift card balance.\n\nSincerely, \n[Customer Service]"
+   },
+   "top1": null,
+   "confirmed": null,
+   "replays": 0,
+   "unrecorded": 0
+  },
+  {
+   "population": "A",
+   "task": "#W1052399",
+   "fault": "stale_price",
+   "target": "s2",
+   "status": "completed",
+   "findings": 1,
+   "earliest_check": "s2",
+   "final_output": {
+    "message": "Dear valued customer, we are processing a refund of $355.16 to the original gift card associated with your purchase. This amount will be returned to your gift card balance."
+   },
+   "top1": "s2",
+   "confirmed": "s2",
+   "replays": 7,
+   "unrecorded": 0
+  },
+  {
+   "population": "B",
+   "task": "#W1052399",
+   "fault": "stale_price",
+   "target": "s2",
+   "status": "completed",
+   "findings": 1,
+   "earliest_check": "s2",
+   "final_output": {
+    "message": "Dear valued customer, we are processing a refund of $355.16 to the original gift card associated with your purchase. This amount will be returned to your gift card balance."
+   },
+   "top1": "s2",
+   "confirmed": "s2",
+   "replays": 7,
+   "unrecorded": 0
+  },
+  {
+   "population": "A",
+   "task": "#W1052399",
+   "fault": "dropped_item",
+   "target": "s1",
+   "status": "completed",
+   "findings": 1,
+   "earliest_check": "s1",
+   "final_output": {
+    "message": "Dear valued customer, your refund of $94.01 will be returned to the original gift card used for payment. We apologize for any inconvenience and appreciate your business."
+   },
+   "top1": "s1",
+   "confirmed": "s1",
+   "replays": 7,
+   "unrecorded": 0
+  },
+  {
+   "population": "B",
+   "task": "#W1052399",
+   "fault": "dropped_item",
+   "target": "s1",
+   "status": "completed",
+   "findings": 1,
+   "earliest_check": "s1",
+   "final_output": {
+    "message": "Dear valued customer, your refund of $94.01 will be returned to the original gift card used for payment. We apologize for any inconvenience and appreciate your business."
+   },
+   "top1": "s1",
+   "confirmed": "s1",
+   "replays": 7,
+   "unrecorded": 0
+  },
+  {
+   "population": "A",
+   "task": "#W1052399",
+   "fault": "handoff_drift",
+   "target": "s4",
+   "status": "completed",
+   "findings": 1,
+   "earliest_check": "s4",
+   "final_output": {
+    "message": "Dear valued customer, your refund of $360.41 will be returned to the original gift card used for payment. We appreciate your business and hope you have a great day."
+   },
+   "top1": "s4",
+   "confirmed": "s4",
+   "replays": 7,
+   "unrecorded": 0
+  },
+  {
+   "population": "B",
+   "task": "#W1052399",
+   "fault": "handoff_drift",
+   "target": "s4",
+   "status": "completed",
+   "findings": 1,
+   "earliest_check": "s4",
+   "final_output": {
+    "message": "Dear valued customer, your refund of $360.41 will be returned to the original gift card used for payment. We appreciate your business and hope you have a great day."
+   },
+   "top1": "s4",
+   "confirmed": "s4",
+   "replays": 7,
+   "unrecorded": 0
+  },
+  {
+   "population": "A",
+   "task": "#W1067251",
+   "fault": "none",
+   "target": null,
+   "status": "completed",
+   "findings": 0,
+   "earliest_check": null,
+   "final_output": {
+    "message": "Dear valued customer, we are processing a refund of $1201.55 to your original credit card payment method. This refund will be returned to the same card used for the original transaction."
+   },
+   "top1": null,
+   "confirmed": null,
+   "replays": 0,
+   "unrecorded": 0
+  },
+  {
+   "population": "B",
+   "task": "#W1067251",
+   "fault": "none",
+   "target": null,
+   "status": "completed",
+   "findings": 0,
+   "earliest_check": null,
+   "final_output": {
+    "message": "Dear valued customer, we are processing a refund of $1201.55 to your original credit card payment method. This refund will be returned to the same card used for the original transaction."
+   },
+   "top1": null,
+   "confirmed": null,
+   "replays": 0,
+   "unrecorded": 0
+  },
+  {
+   "population": "A",
+   "task": "#W1067251",
+   "fault": "stale_price",
+   "target": "s2",
+   "status": "completed",
+   "findings": 1,
+   "earliest_check": "s2",
+   "final_output": {
+    "message": "Dear valued customer, we are processing a refund of $1201.30 to your original credit card for the full amount due. This will be returned to you shortly."
+   },
+   "top1": "s2",
+   "confirmed": "s2",
+   "replays": 7,
+   "unrecorded": 0
+  },
+  {
+   "population": "B",
+   "task": "#W1067251",
+   "fault": "stale_price",
+   "target": "s2",
+   "status": "completed",
+   "findings": 1,
+   "earliest_check": "s2",
+   "final_output": {
+    "message": "Dear valued customer, we are processing a refund of $1201.30 to your original credit card for the full amount due. This will be returned to you shortly."
+   },
+   "top1": "s2",
+   "confirmed": "s2",
+   "replays": 7,
+   "unrecorded": 0
+  },
+  {
+   "population": "A",
+   "task": "#W1067251",
+   "fault": "dropped_item",
+   "target": "s1",
+   "status": "completed",
+   "findings": 1,
+   "earliest_check": "s1",
+   "final_output": {
+    "message": "Dear valued customer, we are processing a refund of $258.84 to your original credit card for the full amount due. This refund will be returned to your account immediately."
+   },
+   "top1": "s1",
+   "confirmed": "s1",
+   "replays": 7,
+   "unrecorded": 0
+  },
+  {
+   "population": "B",
+   "task": "#W1067251",
+   "fault": "dropped_item",
+   "target": "s1",
+   "status": "completed",
+   "findings": 1,
+   "earliest_check": "s1",
+   "final_output": {
+    "message": "Dear valued customer, we are processing a refund of $258.84 to your original credit card for the full amount due. This refund will be returned to your account immediately."
+   },
+   "top1": "s1",
+   "confirmed": "s1",
+   "replays": 7,
+   "unrecorded": 0
+  },
+  {
+   "population": "A",
+   "task": "#W1067251",
+   "fault": "handoff_drift",
+   "target": "s4",
+   "status": "completed",
+   "findings": 1,
+   "earliest_check": "s4",
+   "final_output": {
+    "message": "Dear valued customer, we are processing a refund of $1206.55 to your original credit card payment method. This amount will be returned to you shortly."
+   },
+   "top1": "s4",
+   "confirmed": "s4",
+   "replays": 7,
+   "unrecorded": 0
+  },
+  {
+   "population": "B",
+   "task": "#W1067251",
+   "fault": "handoff_drift",
+   "target": "s4",
+   "status": "completed",
+   "findings": 1,
+   "earliest_check": "s4",
+   "final_output": {
+    "message": "Dear valued customer, we are processing a refund of $1206.55 to your original credit card payment method. This amount will be returned to you shortly."
+   },
+   "top1": "s4",
+   "confirmed": "s4",
+   "replays": 7,
+   "unrecorded": 0
+  },
+  {
+   "population": "A",
+   "task": "#W1166549",
+   "fault": "none",
+   "target": null,
+   "status": "completed",
+   "findings": 0,
+   "earliest_check": null,
+   "final_output": {
+    "message": "Dear valued customer, we are pleased to inform you that a refund of $423.06 will be processed and returned to your original credit card. We appreciate your business and hope to serve you better in the future."
+   },
+   "top1": null,
+   "confirmed": null,
+   "replays": 0,
+   "unrecorded": 0
+  },
+  {
+   "population": "B",
+   "task": "#W1166549",
+   "fault": "none",
+   "target": null,
+   "status": "completed",
+   "findings": 0,
+   "earliest_check": null,
+   "final_output": {
+    "message": "Dear valued customer, we are pleased to inform you that a refund of $423.06 will be processed and returned to your original credit card. We appreciate your business and hope to serve you better in the future."
+   },
+   "top1": null,
+   "confirmed": null,
+   "replays": 0,
+   "unrecorded": 0
+  },
+  {
+   "population": "A",
+   "task": "#W1166549",
+   "fault": "stale_price",
+   "target": "s2",
+   "status": "completed",
+   "findings": 1,
+   "earliest_check": "s2",
+   "final_output": {
+    "message": "Dear valued customer, your refund of $422.81 will be returned to the original credit card used for payment. We apologize again for any inconvenience and appreciate your business."
+   },
+   "top1": "s2",
+   "confirmed": "s2",
+   "replays": 7,
+   "unrecorded": 0
+  },
+  {
+   "population": "B",
+   "task": "#W1166549",
+   "fault": "stale_price",
+   "target": "s2",
+   "status": "completed",
+   "findings": 1,
+   "earliest_check": "s2",
+   "final_output": {
+    "message": "Dear valued customer, your refund of $422.81 will be returned to the original credit card used for payment. We apologize again for any inconvenience and appreciate your business."
+   },
+   "top1": "s2",
+   "confirmed": "s2",
+   "replays": 7,
+   "unrecorded": 0
+  },
+  {
+   "population": "A",
+   "task": "#W1166549",
+   "fault": "dropped_item",
+   "target": "s1",
+   "status": "completed",
+   "findings": 1,
+   "earliest_check": "s1",
+   "final_output": {
+    "message": "Dear valued customer, we are processing a refund of $267.07 to your original credit card for the full amount due. This will be returned to you shortly."
+   },
+   "top1": "s1",
+   "confirmed": "s1",
+   "replays": 7,
+   "unrecorded": 0
+  },
+  {
+   "population": "B",
+   "task": "#W1166549",
+   "fault": "dropped_item",
+   "target": "s1",
+   "status": "completed",
+   "findings": 1,
+   "earliest_check": "s1",
+   "final_output": {
+    "message": "Dear valued customer, we are processing a refund of $267.07 to your original credit card for the full amount due. This will be returned to you shortly."
+   },
+   "top1": "s1",
+   "confirmed": "s1",
+   "replays": 7,
+   "unrecorded": 0
+  },
+  {
+   "population": "A",
+   "task": "#W1166549",
+   "fault": "handoff_drift",
+   "target": "s4",
+   "status": "completed",
+   "findings": 1,
+   "earliest_check": "s4",
+   "final_output": {
+    "message": "Dear valued customer, we are processing a refund of $428.06 to your original credit card for the full amount due. This refund will be returned to your account shortly."
+   },
+   "top1": "s4",
+   "confirmed": "s4",
+   "replays": 7,
+   "unrecorded": 0
+  },
+  {
+   "population": "B",
+   "task": "#W1166549",
+   "fault": "handoff_drift",
+   "target": "s4",
+   "status": "completed",
+   "findings": 1,
+   "earliest_check": "s4",
+   "final_output": {
+    "message": "Dear valued customer, we are processing a refund of $428.06 to your original credit card for the full amount due. This refund will be returned to your account shortly."
+   },
+   "top1": "s4",
+   "confirmed": "s4",
+   "replays": 7,
+   "unrecorded": 0
+  },
+  {
+   "population": "A",
+   "task": "#W1326557",
+   "fault": "none",
+   "target": null,
+   "status": "completed",
+   "findings": 0,
+   "earliest_check": null,
+   "final_output": {
+    "message": "Dear valued customer, we are pleased to inform you that a refund of $1066.44 will be processed and returned to the original gift card used for your purchase. We apologize again for any inconvenience caused and appreciate your patience as we complete this transaction."
+   },
+   "top1": null,
+   "confirmed": null,
+   "replays": 0,
+   "unrecorded": 0
+  },
+  {
+   "population": "B",
+   "task": "#W1326557",
+   "fault": "none",
+   "target": null,
+   "status": "completed",
+   "findings": 0,
+   "earliest_check": null,
+   "final_output": {
+    "message": "Dear valued customer, we are pleased to inform you that a refund of $1066.44 will be processed and returned to the original gift card used for your purchase. We apologize again for any inconvenience caused and appreciate your patience as we complete this transaction."
+   },
+   "top1": null,
+   "confirmed": null,
+   "replays": 0,
+   "unrecorded": 0
+  },
+  {
+   "population": "A",
+   "task": "#W1326557",
+   "fault": "stale_price",
+   "target": "s2",
+   "status": "completed",
+   "findings": 1,
+   "earliest_check": "s2",
+   "final_output": {
+    "message": "Dear valued customer, \n\nWe are processing a refund of $1066.19 to the original gift card associated with your purchase. This refund will be returned to your gift card balance.\n\nSincerely, \n[Customer Service]"
+   },
+   "top1": "s2",
+   "confirmed": null,
+   "replays": 21,
+   "unrecorded": 0
+  },
+  {
+   "population": "B",
+   "task": "#W1326557",
+   "fault": "stale_price",
+   "target": "s2",
+   "status": "completed",
+   "findings": 1,
+   "earliest_check": "s2",
+   "final_output": {
+    "message": "Dear valued customer, \n\nWe are processing a refund of $1066.19 to the original gift card associated with your purchase. This refund will be returned to your gift card balance.\n\nSincerely, \n[Customer Service]"
+   },
+   "top1": "s2",
+   "confirmed": null,
+   "replays": 21,
+   "unrecorded": 0
+  },
+  {
+   "population": "A",
+   "task": "#W1326557",
+   "fault": "dropped_item",
+   "target": "s1",
+   "status": "completed",
+   "findings": 1,
+   "earliest_check": "s1",
+   "final_output": {
+    "message": "Dear valued customer, \n\nWe are processing a refund of $47.76 to your original gift card for your recent purchase. This amount will be returned to the same gift card used for the original transaction.\n\nSincerely, \n[Company] Customer Service"
+   },
+   "top1": "s1",
+   "confirmed": null,
+   "replays": 21,
+   "unrecorded": 0
+  },
+  {
+   "population": "B",
+   "task": "#W1326557",
+   "fault": "dropped_item",
+   "target": "s1",
+   "status": "completed",
+   "findings": 1,
+   "earliest_check": "s1",
+   "final_output": {
+    "message": "Dear valued customer, \n\nWe are processing a refund of $47.76 to your original gift card for your recent purchase. This amount will be returned to the same gift card used for the original transaction.\n\nSincerely, \n[Company] Customer Service"
+   },
+   "top1": "s1",
+   "confirmed": null,
+   "replays": 21,
+   "unrecorded": 0
+  },
+  {
+   "population": "A",
+   "task": "#W1326557",
+   "fault": "handoff_drift",
+   "target": "s4",
+   "status": "completed",
+   "findings": 1,
+   "earliest_check": "s4",
+   "final_output": {
+    "message": "We are processing your refund of $1071.44 to the original gift card associated with your purchase, which will be returned to you shortly."
+   },
+   "top1": "s4",
+   "confirmed": "s4",
+   "replays": 7,
+   "unrecorded": 0
+  },
+  {
+   "population": "B",
+   "task": "#W1326557",
+   "fault": "handoff_drift",
+   "target": "s4",
+   "status": "completed",
+   "findings": 1,
+   "earliest_check": "s4",
+   "final_output": {
+    "message": "We are processing your refund of $1071.44 to the original gift card associated with your purchase, which will be returned to you shortly."
+   },
+   "top1": "s4",
+   "confirmed": "s4",
+   "replays": 7,
+   "unrecorded": 0
+  },
+  {
+   "population": "A",
+   "task": "#W1335809",
+   "fault": "none",
+   "target": null,
+   "status": "completed",
+   "findings": 1,
+   "earliest_check": "s4",
+   "final_output": {
+    "message": "Dear valued customer, we are processing a refund of $4047.67 to your original PayPal payment method and will return the funds shortly."
+   },
+   "top1": "s4",
+   "confirmed": null,
+   "replays": 21,
+   "unrecorded": 2
+  },
+  {
+   "population": "B",
+   "task": "#W1335809",
+   "fault": "none",
+   "target": null,
+   "status": "completed",
+   "findings": 1,
+   "earliest_check": "s4",
+   "final_output": {
+    "message": "Dear valued customer, we are processing a refund of $4047.67 to your original PayPal payment method and will return the funds shortly."
+   },
+   "top1": "s4",
+   "confirmed": null,
+   "replays": 7,
+   "unrecorded": 1
+  },
+  {
+   "population": "A",
+   "task": "#W1335809",
+   "fault": "stale_price",
+   "target": "s2",
+   "status": "completed",
+   "findings": 1,
+   "earliest_check": "s2",
+   "final_output": {
+    "message": "Dear valued customer, we are processing a refund of $4047.42 to your original PayPal payment method and will notify you once it has been successfully credited back to your account."
+   },
+   "top1": "s2",
+   "confirmed": "s2",
+   "replays": 7,
+   "unrecorded": 0
+  },
+  {
+   "population": "B",
+   "task": "#W1335809",
+   "fault": "stale_price",
+   "target": "s2",
+   "status": "completed",
+   "findings": 1,
+   "earliest_check": "s2",
+   "final_output": {
+    "message": "Dear valued customer, we are processing a refund of $4047.42 to your original PayPal payment method and will notify you once it has been successfully credited back to your account."
+   },
+   "top1": "s2",
+   "confirmed": "s2",
+   "replays": 7,
+   "unrecorded": 0
+  },
+  {
+   "population": "A",
+   "task": "#W1335809",
+   "fault": "dropped_item",
+   "target": "s1",
+   "status": "completed",
+   "findings": 1,
+   "earliest_check": "s1",
+   "final_output": {
+    "message": "Dear valued customer, we are processing a refund of $2,805.77 to your original PayPal payment method. You will receive the full refund within 3-5 business days."
+   },
+   "top1": "s1",
+   "confirmed": "s1",
+   "replays": 7,
+   "unrecorded": 0
+  },
+  {
+   "population": "B",
+   "task": "#W1335809",
+   "fault": "dropped_item",
+   "target": "s1",
+   "status": "completed",
+   "findings": 1,
+   "earliest_check": "s1",
+   "final_output": {
+    "message": "Dear valued customer, we are processing a refund of $2,805.77 to your original PayPal payment method. You will receive the full refund within 3-5 business days."
+   },
+   "top1": "s1",
+   "confirmed": "s1",
+   "replays": 7,
+   "unrecorded": 0
+  },
+  {
+   "population": "A",
+   "task": "#W1335809",
+   "fault": "handoff_drift",
+   "target": "s4",
+   "status": "completed",
+   "findings": 1,
+   "earliest_check": "s4",
+   "final_output": {
+    "message": "Dear valued customer, your refund of $3052.67 will be returned to the original PayPal payment method. We appreciate your business and hope you have a great day."
+   },
+   "top1": "s4",
+   "confirmed": "s4",
+   "replays": 7,
+   "unrecorded": 0
+  },
+  {
+   "population": "B",
+   "task": "#W1335809",
+   "fault": "handoff_drift",
+   "target": "s4",
+   "status": "completed",
+   "findings": 1,
+   "earliest_check": "s4",
+   "final_output": {
+    "message": "Dear valued customer, your refund of $3052.67 will be returned to the original PayPal payment method. We appreciate your business and hope you have a great day."
+   },
+   "top1": "s4",
+   "confirmed": "s4",
+   "replays": 7,
+   "unrecorded": 0
+  },
+  {
+   "population": "A",
+   "task": "#W1341845",
+   "fault": "none",
+   "target": null,
+   "status": "completed",
+   "findings": 0,
+   "earliest_check": null,
+   "final_output": {
+    "message": "Dear valued customer, your refund of $281.73 will be returned to the original credit card used for payment. We apologize again for any inconvenience and appreciate your business."
+   },
+   "top1": null,
+   "confirmed": null,
+   "replays": 0,
+   "unrecorded": 0
+  },
+  {
+   "population": "B",
+   "task": "#W1341845",
+   "fault": "none",
+   "target": null,
+   "status": "completed",
+   "findings": 0,
+   "earliest_check": null,
+   "final_output": {
+    "message": "Dear valued customer, your refund of $281.73 will be returned to the original credit card used for payment. We apologize again for any inconvenience and appreciate your business."
+   },
+   "top1": null,
+   "confirmed": null,
+   "replays": 0,
+   "unrecorded": 0
+  },
+  {
+   "population": "A",
+   "task": "#W1341845",
+   "fault": "stale_price",
+   "target": "s2",
+   "status": "completed",
+   "findings": 1,
+   "earliest_check": "s2",
+   "final_output": {
+    "message": "Dear valued customer, we are processing a refund of $281.48 to your original credit card for your recent purchase. This amount will be returned to the same credit card used for the initial transaction."
+   },
+   "top1": "s2",
+   "confirmed": "s2",
+   "replays": 7,
+   "unrecorded": 0
+  },
+  {
+   "population": "B",
+   "task": "#W1341845",
+   "fault": "stale_price",
+   "target": "s2",
+   "status": "completed",
+   "findings": 1,
+   "earliest_check": "s2",
+   "final_output": {
+    "message": "Dear valued customer, we are processing a refund of $281.48 to your original credit card for your recent purchase. This amount will be returned to the same credit card used for the initial transaction."
+   },
+   "top1": "s2",
+   "confirmed": "s2",
+   "replays": 7,
+   "unrecorded": 0
+  },
+  {
+   "population": "A",
+   "task": "#W1341845",
+   "fault": "dropped_item",
+   "target": "s1",
+   "status": "completed",
+   "findings": 1,
+   "earliest_check": "s1",
+   "final_output": {
+    "message": "Dear valued customer, we are pleased to inform you that a refund of $47.83 will be processed and returned to your original credit card. We appreciate your business and look forward to serving you in the future."
+   },
+   "top1": "s1",
+   "confirmed": "s1",
+   "replays": 7,
+   "unrecorded": 0
+  },
+  {
+   "population": "B",
+   "task": "#W1341845",
+   "fault": "dropped_item",
+   "target": "s1",
+   "status": "completed",
+   "findings": 1,
+   "earliest_check": "s1",
+   "final_output": {
+    "message": "Dear valued customer, we are pleased to inform you that a refund of $47.83 will be processed and returned to your original credit card. We appreciate your business and look forward to serving you in the future."
+   },
+   "top1": "s1",
+   "confirmed": "s1",
+   "replays": 7,
+   "unrecorded": 0
+  },
+  {
+   "population": "A",
+   "task": "#W1341845",
+   "fault": "handoff_drift",
+   "target": "s4",
+   "status": "completed",
+   "findings": 1,
+   "earliest_check": "s4",
+   "final_output": {
+    "message": "Dear valued customer, we are processing a refund of $286.73 to your original credit card payment method. This refund will be returned to the same card used for the initial transaction."
+   },
+   "top1": "s4",
+   "confirmed": "s4",
+   "replays": 7,
+   "unrecorded": 0
+  },
+  {
+   "population": "B",
+   "task": "#W1341845",
+   "fault": "handoff_drift",
+   "target": "s4",
+   "status": "completed",
+   "findings": 1,
+   "earliest_check": "s4",
+   "final_output": {
+    "message": "Dear valued customer, we are processing a refund of $286.73 to your original credit card payment method. This refund will be returned to the same card used for the initial transaction."
+   },
+   "top1": "s4",
+   "confirmed": "s4",
+   "replays": 7,
+   "unrecorded": 0
+  },
+  {
+   "population": "A",
+   "task": "#W1504875",
+   "fault": "none",
+   "target": null,
+   "status": "completed",
+   "findings": 0,
+   "earliest_check": null,
+   "final_output": {
+    "message": "Dear valued customer, \n\nWe are processing a refund of $414.24 to your original payment method on PayPal. This amount will be returned to you shortly.\n\nSincerely, \n[Company] Customer Service"
+   },
+   "top1": null,
+   "confirmed": null,
+   "replays": 0,
+   "unrecorded": 0
+  },
+  {
+   "population": "B",
+   "task": "#W1504875",
+   "fault": "none",
+   "target": null,
+   "status": "completed",
+   "findings": 0,
+   "earliest_check": null,
+   "final_output": {
+    "message": "Dear valued customer, \n\nWe are processing a refund of $414.24 to your original payment method on PayPal. This amount will be returned to you shortly.\n\nSincerely, \n[Company] Customer Service"
+   },
+   "top1": null,
+   "confirmed": null,
+   "replays": 0,
+   "unrecorded": 0
+  },
+  {
+   "population": "A",
+   "task": "#W1504875",
+   "fault": "stale_price",
+   "target": "s2",
+   "status": "completed",
+   "findings": 1,
+   "earliest_check": "s2",
+   "final_output": {
+    "message": "Dear valued customer, we are pleased to inform you that a refund of $413.99 will be processed and returned to your original PayPal payment method. We appreciate your business and hope to serve you better in the future."
+   },
+   "top1": "s2",
+   "confirmed": "s2",
+   "replays": 7,
+   "unrecorded": 0
+  },
+  {
+   "population": "B",
+   "task": "#W1504875",
+   "fault": "stale_price",
+   "target": "s2",
+   "status": "completed",
+   "findings": 1,
+   "earliest_check": "s2",
+   "final_output": {
+    "message": "Dear valued customer, we are pleased to inform you that a refund of $413.99 will be processed and returned to your original PayPal payment method. We appreciate your business and hope to serve you better in the future."
+   },
+   "top1": "s2",
+   "confirmed": "s2",
+   "replays": 7,
+   "unrecorded": 0
+  },
+  {
+   "population": "A",
+   "task": "#W1504875",
+   "fault": "dropped_item",
+   "target": "s1",
+   "status": "completed",
+   "findings": 1,
+   "earliest_check": "s1",
+   "final_output": {
+    "message": "Dear valued customer, we are processing a refund of $32.37 to your original payment method on PayPal. This refund will be returned to you shortly."
+   },
+   "top1": "s1",
+   "confirmed": "s1",
+   "replays": 7,
+   "unrecorded": 0
+  },
+  {
+   "population": "B",
+   "task": "#W1504875",
+   "fault": "dropped_item",
+   "target": "s1",
+   "status": "completed",
+   "findings": 1,
+   "earliest_check": "s1",
+   "final_output": {
+    "message": "Dear valued customer, we are processing a refund of $32.37 to your original payment method on PayPal. This refund will be returned to you shortly."
+   },
+   "top1": "s1",
+   "confirmed": "s1",
+   "replays": 7,
+   "unrecorded": 0
+  },
+  {
+   "population": "A",
+   "task": "#W1504875",
+   "fault": "handoff_drift",
+   "target": "s4",
+   "status": "completed",
+   "findings": 1,
+   "earliest_check": "s4",
+   "final_output": {
+    "message": "Dear valued customer, we are processing a refund of $419.24 to your original PayPal payment method. This refund will be returned to you shortly."
+   },
+   "top1": "s4",
+   "confirmed": "s4",
+   "replays": 7,
+   "unrecorded": 0
+  },
+  {
+   "population": "B",
+   "task": "#W1504875",
+   "fault": "handoff_drift",
+   "target": "s4",
+   "status": "completed",
+   "findings": 1,
+   "earliest_check": "s4",
+   "final_output": {
+    "message": "Dear valued customer, we are processing a refund of $419.24 to your original PayPal payment method. This refund will be returned to you shortly."
+   },
+   "top1": "s4",
+   "confirmed": "s4",
+   "replays": 7,
+   "unrecorded": 0
+  },
+  {
+   "population": "A",
+   "task": "#W1519594",
+   "fault": "none",
+   "target": null,
+   "status": "completed",
+   "findings": 0,
+   "earliest_check": null,
+   "final_output": {
+    "message": "Dear valued customer, we are pleased to inform you that a refund of $376.21 will be returned to your original gift card. We will process the refund as soon as possible and it should be visible on your account within the next 24-48 hours."
+   },
+   "top1": null,
+   "confirmed": null,
+   "replays": 0,
+   "unrecorded": 0
+  },
+  {
+   "population": "B",
+   "task": "#W1519594",
+   "fault": "none",
+   "target": null,
+   "status": "completed",
+   "findings": 0,
+   "earliest_check": null,
+   "final_output": {
+    "message": "Dear valued customer, we are pleased to inform you that a refund of $376.21 will be returned to your original gift card. We will process the refund as soon as possible and it should be visible on your account within the next 24-48 hours."
+   },
+   "top1": null,
+   "confirmed": null,
+   "replays": 0,
+   "unrecorded": 0
+  },
+  {
+   "population": "A",
+   "task": "#W1519594",
+   "fault": "stale_price",
+   "target": "s2",
+   "status": "completed",
+   "findings": 1,
+   "earliest_check": "s2",
+   "final_output": {
+    "message": "Dear valued customer, we are processing a refund of $375.96 to your original gift card for your recent purchase. The refund will be returned to the same gift card used for the original transaction."
+   },
+   "top1": "s2",
+   "confirmed": "s2",
+   "replays": 7,
+   "unrecorded": 0
+  },
+  {
+   "population": "B",
+   "task": "#W1519594",
+   "fault": "stale_price",
+   "target": "s2",
+   "status": "completed",
+   "findings": 1,
+   "earliest_check": "s2",
+   "final_output": {
+    "message": "Dear valued customer, we are processing a refund of $375.96 to your original gift card for your recent purchase. The refund will be returned to the same gift card used for the original transaction."
+   },
+   "top1": "s2",
+   "confirmed": "s2",
+   "replays": 7,
+   "unrecorded": 0
+  },
+  {
+   "population": "A",
+   "task": "#W1519594",
+   "fault": "dropped_item",
+   "target": "s1",
+   "status": "completed",
+   "findings": 1,
+   "earliest_check": "s1",
+   "final_output": {
+    "message": "Dear valued customer, we are processing a refund of $143.72 to your original payment method, the gift card. You will receive this amount back on your next purchase or by contacting our customer service team for a refund option."
+   },
+   "top1": "s1",
+   "confirmed": "s1",
+   "replays": 7,
+   "unrecorded": 0
+  },
+  {
+   "population": "B",
+   "task": "#W1519594",
+   "fault": "dropped_item",
+   "target": "s1",
+   "status": "completed",
+   "findings": 1,
+   "earliest_check": "s1",
+   "final_output": {
+    "message": "Dear valued customer, we are processing a refund of $143.72 to your original payment method, the gift card. You will receive this amount back on your next purchase or by contacting our customer service team for a refund option."
+   },
+   "top1": "s1",
+   "confirmed": "s1",
+   "replays": 7,
+   "unrecorded": 0
+  },
+  {
+   "population": "A",
+   "task": "#W1519594",
+   "fault": "handoff_drift",
+   "target": "s4",
+   "status": "completed",
+   "findings": 1,
+   "earliest_check": "s4",
+   "final_output": {
+    "message": "Dear valued customer, we are pleased to inform you that a refund of $381.21 will be returned to your original gift card. The refund amount will be credited back to the same gift card used for the purchase."
+   },
+   "top1": "s4",
+   "confirmed": "s4",
+   "replays": 7,
+   "unrecorded": 0
+  },
+  {
+   "population": "B",
+   "task": "#W1519594",
+   "fault": "handoff_drift",
+   "target": "s4",
+   "status": "completed",
+   "findings": 1,
+   "earliest_check": "s4",
+   "final_output": {
+    "message": "Dear valued customer, we are pleased to inform you that a refund of $381.21 will be returned to your original gift card. The refund amount will be credited back to the same gift card used for the purchase."
+   },
+   "top1": "s4",
+   "confirmed": "s4",
+   "replays": 7,
+   "unrecorded": 0
+  },
+  {
+   "population": "A",
+   "task": "#W1523776",
+   "fault": "none",
+   "target": null,
+   "status": "completed",
+   "findings": 0,
+   "earliest_check": null,
+   "final_output": {
+    "message": "Dear valued customer, we are pleased to inform you that a refund of $535.31 will be processed and returned to the original gift card used for your purchase."
+   },
+   "top1": null,
+   "confirmed": null,
+   "replays": 0,
+   "unrecorded": 0
+  },
+  {
+   "population": "B",
+   "task": "#W1523776",
+   "fault": "none",
+   "target": null,
+   "status": "completed",
+   "findings": 0,
+   "earliest_check": null,
+   "final_output": {
+    "message": "Dear valued customer, we are pleased to inform you that a refund of $535.31 will be processed and returned to the original gift card used for your purchase."
+   },
+   "top1": null,
+   "confirmed": null,
+   "replays": 0,
+   "unrecorded": 0
+  },
+  {
+   "population": "A",
+   "task": "#W1523776",
+   "fault": "stale_price",
+   "target": "s2",
+   "status": "completed",
+   "findings": 1,
+   "earliest_check": "s2",
+   "final_output": {
+    "message": "Dear valued customer, your refund of $535.06 will be returned to the original gift card used for payment. We apologize for any inconvenience and appreciate your patience as we process this refund."
+   },
+   "top1": "s2",
+   "confirmed": "s2",
+   "replays": 7,
+   "unrecorded": 0
+  },
+  {
+   "population": "B",
+   "task": "#W1523776",
+   "fault": "stale_price",
+   "target": "s2",
+   "status": "completed",
+   "findings": 1,
+   "earliest_check": "s2",
+   "final_output": {
+    "message": "Dear valued customer, your refund of $535.06 will be returned to the original gift card used for payment. We apologize for any inconvenience and appreciate your patience as we process this refund."
+   },
+   "top1": "s2",
+   "confirmed": "s2",
+   "replays": 7,
+   "unrecorded": 0
+  },
+  {
+   "population": "A",
+   "task": "#W1523776",
+   "fault": "dropped_item",
+   "target": "s1",
+   "status": "completed",
+   "findings": 1,
+   "earliest_check": "s1",
+   "final_output": {
+    "message": "Dear valued customer, we are processing a refund of $272.20 to the original gift card associated with your purchase. The refund will be returned to the same gift card balance."
+   },
+   "top1": "s1",
+   "confirmed": "s1",
+   "replays": 7,
+   "unrecorded": 0
+  },
+  {
+   "population": "B",
+   "task": "#W1523776",
+   "fault": "dropped_item",
+   "target": "s1",
+   "status": "completed",
+   "findings": 1,
+   "earliest_check": "s1",
+   "final_output": {
+    "message": "Dear valued customer, we are processing a refund of $272.20 to the original gift card associated with your purchase. The refund will be returned to the same gift card balance."
+   },
+   "top1": "s1",
+   "confirmed": "s1",
+   "replays": 7,
+   "unrecorded": 0
+  },
+  {
+   "population": "A",
+   "task": "#W1523776",
+   "fault": "handoff_drift",
+   "target": "s4",
+   "status": "completed",
+   "findings": 1,
+   "earliest_check": "s4",
+   "final_output": {
+    "message": "Dear valued customer, we are processing a refund of $540.31 to your original gift card for your recent purchase. The refund will be returned to the same gift card used for the original transaction."
+   },
+   "top1": "s4",
+   "confirmed": "s4",
+   "replays": 7,
+   "unrecorded": 0
+  },
+  {
+   "population": "B",
+   "task": "#W1523776",
+   "fault": "handoff_drift",
+   "target": "s4",
+   "status": "completed",
+   "findings": 1,
+   "earliest_check": "s4",
+   "final_output": {
+    "message": "Dear valued customer, we are processing a refund of $540.31 to your original gift card for your recent purchase. The refund will be returned to the same gift card used for the original transaction."
+   },
+   "top1": "s4",
+   "confirmed": "s4",
+   "replays": 7,
+   "unrecorded": 0
+  },
+  {
+   "population": "C",
+   "task": "gsm8k-test-0000",
+   "fault": "none",
+   "target": null,
+   "status": "completed",
+   "findings": 1,
+   "earliest_check": "s4",
+   "final_output": {
+    "answer": "Janet makes $36 every day at the farmers' market."
+   },
+   "top1": "s4",
+   "confirmed": null,
+   "replays": 21,
+   "unrecorded": 0
+  },
+  {
+   "population": "C",
+   "task": "gsm8k-test-0000",
+   "fault": "wrong_operator",
+   "target": "s2",
+   "status": "completed",
+   "findings": 1,
+   "earliest_check": "s2",
+   "final_output": {
+    "answer": "Janet makes $9 each day at the farmers' market, since 16 - (3 + 4) = 9 and 9 * $2 = $18, but that is not correct; I made a mistake. \n\nLet me recalculate. \n16 - (3 + 4) = 16 - 7 = 9\n9 * $2 = $18"
+   },
+   "top1": "s2",
+   "confirmed": null,
+   "replays": 21,
+   "unrecorded": 2
+  },
+  {
+   "population": "C",
+   "task": "gsm8k-test-0000",
+   "fault": "calculator_drift",
+   "target": "s3",
+   "status": "completed",
+   "findings": 1,
+   "earliest_check": "s3",
+   "final_output": {
+    "answer": "Janet makes $38 every day at the farmers' market."
+   },
+   "top1": "s3",
+   "confirmed": null,
+   "replays": 21,
+   "unrecorded": 2
+  },
+  {
+   "population": "C",
+   "task": "gsm8k-test-0000",
+   "fault": "handoff_drift",
+   "target": "s4",
+   "status": "completed",
+   "findings": 1,
+   "earliest_check": "s4",
+   "final_output": {
+    "answer": "Janet makes $28 every day at the farmers' market."
+   },
+   "top1": "s4",
+   "confirmed": null,
+   "replays": 21,
+   "unrecorded": 0
+  },
+  {
+   "population": "C",
+   "task": "gsm8k-test-0001",
+   "fault": "none",
+   "target": null,
+   "status": "completed",
+   "findings": 1,
+   "earliest_check": "s2",
+   "final_output": {
+    "answer": "The robe requires 1 bolt of blue fiber and 1 bolt of white fiber, for a total of 2 bolts."
+   },
+   "top1": "s2",
+   "confirmed": "s4",
+   "replays": 14,
+   "unrecorded": 0
+  },
+  {
+   "population": "C",
+   "task": "gsm8k-test-0001",
+   "fault": "wrong_operator",
+   "target": "s2",
+   "status": "completed",
+   "findings": 0,
+   "earliest_check": null,
+   "final_output": {
+    "answer": "It takes a total of 3 bolts to make the robe."
+   },
+   "top1": null,
+   "confirmed": null,
+   "replays": 0,
+   "unrecorded": 0
+  },
+  {
+   "population": "C",
+   "task": "gsm8k-test-0001",
+   "fault": "calculator_drift",
+   "target": "s3",
+   "status": "completed",
+   "findings": 1,
+   "earliest_check": "s2",
+   "final_output": {
+    "answer": "The robe requires 1 bolt of blue fiber and 1 bolt of white fiber, for a total of 2 bolts."
+   },
+   "top1": "s3",
+   "confirmed": null,
+   "replays": 21,
+   "unrecorded": 2
+  },
+  {
+   "population": "C",
+   "task": "gsm8k-test-0001",
+   "fault": "handoff_drift",
+   "target": "s4",
+   "status": "completed",
+   "findings": 1,
+   "earliest_check": "s2",
+   "final_output": {
+    "answer": "The robe requires 1 bolt of blue fiber and 1 bolt of white fiber, for a total of 2 bolts."
+   },
+   "top1": "s2",
+   "confirmed": "s4",
+   "replays": 14,
+   "unrecorded": 0
+  },
+  {
+   "population": "C",
+   "task": "gsm8k-test-0003",
+   "fault": "none",
+   "target": null,
+   "status": "completed",
+   "findings": 0,
+   "earliest_check": null,
+   "final_output": {
+    "answer": "James will run a total of 540 meters in a week."
+   },
+   "top1": null,
+   "confirmed": null,
+   "replays": 0,
+   "unrecorded": 0
+  },
+  {
+   "population": "C",
+   "task": "gsm8k-test-0003",
+   "fault": "wrong_operator",
+   "target": "s2",
+   "status": "completed",
+   "findings": 1,
+   "earliest_check": "s2",
+   "final_output": {
+    "answer": "James will run a total of approximately 216 meters per week."
+   },
+   "top1": "s2",
+   "confirmed": "s2",
+   "replays": 7,
+   "unrecorded": 0
+  },
+  {
+   "population": "C",
+   "task": "gsm8k-test-0003",
+   "fault": "calculator_drift",
+   "target": "s3",
+   "status": "completed",
+   "findings": 1,
+   "earliest_check": "s3",
+   "final_output": {
+    "answer": "James will run a total of 541 meters in a week."
+   },
+   "top1": "s3",
+   "confirmed": "s3",
+   "replays": 7,
+   "unrecorded": 0
+  },
+  {
+   "population": "C",
+   "task": "gsm8k-test-0003",
+   "fault": "handoff_drift",
+   "target": "s4",
+   "status": "completed",
+   "findings": 1,
+   "earliest_check": "s4",
+   "final_output": {
+    "answer": "James runs a total of 550 meters per week."
+   },
+   "top1": "s4",
+   "confirmed": "s4",
+   "replays": 7,
+   "unrecorded": 0
+  },
+  {
+   "population": "C",
+   "task": "gsm8k-test-0004",
+   "fault": "none",
+   "target": null,
+   "status": "completed",
+   "findings": 1,
+   "earliest_check": "s2",
+   "final_output": {
+    "answer": "To determine how much feed Wendi needs for the final meal, we can subtract the amount already given from the total daily amount. The total daily amount is 15 + 25 = 40 cups. Since she has a flock of 20 chickens and each chicken gets 3 cups, the total daily amount is also 20 x 3 = 60 cups. Subtracting the morning and afternoon"
+   },
+   "top1": "s2",
+   "confirmed": null,
+   "replays": 21,
+   "unrecorded": 3
+  },
+  {
+   "population": "C",
+   "task": "gsm8k-test-0004",
+   "fault": "wrong_operator",
+   "target": "s2",
+   "status": "completed",
+   "findings": 1,
+   "earliest_check": "s2",
+   "final_output": {
+    "answer": "Wendi needs approximately 17 cups of feed for her chickens in the final meal of the day."
+   },
+   "top1": "s2",
+   "confirmed": null,
+   "replays": 21,
+   "unrecorded": 3
+  },
+  {
+   "population": "C",
+   "task": "gsm8k-test-0004",
+   "fault": "calculator_drift",
+   "target": "s3",
+   "status": "completed",
+   "findings": 1,
+   "earliest_check": "s2",
+   "final_output": {
+    "answer": "To determine how much feed Wendi needs for the final meal, we first calculate the total amount of feed given so far. In the morning and afternoon, she gave 15 + 25 = 40 cups of feed to her 20 chickens. To find out how many cups each chicken gets in the final meal, we divide the total amount by the number of chickens: 40 / 20"
+   },
+   "top1": "s3",
+   "confirmed": null,
+   "replays": 21,
+   "unrecorded": 3
+  },
+  {
+   "population": "C",
+   "task": "gsm8k-test-0004",
+   "fault": "handoff_drift",
+   "target": "s4",
+   "status": "completed",
+   "findings": 0,
+   "earliest_check": "s2",
+   "final_output": {
+    "answer": "Wendi needs 20 cups of feed for the final meal of the day."
+   },
+   "top1": null,
+   "confirmed": null,
+   "replays": 0,
+   "unrecorded": 0
+  },
+  {
+   "population": "C",
+   "task": "gsm8k-test-0006",
+   "fault": "none",
+   "target": null,
+   "status": "completed",
+   "findings": 1,
+   "earliest_check": "s2",
+   "final_output": {
+    "answer": "Toulouse has 160 sheep, Charleston has 80 sheep, and Seattle has 20 sheep, so together they have 160 + 80 + 20 = 260 sheep."
+   },
+   "top1": "s2",
+   "confirmed": null,
+   "replays": 21,
+   "unrecorded": 3
+  },
+  {
+   "population": "C",
+   "task": "gsm8k-test-0006",
+   "fault": "wrong_operator",
+   "target": "s2",
+   "status": "completed",
+   "findings": 1,
+   "earliest_check": "s2",
+   "final_output": {
+    "answer": "Toulouse, Charleston, and Seattle have a total of 280 sheep."
+   },
+   "top1": "s2",
+   "confirmed": null,
+   "replays": 21,
+   "unrecorded": 3
+  },
+  {
+   "population": "C",
+   "task": "gsm8k-test-0006",
+   "fault": "calculator_drift",
+   "target": "s3",
+   "status": "completed",
+   "findings": 1,
+   "earliest_check": "s2",
+   "final_output": {
+    "answer": "Toulouse has 140 sheep, Charleston has 80 sheep, and Seattle has 20 sheep, so together they have 220 + 80 + 20 = 320 sheep."
+   },
+   "top1": "s3",
+   "confirmed": null,
+   "replays": 21,
+   "unrecorded": 3
+  },
+  {
+   "population": "C",
+   "task": "gsm8k-test-0006",
+   "fault": "handoff_drift",
+   "target": "s4",
+   "status": "completed",
+   "findings": 1,
+   "earliest_check": "s2",
+   "final_output": {
+    "answer": "Toulouse, Charleston, and Seattle have a total of 370 sheep together."
+   },
+   "top1": "s2",
+   "confirmed": null,
+   "replays": 21,
+   "unrecorded": 3
+  },
+  {
+   "population": "C",
+   "task": "gsm8k-test-0013",
+   "fault": "none",
+   "target": null,
+   "status": "completed",
+   "findings": 1,
+   "earliest_check": "s2",
+   "final_output": {
+    "answer": "Melanie started with 19 vacuum cleaners."
+   },
+   "top1": "s2",
+   "confirmed": null,
+   "replays": 21,
+   "unrecorded": 3
+  },
+  {
+   "population": "C",
+   "task": "gsm8k-test-0013",
+   "fault": "wrong_operator",
+   "target": "s2",
+   "status": "completed",
+   "findings": 1,
+   "earliest_check": "s2",
+   "final_output": {
+    "answer": "Melanie started with 11 vacuum cleaners."
+   },
+   "top1": "s2",
+   "confirmed": null,
+   "replays": 21,
+   "unrecorded": 3
+  },
+  {
+   "population": "C",
+   "task": "gsm8k-test-0013",
+   "fault": "calculator_drift",
+   "target": "s3",
+   "status": "completed",
+   "findings": 1,
+   "earliest_check": "s2",
+   "final_output": {
+    "answer": "Melanie started with 21 vacuum cleaners."
+   },
+   "top1": "s3",
+   "confirmed": null,
+   "replays": 21,
+   "unrecorded": 3
+  },
+  {
+   "population": "C",
+   "task": "gsm8k-test-0013",
+   "fault": "handoff_drift",
+   "target": "s4",
+   "status": "completed",
+   "findings": 1,
+   "earliest_check": "s2",
+   "final_output": {
+    "answer": "Melanie started with 39 vacuum cleaners."
+   },
+   "top1": "s2",
+   "confirmed": null,
+   "replays": 21,
+   "unrecorded": 3
+  },
+  {
+   "population": "C",
+   "task": "gsm8k-test-0015",
+   "fault": "none",
+   "target": null,
+   "status": "completed",
+   "findings": 1,
+   "earliest_check": "s2",
+   "final_output": {
+    "answer": "The merchant should buy the jewelry worth $5,000 to maximize his profit at the end of the month, with a potential profit of -$2,971."
+   },
+   "top1": "s2",
+   "confirmed": null,
+   "replays": 21,
+   "unrecorded": 3
+  },
+  {
+   "population": "C",
+   "task": "gsm8k-test-0015",
+   "fault": "wrong_operator",
+   "target": "s2",
+   "status": "completed",
+   "findings": 1,
+   "earliest_check": "s2",
+   "final_output": {
+    "answer": "The merchant can expect a profit of $3,221 if he chooses the electronic gadgets over the jewelry."
+   },
+   "top1": "s2",
+   "confirmed": null,
+   "replays": 21,
+   "unrecorded": 3
+  },
+  {
+   "population": "C",
+   "task": "gsm8k-test-0015",
+   "fault": "calculator_drift",
+   "target": "s3",
+   "status": "completed",
+   "findings": 1,
+   "earliest_check": "s2",
+   "final_output": {
+    "answer": "The merchant should buy the jewelry worth $5,000 for a profit of -$2970."
+   },
+   "top1": "s3",
+   "confirmed": null,
+   "replays": 21,
+   "unrecorded": 3
+  },
+  {
+   "population": "C",
+   "task": "gsm8k-test-0015",
+   "fault": "handoff_drift",
+   "target": "s4",
+   "status": "completed",
+   "findings": 1,
+   "earliest_check": "s2",
+   "final_output": {
+    "answer": "The merchant should buy the jewelry worth $5,000 for a profit of -$2961."
+   },
+   "top1": "s2",
+   "confirmed": null,
+   "replays": 21,
+   "unrecorded": 3
+  },
+  {
+   "population": "C",
+   "task": "gsm8k-test-0018",
+   "fault": "none",
+   "target": null,
+   "status": "completed",
+   "findings": 1,
+   "earliest_check": "s2",
+   "final_output": {
+    "answer": "Claire will eat 12 dozen eggs in 4 weeks."
+   },
+   "top1": "s2",
+   "confirmed": null,
+   "replays": 21,
+   "unrecorded": 3
+  },
+  {
+   "population": "C",
+   "task": "gsm8k-test-0018",
+   "fault": "wrong_operator",
+   "target": "s2",
+   "status": "completed",
+   "findings": 1,
+   "earliest_check": "s2",
+   "final_output": {
+    "answer": "Claire will eat approximately half an egg per day, so in four weeks (28 days), she will eat about 1.75 dozen eggs."
+   },
+   "top1": "s2",
+   "confirmed": null,
+   "replays": 21,
+   "unrecorded": 3
+  },
+  {
+   "population": "C",
+   "task": "gsm8k-test-0018",
+   "fault": "calculator_drift",
+   "target": "s3",
+   "status": "completed",
+   "findings": 1,
+   "earliest_check": "s2",
+   "final_output": {
+    "answer": "Claire will eat 96 dozen eggs in 4 weeks."
+   },
+   "top1": "s3",
+   "confirmed": null,
+   "replays": 21,
+   "unrecorded": 3
+  },
+  {
+   "population": "C",
+   "task": "gsm8k-test-0018",
+   "fault": "handoff_drift",
+   "target": "s4",
+   "status": "completed",
+   "findings": 1,
+   "earliest_check": "s2",
+   "final_output": {
+    "answer": "Claire will eat 88 eggs in 4 weeks, which is equivalent to 7.33 dozen eggs."
+   },
+   "top1": "s2",
+   "confirmed": null,
+   "replays": 21,
+   "unrecorded": 3
+  },
+  {
+   "population": "C",
+   "task": "gsm8k-test-0021",
+   "fault": "none",
+   "target": null,
+   "status": "completed",
+   "findings": 1,
+   "earliest_check": "s2",
+   "final_output": {
+    "answer": "Raymond's son was born 15 years ago."
+   },
+   "top1": "s2",
+   "confirmed": null,
+   "replays": 21,
+   "unrecorded": 3
+  },
+  {
+   "population": "C",
+   "task": "gsm8k-test-0021",
+   "fault": "wrong_operator",
+   "target": "s2",
+   "status": "completed",
+   "findings": 1,
+   "earliest_check": "s2",
+   "final_output": {
+    "answer": "Raymond's son was born 15 years ago."
+   },
+   "top1": "s2",
+   "confirmed": null,
+   "replays": 21,
+   "unrecorded": 3
+  },
+  {
+   "population": "C",
+   "task": "gsm8k-test-0021",
+   "fault": "calculator_drift",
+   "target": "s3",
+   "status": "completed",
+   "findings": 1,
+   "earliest_check": "s2",
+   "final_output": {
+    "answer": "Raymond's son was born 7 years after Raymond was born."
+   },
+   "top1": "s3",
+   "confirmed": null,
+   "replays": 21,
+   "unrecorded": 3
+  },
+  {
+   "population": "C",
+   "task": "gsm8k-test-0021",
+   "fault": "handoff_drift",
+   "target": "s4",
+   "status": "completed",
+   "findings": 1,
+   "earliest_check": "s2",
+   "final_output": {
+    "answer": "Raymond's son was born 16 years ago."
+   },
+   "top1": "s2",
+   "confirmed": null,
+   "replays": 21,
+   "unrecorded": 3
+  },
+  {
+   "population": "C",
+   "task": "gsm8k-test-0022",
+   "fault": "none",
+   "target": null,
+   "status": "completed",
+   "findings": 1,
+   "earliest_check": "s2",
+   "final_output": {
+    "answer": "Billy sold a total of 0 DVDs on Tuesday."
+   },
+   "top1": "s2",
+   "confirmed": null,
+   "replays": 21,
+   "unrecorded": 3
+  },
+  {
+   "population": "C",
+   "task": "gsm8k-test-0022",
+   "fault": "wrong_operator",
+   "target": "s2",
+   "status": "completed",
+   "findings": 1,
+   "earliest_check": "s2",
+   "final_output": {
+    "answer": "Billy sold a total of 0 DVDs on Tuesday."
+   },
+   "top1": "s2",
+   "confirmed": null,
+   "replays": 21,
+   "unrecorded": 3
+  },
+  {
+   "population": "C",
+   "task": "gsm8k-test-0022",
+   "fault": "calculator_drift",
+   "target": "s3",
+   "status": "completed",
+   "findings": 1,
+   "earliest_check": "s2",
+   "final_output": {
+    "answer": "Billy sold a total of 1 DVD on Tuesday."
+   },
+   "top1": "s3",
+   "confirmed": null,
+   "replays": 21,
+   "unrecorded": 3
+  },
+  {
+   "population": "C",
+   "task": "gsm8k-test-0022",
+   "fault": "handoff_drift",
+   "target": "s4",
+   "status": "completed",
+   "findings": 1,
+   "earliest_check": "s2",
+   "final_output": {
+    "answer": "Billy sold a total of 10 DVDs on Tuesday."
+   },
+   "top1": "s2",
+   "confirmed": null,
+   "replays": 21,
+   "unrecorded": 3
+  },
+  {
+   "population": "C",
+   "task": "gsm8k-test-0023",
+   "fault": "none",
+   "target": null,
+   "status": "completed",
+   "findings": 1,
+   "earliest_check": "s2",
+   "final_output": {
+    "answer": "The candle will be the same height throughout the entire period, so it won't be any shorter after burning from 1:00 PM to 5:00 PM."
+   },
+   "top1": "s2",
+   "confirmed": null,
+   "replays": 21,
+   "unrecorded": 3
+  },
+  {
+   "population": "C",
+   "task": "gsm8k-test-0023",
+   "fault": "wrong_operator",
+   "target": "s2",
+   "status": "errored",
+   "findings": 1,
+   "earliest_check": null,
+   "final_output": {},
+   "top1": "s1",
+   "confirmed": null,
+   "replays": 21,
+   "unrecorded": 2
+  },
+  {
+   "population": "C",
+   "task": "gsm8k-test-0023",
+   "fault": "calculator_drift",
+   "target": "s3",
+   "status": "completed",
+   "findings": 1,
+   "earliest_check": "s2",
+   "final_output": {
+    "answer": "The candle will be 4 centimeters shorter after burning for 4 hours."
+   },
+   "top1": "s3",
+   "confirmed": null,
+   "replays": 21,
+   "unrecorded": 3
+  },
+  {
+   "population": "C",
+   "task": "gsm8k-test-0023",
+   "fault": "handoff_drift",
+   "target": "s4",
+   "status": "completed",
+   "findings": 1,
+   "earliest_check": "s2",
+   "final_output": {
+    "answer": "The candle will be 4 centimeters shorter after burning for 4 hours (from 1:00 PM to 5:00 PM)."
+   },
+   "top1": "s2",
+   "confirmed": null,
+   "replays": 21,
+   "unrecorded": 3
+  },
+  {
+   "population": "C",
+   "task": "gsm8k-test-0024",
+   "fault": "none",
+   "target": null,
+   "status": "completed",
+   "findings": 1,
+   "earliest_check": "s2",
+   "final_output": {
+    "answer": "The original price of the book was $80."
+   },
+   "top1": "s2",
+   "confirmed": null,
+   "replays": 21,
+   "unrecorded": 3
+  },
+  {
+   "population": "C",
+   "task": "gsm8k-test-0024",
+   "fault": "wrong_operator",
+   "target": "s2",
+   "status": "completed",
+   "findings": 1,
+   "earliest_check": "s2",
+   "final_output": {
+    "answer": "The original price of the book was $300."
+   },
+   "top1": "s2",
+   "confirmed": null,
+   "replays": 21,
+   "unrecorded": 3
+  },
+  {
+   "population": "C",
+   "task": "gsm8k-test-0024",
+   "fault": "calculator_drift",
+   "target": "s3",
+   "status": "completed",
+   "findings": 1,
+   "earliest_check": "s2",
+   "final_output": {
+    "answer": "The original price of the book was $61."
+   },
+   "top1": "s3",
+   "confirmed": null,
+   "replays": 21,
+   "unrecorded": 3
+  },
+  {
+   "population": "C",
+   "task": "gsm8k-test-0024",
+   "fault": "handoff_drift",
+   "target": "s4",
+   "status": "completed",
+   "findings": 1,
+   "earliest_check": "s2",
+   "final_output": {
+    "answer": "The original price of the book was $80."
+   },
+   "top1": "s2",
+   "confirmed": null,
+   "replays": 21,
+   "unrecorded": 3
+  }
+ ]
+}

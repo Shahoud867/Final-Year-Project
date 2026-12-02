@@ -15,3 +15,4 @@ Exploratory experiments stay in [`../spikes/`](../spikes/).
 - [`prereg-v1.md`](prereg-v1.md): pre-registration of the Mid-1 feasibility validation (written before the run)
 - [`validate_refund_desk.py`](validate_refund_desk.py): the study script (resumable; records every model answer)
 - [`results/`](results/): raw JSON, generated summary and [notes on how to read them](results/2026-10-07_refund-desk-feasibility-notes.md); `run.log` is the console log
+- [`prereg-v4.md`](prereg-v4.md) and [`benchmark_v2.py`](benchmark_v2.py): benchmark v2, 128 runs on two workflows and two runtimes (change C-09); results and [notes](results/2026-12-05_benchmark-v2-notes.md)

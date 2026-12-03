@@ -1,0 +1,55 @@
+{
+ "date": "2026-12-05",
+ "machine": "Windows 10, Intel64 Family 6 Model 154 Stepping 4, GenuineIntel, Python 3.11.4",
+ "nfr01": {
+  "steps": 50,
+  "checks": 11,
+  "repeats": 200,
+  "findings": 1,
+  "top1": "s49",
+  "p50_ms": 4.01,
+  "p95_ms": 6.77,
+  "max_ms": 13.24,
+  "target_p95_ms": 2000
+ },
+ "nfr02": {
+  "experiments": 10,
+  "mode": "recorded",
+  "n": 5,
+  "m": 2,
+  "verdicts": [
+   "confirmed",
+   "confirmed",
+   "confirmed",
+   "confirmed",
+   "refuted",
+   "confirmed",
+   "confirmed",
+   "confirmed",
+   "confirmed",
+   "confirmed"
+  ],
+  "p50_s": 0.182,
+  "max_s": 0.27,
+  "target_s_hosted": 180
+ },
+ "nfr03": {
+  "runs": 10,
+  "fcp_ms": [
+   836,
+   280,
+   288,
+   280,
+   364,
+   296,
+   376,
+   332,
+   312,
+   304
+  ],
+  "median_ms": 312,
+  "max_ms": 836,
+  "target_ms": 3000,
+  "setup": "local recorded-mode server serving apps/web/dist; fresh browser context per run (empty cache); Chrome; measure_fcp.mjs"
+ }
+}

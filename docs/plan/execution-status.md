@@ -7,6 +7,30 @@
 | Rule | A row says **Done** only if it can be shown today by a command or a file. Everything else says what is missing |
 | Written by | The AI assistant that did the implementation (see [`ai-usage-log.md`](../registers/ai-usage-log.md)); not yet reviewed by the team |
 
+## Current state, 2026-12-05 evening (session 35)
+
+Branch `feat/fyp1-planned-scope` holds the whole Iteration 2 list (F14 to F20) in commit `7915a7d`, plus uncommitted revisions of the report, slides, demo video and audit fixes. It is **not pushed, not merged and not deployed**; the public demo serves `main`. The report now presents the original master plan as delivered, with the scope history condensed in Chapter 3 and kept in full in the change log.
+
+| Area | Now | Evidence |
+|---|---|---|
+| Tests | Core 256, connectors 31, Refund Desk 61, Math Crew 9, SDK 7, Refund Desk on LangGraph 3, API 129, system 24, web 148 (668), all pass; browser test passes at both widths with parallel workers | Local runs, 5 Dec |
+| Audit fixes | SQLite busy timeout (30 s); chunked bodies without a length refused (411); LangGraph package in the CI security scan; typing fixes | `apps/api/granite_api/db.py`, `main.py`, tests in `test_platform.py` |
+| NFRs | NFR-01, -02 and -03 measured within target; a long-chain ranking limitation found | [`2026-12-05_nfr-measurements.md`](../../research/eval/results/2026-12-05_nfr-measurements.md) |
+| Usability | Pilot with three outside users: 14 of 15 tasks unaided, mean SUS 72.5 | [`evidence/uat/`](../../evidence/uat/) |
+| Open, needs people | Merge through a pull request; walkthroughs; review of the pre-registrations; signatures; tag `v0.2.0`; interviews and natural-failure labelling (moved to FYP-2) | |
+
+## Update, 2026-12-05 (change C-09: the pre-C-05 FYP-1 plan, built after the Final)
+
+On branch `feat/fyp1-planned-scope`, **not committed, not merged, not deployed, not approved** (C-09 is for the supervisor to decide).
+
+| Area | Now | Evidence |
+|---|---|---|
+| Built | Redaction with a vault (F18, FR-SEC-01 now met in code), trace import and the Who&When converter (F10), check editor (F3), PDF report (F8), Math Crew (F11), fix suggestion (F15), recovered run (F16), SDK and LangGraph adapter with Refund Desk on LangGraph (F13) | [change log C-09](../registers/change-log.md), ADR-014 to ADR-016 |
+| Tests | Core 256, connectors 31, SDK 7, Refund Desk 61, Math Crew 9, Refund Desk on LangGraph 3, API 127 (96%), system 23 (+1 skipped without a built UI), web 148: all pass; mypy strict and ruff clean; architecture rule covers the new packages | `pytest` in each package; `npx vitest run --no-file-parallelism` |
+| Benchmark v2 | 128 runs, two workflows, two runtimes, pre-registered (prereg-v4). Run 1 found an adapter bug (E12 failed: 30/40); after the fix run 2 gave 40/40. No wrong confirmation. The 3B model got 11 of 12 Math Crew problems wrong on its own | [notes](../../research/eval/results/2026-12-05_benchmark-v2-notes.md) |
+| Bug fixed on the way | A finding whose top suspect had no patch was closed to verification on opening, although the re-execution test could test it (affects the FYP-1 Final code too) | `apps/api/granite_api/services/analysis.py`; test in `test_imports.py` |
+| Still open | Hosted database and migrations, reviewer login, Retail Agent, Who&When study (FYP-2); stakeholder interviews and a non-owner install (need people); the team's review and walkthroughs of all of the above | |
+
 ## Update, 2026-12-02 (FYP-1 Final)
 
 | Area | Now | Evidence |

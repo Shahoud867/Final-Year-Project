@@ -192,20 +192,23 @@
     "tests": [
       "apps/api/tests/test_fyp1_final_features.py::test_generates_every_pair_and_scores_by_condition",
       "workflows/refund_desk/tests/test_faults_and_verification.py::test_silent_detected_by_the_coverage_check_and_confirmed_at_intake",
-      "workflows/refund_desk/tests/test_faults_and_verification.py::test_damage_in_transit_is_visible_and_confirmed_at_the_receiver"
+      "workflows/refund_desk/tests/test_faults_and_verification.py::test_damage_in_transit_is_visible_and_confirmed_at_the_receiver",
+      "apps/api/tests/test_imports.py::test_math_crew_fault_lab_batch_picks_tasks_by_problem_id"
     ],
-    "note": "Three fault types on one workflow and one runtime; clean runs are chosen as a condition rather than as a percentage share."
+    "note": "Three fault types on each of two workflows (Refund Desk, Math Crew) and two runtimes (Granite, LangGraph); clean runs are chosen as a condition rather than set by a share."
   },
   "FR-REP-01": {
-    "status": "partial",
+    "status": "done",
     "impl": [
       "apps/api/granite_api/services/report.py::finding_report",
+      "apps/api/granite_api/services/report_pdf.py::markdown_to_pdf",
       "apps/api/granite_api/routes.py::get_report"
     ],
     "tests": [
-      "apps/api/tests/test_requirements.py::test_fr_rep_01_report_is_available_as_markdown_and_json_with_evidence_hashes"
+      "apps/api/tests/test_requirements.py::test_fr_rep_01_report_is_available_as_markdown_and_json_with_evidence_hashes",
+      "apps/api/tests/test_fyp1_final_features.py::test_finding_report_downloads_as_a_pdf_with_the_same_content"
     ],
-    "note": "Markdown and JSON exist; PDF export was removed from the scope by change C-05."
+    "note": "Markdown, JSON and PDF; the PDF is rendered from the same Markdown with ReportLab."
   },
   "FR-REP-02": {
     "status": "partial",
@@ -297,14 +300,19 @@
     "note": "Deviation C-02g: the default timeout is 30 s for hosted endpoints but 120 s for local Ollama (a CPU-only model needs it)."
   },
   "FR-SEC-01": {
-    "status": "not-met",
+    "status": "done",
     "impl": [
-      "packages/granite_core/granite_core/redaction.py::Redactor"
+      "packages/granite_core/granite_core/redaction.py::Redactor",
+      "apps/api/granite_api/services/privacy.py::protect",
+      "apps/api/granite_api/models.py::class RedactionVault"
     ],
     "tests": [
-      "packages/granite_core/tests/test_lifecycle_evidence_redaction_llm.py::test_redacts_email_cnic_card_and_phone"
+      "packages/granite_core/tests/test_lifecycle_evidence_redaction_llm.py::test_redacts_email_cnic_card_and_phone",
+      "apps/api/tests/test_redaction.py::test_stored_run_shows_tokens_not_the_customers_email",
+      "apps/api/tests/test_redaction.py::test_the_vault_holds_the_original_and_no_endpoint_returns_it",
+      "apps/api/tests/test_redaction.py::test_checks_and_replays_still_use_the_real_values"
     ],
-    "note": "The redactor exists and is tested but is NOT applied before traces are stored (defect D-07). Use synthetic data only."
+    "note": "Redacted before storage since 2026-12-05 (ADR-014, D-07 closed). Originals are kept in a vault that only replays and the regression export read; runs sent to Phoenix or Langfuse carry original values. Patterns: e-mail, card, phone, CNIC."
   },
   "FR-VER-01": {
     "status": "done",
@@ -367,5 +375,73 @@
       "tests/system/test_system.py::test_sys_err_05_each_suspect_states_how_it_would_be_tested"
     ],
     "note": "Added by C-08 (ADR-013). Measured in benchmark v1 (pre-registration v3). Confirms transient faults only; a low pass rate is inconclusive, never refuted."
+  },
+  "FR-IMP-01": {
+    "status": "partial",
+    "impl": [
+      "apps/api/granite_api/services/imports.py::import_document",
+      "packages/granite_connectors/granite_connectors/whowhen.py::convert",
+      "packages/granite_core/granite_core/trace.py::MAX_STEPS"
+    ],
+    "tests": [
+      "apps/api/tests/test_imports.py::test_an_invalid_trace_is_refused_field_by_field",
+      "apps/api/tests/test_imports.py::test_a_log_opens_a_finding_and_keeps_the_label_as_ground_truth",
+      "packages/granite_connectors/tests/test_whowhen.py::test_every_message_becomes_a_step_in_order"
+    ],
+    "note": "Granite Trace v1 and Who&When import with a field-by-field error report; the size limit is 4 MB rather than 5 MB (the largest Who&When log is about 0.35 MB); at most 500 steps."
+  },
+  "FR-SDK-01": {
+    "status": "done",
+    "impl": [
+      "packages/granite_sdk/granite_sdk/tracer.py::class Tracer",
+      "packages/granite_sdk/granite_sdk/langgraph.py::trace_graph",
+      "packages/granite_sdk/granite_sdk/langgraph.py::workflow_from_graph"
+    ],
+    "tests": [
+      "packages/granite_sdk/tests/test_sdk.py::test_tracer_fills_inputs_from_reads_and_builds_a_valid_trace",
+      "packages/granite_sdk/tests/test_sdk.py::test_trace_graph_records_nodes_in_order_with_lineage",
+      "packages/granite_sdk/tests/test_sdk.py::test_a_langgraph_fault_is_found_and_confirmed_by_replay_under_granite"
+    ],
+    "note": "A tracer for any Python program and a LangGraph adapter (ADR-016); tested on Refund Desk rebuilt as a LangGraph graph, not yet on a graph we did not write."
+  },
+  "FR-CHK-05": {
+    "status": "done",
+    "impl": [
+      "apps/api/granite_api/services/checks.py::save",
+      "apps/api/granite_api/services/checks.py::dry_run",
+      "apps/api/granite_api/models.py::class CheckVersion",
+      "apps/web/src/pages/Checks.tsx"
+    ],
+    "tests": [
+      "apps/api/tests/test_check_editor.py::test_saving_makes_a_new_version_after_the_code_one",
+      "apps/api/tests/test_check_editor.py::test_dry_run_evaluates_on_a_stored_run_without_saving",
+      "apps/api/tests/test_check_editor.py::test_switching_a_check_off_removes_it_from_new_runs",
+      "apps/api/tests/test_check_editor.py::test_refuses_bad_expressions_steps_names_and_truth_functions"
+    ],
+    "note": "Versions are append-only (ADR-015); a dry run stores no result."
+  },
+  "FR-FIX-01": {
+    "status": "done",
+    "impl": [
+      "packages/granite_core/granite_core/repair.py::suggest_fix",
+      "apps/api/granite_api/services/recovery.py::suggest"
+    ],
+    "tests": [
+      "apps/api/tests/test_recovery.py::test_a_wrong_suggestion_is_refuted_by_the_replays",
+      "apps/api/tests/test_recovery.py::test_a_right_suggestion_at_the_origin_is_confirmed",
+      "apps/api/tests/test_recovery.py::test_an_unusable_answer_is_reported_not_replayed"
+    ],
+    "note": "One atomic field value, verified by VR-1 like a check-derived patch; prompt patches are not offered."
+  },
+  "FR-FIX-02": {
+    "status": "done",
+    "impl": [
+      "apps/api/granite_api/services/recovery.py::recover",
+      "apps/api/granite_api/models.py::class RecoveredRun"
+    ],
+    "tests": [
+      "apps/api/tests/test_recovery.py::test_applying_the_confirmed_fix_gives_a_run_that_passes"
+    ],
+    "note": "Any confirmed correction (check-derived, re-execution or suggestion) can be kept as a recovered run."
   }
 }

@@ -182,6 +182,23 @@ MEANING: dict[str, str] = {
     "audit_log.entity_type": "`run`, `finding` or `experiment`",
     "audit_log.entity_id": "Id of the record concerned",
     "audit_log.detail": "Action-specific facts; for a transition: event, from_status, to_status",
+    "check_versions.id": "Surrogate key (autoincrement)",
+    "check_versions.workflow_key": "Workflow the check belongs to",
+    "check_versions.check_id": "Check id; the newest version of an id applies to new runs and replays (F3, ADR-015)",
+    "check_versions.version": "Version number, continuing after the code's version and earlier saved versions",
+    "check_versions.definition": "The whole check as saved (JSON CheckDef), including whether it is switched on",
+    "check_versions.author": "Who saved this version",
+    "check_versions.note": "Why the check was changed",
+    "check_versions.created_at": "When the version was saved (UTC)",
+    "run_checks.run_id": "FK to runs.id: an imported run",
+    "run_checks.checks": "Checks that apply to this run only: sent with an imported trace or added by a converter (JSON)",
+    "redaction_vault.run_id": "FK to runs.id",
+    "redaction_vault.entries": "Token to original value for the run's stored copy (FR-SEC-01, ADR-014); never returned by the API",
+    "recovered_runs.finding_id": "FK to findings.id: the finding whose confirmed correction was applied (F16)",
+    "recovered_runs.run_id": "FK to runs.id: the run produced by applying the correction",
+    "recovered_runs.original_run_id": "The run the finding was opened on",
+    "recovered_runs.experiment_id": "The confirmed experiment whose correction was applied",
+    "recovered_runs.created_at": "When the correction was applied (UTC)",
 }
 
 TRACE_MEANING: dict[str, str] = {
@@ -220,6 +237,8 @@ _POS = {
     "connections": (30, 980), "batches": (340, 980),
     "batch_runs": (340, 1210), "trace_links": (960, 980),
     "investigations": (1270, 980),
+    # change C-09 (2026-12-05): check editor, imported runs' own checks, redaction vault, recovered runs
+    "check_versions": (30, 1440), "run_checks": (340, 1440), "redaction_vault": (1270, 1440), "recovered_runs": (960, 1440),
 }
 
 
@@ -247,7 +266,7 @@ def er_diagram() -> Sheet:
     band = max(_POS[n][1] + box_h(len(cols)) for n, cols in tables.items()) + 70
     height = int(band + max(box_h(len(r), True) for *_, r in planned) + 40)
     d = Diagram("database-schema", "Database schema (ER diagram)", 1550, height,
-                "The seventeen tables, their keys and the relationships between them, and the tables planned for "
+                "The twenty-one tables, their keys and the relationships between them, and the tables planned for "
                 "FYP-2.")
     boxes = {}
     for name, cols in tables.items():
@@ -285,6 +304,17 @@ def er_diagram() -> Sheet:
                                          (910, 900),
                                          (b["investigations"].cx, 900),
                                          b["investigations"].top()],
+        # change C-09: tables of one run (run_checks, redaction_vault) and the recovered run, along a bus above them
+        ("runs", "run_checks"): [b["runs"].right(0.7), (600, b["runs"].y + b["runs"].h * 0.7), (600, 1416),
+                                 (b["run_checks"].cx, 1416), b["run_checks"].top()],
+        ("runs", "redaction_vault"): [b["runs"].right(0.7), (600, b["runs"].y + b["runs"].h * 0.7), (600, 1416),
+                                      (b["redaction_vault"].cx, 1416), b["redaction_vault"].top()],
+        ("runs", "recovered_runs"): [b["runs"].right(0.7), (600, b["runs"].y + b["runs"].h * 0.7), (600, 1416),
+                                     (b["recovered_runs"].x + b["recovered_runs"].w * 0.3, 1416),
+                                     b["recovered_runs"].top(0.3)],
+        ("findings", "recovered_runs"): [b["findings"].right(0.95), (935, b["findings"].y + b["findings"].h * 0.95),
+                                         (935, 1428), (b["recovered_runs"].x + b["recovered_runs"].w * 0.7, 1428),
+                                         b["recovered_runs"].top(0.7)],
     }
     if fks != set(routes):
         raise SystemExit(f"ER diagram is out of date; foreign keys changed: {sorted(fks ^ set(routes))}")
@@ -316,7 +346,10 @@ def er_diagram() -> Sheet:
         "are append-only and must survive the rows they describe. The fault record (yellow) is kept in its own "
         "table so that no analysis query can read it by accident. The full column meanings are in the data "
         "dictionary. Five tables were added in Iteration 2 without changing an existing one: investigations, batches and "
-        "batch_runs, connections and trace_links. The dashed tables are planned for FYP-2 Final: the users behind "
+        "batch_runs, connections and trace_links. Change C-09 added four more, again without changing an existing one: "
+        "check_versions (the check editor), run_checks (checks of one imported run), redaction_vault (the originals "
+        "behind the tokens of a run's stored copy, never returned by the API) and recovered_runs. "
+        "The dashed tables are planned for FYP-2 Final: the users behind "
         "signed-in reviews, and API keys.",
         ["apps/api/granite_api/models.py", "apps/api/granite_api/db.py", "docs/adr/adr-003-persistence-sqlalchemy.md"],
         "Tables, columns, types, nullability, keys and foreign keys are read from the SQLAlchemy metadata when the "
@@ -349,9 +382,9 @@ def data_dictionary() -> str:
         "request models. Types, keys, nullability, limits and enumerations are read from the code; the meanings "
         "are maintained in `scripts/design_pack/data.py`, and the build fails if a column has no meaning. Do not "
         "edit by hand.", "",
-        "Contents: [stored data](#1-stored-data-17-tables) · [trace document](#2-trace-document-granite-trace-v1) · "
+        "Contents: [stored data](#1-stored-data-21-tables) · [trace document](#2-trace-document-granite-trace-v1) · "
         "[request inputs](#3-request-inputs) · [enumerations](#4-enumerations) · [identifiers and hashes](#5-identifiers-and-hashes)", "",
-        "## 1. Stored data (17 tables)", "",
+        "## 1. Stored data (21 tables)", "",
     ]
     for name, cols in tables.items():
         out += [f"### {name}", "", "| Column | Type | Null | Key | Meaning |", "|---|---|---|---|---|"]

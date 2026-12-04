@@ -2,8 +2,8 @@
 
 | | |
 |---|---|
-| Version | 1.2 |
-| Date | 2026-11-15 (F9 to F12 added; see the summary note) |
+| Version | 1.3 |
+| Date | 2026-12-05 (F14 to F20 added; F9 to F13 merged to `main` on 2026-11-22) |
 | Status | Describes what works today. Each feature was exercised in a browser against the running product on 2026-10-11, and by the automated tests named in its card. On 2026-10-14 the interface was redesigned (same features, same API); the screen names below were updated and the main journey was walked through again in a browser |
 | Answers | Panel actions A2 ("features are not sufficiently clear") and A3 ("unclear what inputs each feature accepts"); rubric criterion 3 (live core module) |
 
@@ -25,15 +25,22 @@ The same list, in shorter words, is inside the product on the **How it works** p
 | F6 | Record evidence and export a report | Finding page: Evidence, Download report | Implemented, tested | SYS-CORE-01; SYS-SEC-02 |
 | F7 | Find earlier runs and findings | Investigations | Implemented, tested | SYS-CORE-05 |
 | F8 | Explain itself: guide and API reference | How it works; Why Granite (was Evidence); `/docs` | Implemented, tested | SYS-CORE-06, 07 |
-| F9 | Investigate: verify the ranked suspects in order within a replay budget | Finding page: Investigate | Implemented, tested (2026-11-15; branch, not merged) | SYS-CORE-08 |
-| F10 | Fault Lab: three fault types and batch generation | Fault Lab (`#/lab`) | Implemented, tested (2026-11-15; branch, not merged) | SYS-CORE-09 |
-| F11 | Export a regression test from a confirmed finding | Finding page: Export regression test | Implemented, tested (2026-11-15; branch, not merged) | SYS-CORE-08 |
-| F12 | Evaluation: benchmark results against baselines | Evaluation (`#/evaluation`) | Implemented, tested (2026-11-15; branch, not merged) | API tests only |
-| F13 | Connections: import from Arize Phoenix and Langfuse, send runs, write verdicts back | Connections (`#/connections`), run and finding pages | Implemented, tested; Phoenix verified live, Langfuse against an in-memory server only (2026-11-15; branch, not merged) | Web, API and connector tests |
+| F9 | Investigate: verify the ranked suspects in order within a replay budget | Finding page: Investigate | Implemented, tested (2026-11-15; on `main` since 2026-11-22) | SYS-CORE-08 |
+| F10 | Fault Lab: three fault types and batch generation | Fault Lab (`#/lab`) | Implemented, tested (2026-11-15; on `main` since 2026-11-22) | SYS-CORE-09 |
+| F11 | Export a regression test from a confirmed finding | Finding page: Export regression test | Implemented, tested (2026-11-15; on `main` since 2026-11-22) | SYS-CORE-08 |
+| F12 | Evaluation: benchmark results against baselines | Evaluation (`#/evaluation`) | Implemented, tested (2026-11-15; on `main` since 2026-11-22) | API tests only |
+| F13 | Connections: import from Arize Phoenix and Langfuse, send runs, write verdicts back | Connections (`#/connections`), run and finding pages | Implemented, tested; Phoenix verified live, Langfuse against an in-memory server only (2026-11-15; on `main` since 2026-11-22) | Web, API and connector tests |
+| F14 | Redaction before storage: personal data stored as tokens, originals in a vault replays use | Everywhere (tokens such as `<EMAIL_1>`) | Implemented, tested (2026-12-05; branch `feat/fyp1-planned-scope`, not yet merged) | API tests only |
+| F15 | Import a trace file: Granite Trace v1, or a Who&When log | Connections: Import a file | Implemented, tested (2026-12-05; same branch, not yet merged) | API and web tests |
+| F16 | Check editor: write, dry-run and save checks as versions | Checks (`#/checks`) | Implemented, tested (2026-12-05; same branch, not yet merged) | API and web tests |
+| F17 | Finding report as PDF | Finding page: Report (.pdf) | Implemented, tested (2026-12-05; same branch, not yet merged) | API tests |
+| F18 | More workflows: Math Crew on GSM8K, Refund Desk on LangGraph | New run and Fault Lab: Workflow | Implemented, tested (2026-12-05; same branch, not yet merged) | API tests |
+| F19 | Fix suggestion by a model, verified by replay; apply the verified fix as a recovered run | Finding page: Suggest a fix; Apply the verified fix | Implemented, tested (2026-12-05; same branch, not yet merged) | API and web tests |
+| F20 | Python SDK and LangGraph adapter | `packages/granite_sdk` (no screen) | Implemented, tested (2026-12-05; same branch, not yet merged) | package tests |
 
-F9 to F12 were added on 2026-11-15 by an AI-assisted session (see the AI usage log). They have automated tests, passed end to end over HTTP, and were clicked through by the assistant in headless Chrome against a recorded-mode server ([finding page](../../evidence/demos/2026-11-15_finding-investigate-confirmed.png), [Fault Lab](../../evidence/demos/2026-11-15_fault-lab-batch.png), [Evaluation](../../evidence/demos/2026-11-15_evaluation-benchmark-v0.png), [phone](../../evidence/demos/2026-11-15_evaluation-phone-390px.png)). **No person has used them yet.** Master plan numbering: F9 extends F5 (verification), F10 is F12 (Fault Lab), F11 is F17 (regression export), F12 is F20 v0 (evaluation).
+F9 to F12 were added on 2026-11-15 by an AI-assisted session (see the AI usage log). They have automated tests, passed end to end over HTTP, and were clicked through by the assistant in headless Chrome against a recorded-mode server ([finding page](../../evidence/demos/2026-11-15_finding-investigate-confirmed.png), [Fault Lab](../../evidence/demos/2026-11-15_fault-lab-batch.png), [Evaluation](../../evidence/demos/2026-11-15_evaluation-benchmark-v0.png), [phone](../../evidence/demos/2026-11-15_evaluation-phone-390px.png)). The 2026-12-05 usability pilot ([summary](../../evidence/uat/2026-12-05_usability-check-summary.md)) covered the main journey (F1 to F6); nobody outside the team has used F9 to F13 on their own yet. Master plan numbering: F9 extends F5 (verification), F10 is F12 (Fault Lab), F11 is F17 (regression export), F12 is F20 v0 (evaluation).
 
-Not built yet (planned, not claimed): importing traces from other tools, a second workflow, a check editor, fix suggestions by a model, PDF export, redaction of stored personal data. See the [execution status](../plan/execution-status.md).
+F14 to F20 were built on 2026-12-03 to 2026-12-05 by AI-assisted sessions (see the AI usage log) and are covered by automated tests; nobody outside the team has used them yet, and the team walkthroughs are still to be done. Planned for FYP-2 and not claimed here: a third workflow on natural failures, a durable hosted database, and reviewer login with API keys. See the [execution status](../plan/execution-status.md).
 
 Screenshots of the redesigned interface (2026-10-14): [command center](../../evidence/demos/2026-10-14_command-center.png), [Task Studio](../../evidence/demos/2026-10-14_task-studio-scenarios.png), [pipeline trace](../../evidence/demos/2026-10-14_pipeline-trace-silent-failure.png), [step inspector](../../evidence/demos/2026-10-14_step-inspector-order-lookup.png), [verification lab](../../evidence/demos/2026-10-14_verification-lab-accepted.png), [guide](../../evidence/demos/2026-10-14_guide-features-vr1-explorer.png), [evidence page](../../evidence/demos/2026-10-14_evidence-delivery-comparison.png), [phone width](../../evidence/demos/2026-10-14_pipeline-trace-phone-390px.png). Earlier interface (2026-10-11): [guide](../../evidence/demos/2026-10-11_guide-features-inputs-outputs.png), [investigations](../../evidence/demos/2026-10-11_investigations-list-filters.png), [run](../../evidence/demos/2026-10-11_run-detail-checks-graph.png), [finding](../../evidence/demos/2026-10-11_finding-confirmed-reviewed-evidence.png), [errored run](../../evidence/demos/2026-10-11_run-errored-unrecorded-task.png), [phone width](../../evidence/demos/2026-10-11_guide-mobile-390px.png).
 
@@ -223,6 +230,70 @@ Screenshots of the redesigned interface (2026-10-14): [command center](../../evi
 **Edge and failure cases that work.** Importing twice adds nothing ("already imported"). Sending a run twice sends nothing. A trace whose steps do not match the workflow is skipped with the missing steps named. A wrong project or URL, refused keys or an unreachable server give a 502 problem with a hint, after retries with backoff. Langfuse without keys: import is disabled and the test says which variables to set. Writing a verdict twice updates the same annotation or score.
 
 **Where.** UI `pages/Connections.tsx`, `components/Platforms.tsx` · API `GET/POST /api/connections`, `POST /api/connections/{id}/test`, `POST /api/connections/{id}/import`, `POST /api/runs/{id}/export`, `GET /api/runs/{id}/links`, `POST /api/findings/{id}/writeback` · code `packages/granite_connectors/`, `services/connections.py` · tests `packages/granite_connectors/tests/`, `apps/api/tests/test_integrations.py`, `apps/web/tests/connections.test.tsx` · live check `scripts/check_connectors_live.py` · decision [ADR-012](../adr/adr-012-observability-connectors.md).
+
+## F14. Redaction before storage
+
+**Purpose.** Keep personal data out of the stored record while replays still work on the real values.
+
+**Input.** Any run Granite records or imports. **Output.** Email addresses, card numbers, phone numbers and CNIC numbers are stored as tokens such as `<EMAIL_1>`; the originals sit in a separate vault for that run, and replays read them from there. The same value gets the same token within a run.
+
+**Edge and failure cases that work.** `GRANITE_REDACT=0` turns redaction off for local debugging. Only those four patterns are recognised: names, addresses and free-text identifiers are not, and runs sent to Phoenix or Langfuse carry the original values.
+
+**Where.** Everywhere a step's input or output is shown · code `granite_core/redaction.py`, `services/privacy.py` · tests `apps/api/tests/test_redaction.py` · decision [ADR-014](../adr/adr-014-redaction-vault.md).
+
+## F15. Import a trace file
+
+**Purpose.** Investigate runs recorded elsewhere without a live connection.
+
+**Input.** A Granite Trace v1 document (optionally with its own checks), or a log from the Who&When benchmark, up to 4 MB. **Output.** An imported run, checked and ranked at once. Its suspects can be verified by replay only when the trace belongs to a workflow Granite can run.
+
+**Edge and failure cases that work.** A file that is not valid Granite Trace v1 or not a Who&When log, a check with an unknown step, two checks with the same id, or steps that do not match the named workflow: 422 with the reason. A larger file is refused before it is read.
+
+**Where.** UI `pages/Connections.tsx` (Import a file) · API `POST /api/imports` · code `services/imports.py`, `granite_connectors/whowhen.py` · tests `apps/api/tests/test_imports.py`, `packages/granite_connectors/tests/`.
+
+## F16. Check editor
+
+**Purpose.** Let the team change what "correct" means for a workflow without changing code.
+
+**Input.** A check: id, step, expression in the check language, and a message. **Output.** A dry run of the check against a finished run, then a saved new version. Every run records which version of each check it used, so older findings keep their meaning.
+
+**Edge and failure cases that work.** Unknown step, unknown name or truth function, or an expression that does not parse: 422 naming the problem. A dry run against a run of another workflow: 422. Imported workflows bring their own checks and cannot be edited (409).
+
+**Where.** UI `pages/Checks.tsx` (`#/checks`) · API `GET/POST /api/workflows/{key}/checks`, `POST /api/workflows/{key}/checks/dry-run`, `GET /api/workflows/{key}/checks/{id}/versions` · code `services/checks.py` · tests `apps/api/tests/test_check_editor.py` · decision [ADR-015](../adr/adr-015-versioned-checks.md).
+
+## F17. Finding report as PDF
+
+**Purpose.** A report a reviewer can file or send without opening Granite.
+
+**Input.** A finding. **Output.** The Markdown report laid out as a PDF, built from the same text so the two formats cannot disagree.
+
+**Where.** UI `pages/FindingDetail.tsx` (Report (.pdf)) · API `GET /api/findings/{id}/report?format=pdf` · code `services/report_pdf.py` (ReportLab) · tests `apps/api/tests/test_fyp1_final_features.py`.
+
+## F18. More workflows
+
+**Purpose.** Show that the loop is not tied to one workflow or one runtime.
+
+**Input.** The workflow selector on New run and in the Fault Lab. **Output.** Runs of Math Crew (four steps on GSM8K problems: reader, planner, calculator tool, writer; faults wrong_operator, calculator_drift and handoff_drift) and of Refund Desk on LangGraph, checked, ranked and verified like Refund Desk runs.
+
+**Where.** UI `pages/NewRun.tsx`, `pages/Lab.tsx` · API `GET /api/workflows` · code `workflows/math_crew/`, `workflows/refund_desk_langgraph/` · tests in each workflow's `tests/` folder.
+
+## F19. Fix suggestion and recovered run
+
+**Purpose.** Go from "this step caused it" to a correction that is shown to work.
+
+**Input.** A suspect step on a run Granite can replay. **Output.** A model proposes one corrected output field, labelled as a suggestion until the same replay rule as any other correction confirms it. Once a correction is confirmed, "Apply the verified fix" keeps a corrected run beside the original; calling it again returns the same run.
+
+**Edge and failure cases that work.** An imported run cannot be replayed: 422 for a suggestion, 409 for a recovered run. A check already states the correct value: 409, use that correction. The model cannot be reached: 503. An answer that does not name one output field: 422. Nothing confirmed yet, or no passing replay: 409.
+
+**Where.** UI `pages/FindingDetail.tsx` (Suggest a fix, Apply the verified fix) · API `POST /api/hypotheses/{id}/suggestions`, `POST /api/findings/{id}/recovery` · code `granite_core/repair.py`, `services/recovery.py` · tests `apps/api/tests/test_recovery.py`.
+
+## F20. Python SDK and LangGraph adapter
+
+**Purpose.** Let a team trace its own Python agents, and run a LangGraph graph under Granite.
+
+**Input.** A `Tracer` around a team's own steps, or a compiled LangGraph graph. **Output.** A Granite Trace v1 document from the tracer. From the adapter, a Granite workflow built from the graph's nodes, and LangGraph's own checkpoint fork: take the checkpoint after the suspect node, overwrite its output and run the rest of the graph.
+
+**Where.** No screen · code `packages/granite_sdk/` (`tracer.py`, `langgraph.py`), `workflows/refund_desk_langgraph/` · tests `packages/granite_sdk/tests/` · decision [ADR-016](../adr/adr-016-langgraph-adapter.md).
 
 ## Words used
 

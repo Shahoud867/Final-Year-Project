@@ -26,7 +26,7 @@ def component_diagram() -> Sheet:
     d.node("s-rev", 660, 296, 310, 56, "Review, report, regression test", ["services/reviews.py · report.py · regression.py"], "api")
     d.node("s-ingest", 660, 386, 310, 56, "Platform connections", ["services/connections.py: import,", "export, write the verdict back"], "api")
     d.node("s-eval", 660, 476, 310, 56, "Fault Lab and evaluation", ["services/batches.py · evaluations.py"], "api")
-    d.node("repo", 370, 580, 220, 60, "Repository", ["models.py · db.py", "17 tables via SQLAlchemy"], "api")
+    d.node("repo", 370, 580, 220, 60, "Repository", ["models.py · db.py", "21 tables via SQLAlchemy"], "api")
     d.node("registry", 640, 580, 160, 60, "Workflow registry", ["registry.py"], "api")
     d.node("adapters", 830, 580, 160, 60, "Model adapters", ["providers.py", "llm_factory.py"], "api")
     # core

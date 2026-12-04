@@ -30,7 +30,7 @@ def layer_diagram() -> Sheet:
     d.node("jobs", 745, ya, 320, 58, "Background jobs", ["jobs.py: thread pool, progress,", "recovery after a restart"], "api")
     d.node("config", 55, yb, 320, 58, "Configuration", ["config.py: environment variables", "registry.py: workflows offered"], "api")
     d.node("adapters", 400, yb, 320, 58, "Model adapters", ["providers.py: Ollama, OpenAI-compatible", "llm_factory.py: live or recorded"], "api")
-    d.node("persist", 745, yb, 320, 58, "Persistence", ["models.py: 17 tables (SQLAlchemy)", "db.py: engine and sessions"], "api")
+    d.node("persist", 745, yb, 320, 58, "Persistence", ["models.py: 21 tables (SQLAlchemy)", "db.py: engine and sessions"], "api")
     d.node("a-fixes", 55, yc, 320, 58, "Ingest", ["trace files, LangGraph adapter", "(FYP-2 Mid)"],
            "planned", dashed=True)
     d.node("a-accounts", 400, yc, 320, 58, "Accounts and privacy", ["redaction before storage (FYP-2 Mid)", "sign-in, API keys (FYP-2 Final)"],

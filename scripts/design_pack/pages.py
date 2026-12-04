@@ -41,7 +41,7 @@ PAGES: dict[str, tuple[str, str, list[str]]] = {
     ),
     "database-schema.md": (
         "Database schema",
-        "The ER diagram of the seventeen tables. Column-by-column meanings, the trace document, request inputs and "
+        "The ER diagram of the twenty-one tables. Column-by-column meanings, the trace document, request inputs and "
         "enumerations are in the [data dictionary](data-dictionary.md).",
         ["database-schema"],
     ),
@@ -173,7 +173,7 @@ TABLE_1A: list[tuple[str, str, list[str], str]] = [
     ("Structure design", "Structure Chart", ["structure-chart"], ""),
     ("Behaviour design", "Flow Diagram", ["investigation-flow"], ""),
     ("Behaviour design", "Data Flow Diagram (DFD)", ["dfd-context", "dfd-level-1"], "Context level and level 1"),
-    ("Behaviour design", "Data Dictionary", [], "[data-dictionary.md](data-dictionary.md): 17 tables, the trace document, request inputs, enumerations"),
+    ("Behaviour design", "Data Dictionary", [], "[data-dictionary.md](data-dictionary.md): 21 tables, the trace document, request inputs, enumerations"),
     ("Behaviour design", "Activity Diagram", ["activity-investigation"], "With swimlanes"),
     ("Behaviour design", "Network Automata / Graphs or State Machine", ["finding-state-machine", "refund-desk-dataflow"],
      "A state machine (finding lifecycle) and a graph (data lineage)"),

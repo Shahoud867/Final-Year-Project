@@ -2,7 +2,7 @@
 
 Generated 2026-12-05 by `python scripts/build_index.py`. **Do not edit by hand.** One line per file (path and title); `data/raw/` is summarised per dataset. Layout and naming rules: [`workspace-guide.md`](workspace-guide.md). Old paths: [`archive/migration-map_2026-10-06.tsv`](../archive/migration-map_2026-10-06.tsv).
 
-Entries: 1010
+Entries: 1012
 
 ## (repository root)
 
@@ -1030,6 +1030,8 @@ Entries: 1010
 | `evidence/repo/2026-10-11_repository-evidence.md` | Repository evidence, 2026-10-11 |
 | `evidence/reports/2026-10-07_accessibility-audit.md` | Accessibility audit, 2026-10-07 |
 | `evidence/reports/2026-10-11_test-results.md` | Test results, 2026-10-11 |
+| `evidence/uat/2026-12-05_usability-check-results.csv` |  |
+| `evidence/uat/2026-12-05_usability-check-summary.md` | ��#   U s a b i l i t y   c h e c k   s u m m a r y  |
 | `evidence/uat/2026-12-05_usability-test-tool.html` | GRANITE Usability Test |
 
 ## archive  (history)

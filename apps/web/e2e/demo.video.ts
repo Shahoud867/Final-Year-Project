@@ -6,18 +6,48 @@ import type { Page } from "@playwright/test";
  * nothing on screen is mocked. The captions are an overlay added for the viewer and say what is happening.
  */
 
+/**
+ * Captions sit in a strip of their own along the bottom of the frame, like subtitles, so they never cover the interface.
+ * The app is laid out in the space above the strip: everything sized to the window height (the sidebar, the sticky
+ * side panels, the drawer) is shortened by the strip's height, and scrolling keeps content clear of it.
+ */
+const CAPTION_BAND = 96;
+
+async function reserveCaptionBand(page: Page): Promise<void> {
+  await page.addInitScript((band: number) => {
+    const install = (): void => {
+      // only on the app's own pages: the title cards (setContent) have no #root and stay full screen
+      if (!document.getElementById("root") || document.getElementById("demo-caption")) return;
+      const b = `${band}px`;
+      const style = document.createElement("style");
+      style.id = "demo-caption-style";
+      style.textContent = `
+        html { scroll-padding-bottom: ${b}; }
+        body { padding-bottom: ${b} !important; }
+        .shell { min-height: calc(100dvh - ${b}) !important; }
+        .sidebar { height: calc(100dvh - ${b}) !important; }
+        .case-rail { max-height: calc(100dvh - var(--topbar-h) - 72px - ${b}) !important; }
+        .home-inspector, .studio-preview { max-height: calc(100dvh - var(--topbar-h) - var(--s-8) - ${b}) !important; }
+        .drawer, .drawer-scrim { bottom: ${b} !important; }
+        #demo-caption { position: fixed; left: 0; right: 0; bottom: 0; height: ${b}; z-index: 99999; box-sizing: border-box;
+          display: flex; align-items: center; justify-content: center; padding: 0 64px; text-align: center; pointer-events: none;
+          background: #10243e; color: #f4f7fb; border-top: 1px solid #2a4a72; font: 600 22px/1.35 Inter, Segoe UI, sans-serif; }`;
+      document.head.appendChild(style);
+      const el = document.createElement("div");
+      el.id = "demo-caption";
+      el.setAttribute("aria-hidden", "true");
+      document.body.appendChild(el);
+    };
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", install);
+    else install();
+  }, CAPTION_BAND);
+}
+
 async function caption(page: Page, text: string, hold = 2500): Promise<void> {
   hold = Math.round(hold * 1.4); // a viewer needs time to read the caption and the screen
   await page.evaluate((t) => {
-    let el = document.getElementById("demo-caption");
-    if (!el) {
-      el = document.createElement("div");
-      el.id = "demo-caption";
-      el.style.cssText = "position:fixed;left:50%;top:12px;transform:translateX(-50%);max-width:1100px;z-index:99999;"
-        + "background:rgba(16,36,62,.94);color:#f4f7fb;font:600 22px/1.4 Inter,Segoe UI,sans-serif;padding:14px 26px;"
-        + "border-radius:10px;box-shadow:0 6px 24px rgba(0,0,0,.25);text-align:center;pointer-events:none";
-      document.body.appendChild(el);
-    }
+    const el = document.getElementById("demo-caption");
+    if (!el) throw new Error("caption strip missing: the page is not the app");
     el.textContent = t;
   }, text);
   await page.waitForTimeout(hold);
@@ -32,6 +62,7 @@ async function card(page: Page, title: string, sub: string, hold = 4000): Promis
 }
 
 test("Granite FYP-1 Final demonstration", async ({ page }) => {
+  await reserveCaptionBand(page);
   await card(page, "Granite", "FYP-1 Final demonstration (F26-060). A recording of the real system running in recorded mode:<br>"
     + "saved answers of a real local model, so it runs offline and gives the same result each time.");
 

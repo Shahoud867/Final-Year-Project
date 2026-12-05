@@ -506,13 +506,14 @@ def proof() -> Slide:
 
 # 7 ----------------------------------------------------------------------------------------------------------------------
 
-# The newest seven features are merged into main, but CI on main failed (mypy settings) so CD did not deploy them. Set this to
-# True once CI and CD are green on main and granite-demo.onrender.com serves the new build, then rebuild the deck.
-NEWEST_LIVE = False
+# Checked on 5 December 2026: CI and CD green on main at 7c0bdd6 (PR #19), granite-demo.onrender.com serves Math Crew and
+# LangGraph, so the newest seven features are live.
+NEWEST_LIVE = True
 
 # A6 counts as done only when all three are true on GitHub: a merged pull request from each member's own account, CI and CD
-# green on main, and the tag v0.2.0 pushed. Set this to True after checking them, then rebuild the deck.
-A6_DONE = False
+# green on main, and the tag v0.2.0 pushed. All three checked on 5 December 2026: v0.2.0 at 7c0bdd6; PRs merged from Noor's
+# account (nine), Shahoud's (#19) and Saif's (#20, 32cc6d7, CI green); main is protected with four required CI checks.
+A6_DONE = True
 
 
 def feedback() -> Slide:
@@ -521,12 +522,13 @@ def feedback() -> Slide:
               notes="Form 10 carries every comment we received. The panel asked for a better interface: on the left is the change, and three students "
                     "outside the team rated the product 72.5 for usability this week. Clear features, clear inputs, a real verification method and one "
                     "workflow are done. " + ("CI and CD pass on every change, the product is live, every member has merged a pull request, and the "
-                    "release is tagged v0.2.0. " if A6_DONE else "The core module is live with CI and CD; still missing are pull requests from every member and the "
-                    "v0.2.0 tag. ") + "The Mid evaluation raised no specific comments, and we agreed the rest of FYP-1 with our supervisor.",
+                    "release is tagged v0.2.0. " if A6_DONE else "CI and CD pass on every change, the product is live and the release is tagged v0.2.0; one "
+                    "part is still open: a pull request from my own account. ") + "The Mid evaluation raised no specific comments, and we agreed the rest of FYP-1 with our supervisor.",
               if_asked="Full register with evidence links: report Appendix A. The supervisor's seven comments on the draft Mid report were handled in its revision. "
                        "Usability pilot, 5 December: three BS Data Science students, SUS 75, 62.5 and 80; the only assisted task was finding the agent that caused the error. "
-                       + ("Pull requests and the v0.2.0 release are on the GitHub repository." if A6_DONE
-                       else "Merged pull requests so far come from Noor's account."))
+                       + ("Merged pull requests: nine from Noor's account, #19 from Shahoud's, #20 from Saif's. main is protected: a merge needs four CI checks "
+                          "to pass. The v0.2.0 release is on the GitHub repository." if A6_DONE
+                       else "Merged pull requests so far come from Noor's and Shahoud's accounts; Saif's 19 commits were pushed directly."))
     with s.group("before") as before:
         s.image(64, 152, 344, 215, "screen-before.png", r=10, stroke="line", alt="The proof-of-concept console shown at the proposal defense", name="Before screenshot")
         s.text(64, 124, "September: proposal console", size=18, color="muted", font=HEAD)
@@ -535,7 +537,7 @@ def feedback() -> Slide:
         s.text(564, 568, "December: the case page today", size=18, color="teal", font=HEAD, align="r")
     rows = [("Interface rebuilt; SUS 72.5 with 3 users", "“UI/UX needs improvement”", ""), ("20 features, each with inputs and outputs", "“Features are not sufficiently clear”", ""),
             ("Every input: type, limit, refusal message", "“…unclear what inputs each feature will accept”", ""), ("Replay with controls, one fixed rule", "“…how identified flaws/issues will be verified”", ""),
-            ("One workflow, enforced in code", "“…workflow must be redefined”", ""), ("Core module live, CI and CD passing" if A6_DONE else "Core module live with CI and CD", "Faculty: core module with CI/CD", "" if A6_DONE else "PRs"),
+            ("One workflow, enforced in code", "“…workflow must be redefined”", ""), ("Live, CI and CD green, PRs from all three" if A6_DONE else "Core module live, CI and CD passing", "Faculty: core module with CI/CD", "" if A6_DONE else "PRs"),
             ("Rest of FYP-1 agreed with supervisor", "FYP-1 Mid: no specific comments", "")]
     rg = []
     for k, (act, q, gap) in enumerate(rows):
@@ -551,14 +553,15 @@ def feedback() -> Slide:
         if A6_DONE:
             s.text(64, 610, [[("Released: ", {"font": HEAD, "color": "teal"}), ("v0.2.0, with pull requests", {})], [("from all three members (A6)", {})]], size=20, color="ink")
         else:
-            s.text(64, 610, [[("Still open: ", {"font": HEAD, "color": "amber"}), ("pull requests from every", {})], [("member, tag v0.2.0 (A6)", {})]], size=20, color="ink")
+            s.text(64, 610, [[("Released: ", {"font": HEAD, "color": "teal"}), ("v0.2.0. ", {}), ("Still open: ", {"font": HEAD, "color": "amber"})],
+                             [("a pull request from Saif's account (A6)", {})]], size=20, color="ink")
     s.auto()
     s.fx(before, "fade", 0, 400)
     for k, g in enumerate(rg[:5]):
         s.fx(g, "rise", 200 + k * 110, 380)
     s.click("\"on the left is the change\"")
     s.fx(after, "wipe", 0, 800)
-    s.click(("\"CI and CD pass on every change…\"" if A6_DONE else "\"The core module is live…\"") + ": A6, A7 and what is still open")
+    s.click("\"CI and CD pass on every change…\": A6, A7" + (" and the release" if A6_DONE else " and what is still open"))
     s.fx(rg[5], "rise", 0, 380)
     s.fx(rg[6], "rise", 200, 380)
     s.fx(open_, "fade", 700, 400)
@@ -635,9 +638,9 @@ def completed() -> Slide:
               covers="Current iteration and completed work; testing; live system (Form 4: implementation, testing, demo quality)",
               notes="These are real screens from this iteration. Corrections now come from the failed check. Investigate tests the suspects in order, "
                     "in one click. Fault Lab plants three kinds of silent failure. A second workflow and LangGraph run under the same loop. Teams can import "
-                    "traces and edit checks, and a model's fix suggestion counts only once replay confirms it. Behind it are 668 tests, all passing. The "
+                    "traces and edit checks, and a model's fix suggestion counts only once replay confirms it. Behind it are 670 tests, all passing. The "
                     "newest seven features are " + ("live as well." if NEWEST_LIVE else "merged, and go live with the next deployment."),
-              if_asked="Tests (5 Dec 2026): core 256, connectors 31, workflows 73, SDK 7, API 129, system 24, web 148 = 668, plus a Playwright browser test at desktop and phone width. "
+              if_asked="Tests (5 Dec 2026, CI on main at v0.2.0): core 258, connectors 31, workflows 73, SDK 7, API 129, system 24, web 148 = 670, plus a Playwright browser test at desktop and phone width. "
                        "Coverage on the Python packages is 89 to 100%. Edge cases: a clean run raises nothing; a wrong step with a right outcome raises nothing; invalid input is refused per field; "
                        "a decision before a verdict is refused (409); an imported run is never re-executed.")
     shot = s.image(64, 124, 600, 600 * 718 / 1358 * .855, "screen-verdict.png", crop=(0, 0, 1, .855), r=14, stroke="line", alt="Granite's verification result: Order Lookup confirmed, 5 of 5 with the fix, 0 of 2 without",
@@ -666,7 +669,7 @@ def completed() -> Slide:
         rg.append(g)
     with s.group("stats") as stats:
         s.box(64, 592, 1152, 72, fill="ever", r=18)
-        s.text(92, 628, [[("668 ", {"font": HEAD, "size": 34, "color": "white"}), ("automated tests pass", {})]], size=20, color="mint", valign="m")
+        s.text(92, 628, [[("670 ", {"font": HEAD, "size": 34, "color": "white"}), ("automated tests pass", {})]], size=20, color="mint", valign="m")
         s.text(424, 628, [[("CI + CD ", {"font": HEAD, "size": 34, "color": "white"}), ("green on main" if NEWEST_LIVE else "on every push", {})]], size=20, color="mint", valign="m")
         s.text(762, 628, [[("Live ", {"font": HEAD, "size": 34, "color": "white"}), ("on Render, all 20 features" if NEWEST_LIVE else "on Render; newest seven: next deploy", {})]], size=20, color="mint", valign="m")
     s.auto()
@@ -682,7 +685,7 @@ def completed() -> Slide:
     s.click("\"A second workflow…\": the other five items")
     for k in range(3, 8):
         s.fx(rg[k], "rise", (k - 3) * 300, 380)
-    s.click("\"Behind it are 668 tests…\"")
+    s.click("\"Behind it are 670 tests…\"")
     s.fx(stats, "rise", 0, 450)
     return s
 
@@ -783,7 +786,7 @@ def disclosure() -> Slide:
         pill(s, "cat1", 418, 196, "Core-assist", fill="ambersoft", color="amber", size=19)
         s.text(418, 238, "near the upper bound", size=18, color="amber")
     chk = []
-    for k, (big, small) in enumerate((("35", "logged sessions"), ("668", "tests passing"), ("3","benchmarks,\npredictions first"))):
+    for k, (big, small) in enumerate((("35", "logged sessions"), ("670", "tests passing"), ("3","benchmarks,\npredictions first"))):
         x = 88 + k * 172
         with s.group(f"check{k + 1}") as g:
             s.text(x, 298, big, size=44, font=HEAD, color="teal", leading=.95)

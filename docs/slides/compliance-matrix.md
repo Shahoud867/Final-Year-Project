@@ -23,10 +23,10 @@ Sources: **H** = [BS FYP handbook 2026](../../references/university/bs-fyp-handb
 | Criterion | Marks | Slides | Evidence shown |
 |---|---|---|---|
 | Poster | 10 | 4 | The poster and its current state |
-| Previous mid/proposal actions addressed | 10 | 7 | Seven actions: six done, one partly, with the gap named; usability pilot (SUS 72.5) |
+| Previous mid/proposal actions addressed | 10 | 7 | Seven actions, all done (A6 closed on 5 December 2026 with pull requests from all three accounts and tag `v0.2.0`); usability pilot (SUS 72.5) |
 | Implementation progress against approved scope | 25 | 8, 9 | All 20 FYP-1 features of the master plan built and tested, two research tasks behind (interviews, labelling); screens of the working product |
 | Quality and robustness of live demo | 15 | 12, then the demo | Demo steps; edge cases are Part B of the runbook |
-| Testing on completed modules | 10 | 9, 10 | 668 tests, CI and CD; three benchmarks against baselines with intervals; edge cases in the notes of slide 9 |
+| Testing on completed modules | 10 | 9, 10 | 670 tests, CI and CD; three benchmarks against baselines with intervals; edge cases in the notes of slide 9 |
 | Design evolution and updated artefacts | 10 | 5, 6, 7 | Architecture as built, with file import, redaction and the LangGraph runtime; re-run test and fix suggestions added in this iteration; before and after of the interface |
 | Code quality, modularity and integration readiness | 10 | 5 | Core without web, network or database code, enforced in CI; connectors as a separate part |
 | Responsible tool / API / GenAI ownership | 5 | 11 | Category, boundary and checks |
@@ -42,4 +42,4 @@ Sources: **H** = [BS FYP handbook 2026](../../references/university/bs-fyp-handb
 
 ## Gaps the slides show openly
 
-Pull requests from every member and tag v0.2.0; the deployment of the newest seven features (merged into `main`, not yet deployed because CI on `main` failed); code walkthroughs, review and signatures for Form 13; faults and workflows written by the team; one small model that failed 11 of 12 Math Crew problems on its own. Slides 7 and 9 change with two switches at the top of `scripts/slides/deck.py`: set `A6_DONE` or `NEWEST_LIVE` to `True` only after checking the fact on GitHub or the live site, then rebuild. If a Form 13 gap is closed, change slide 11 and its notes.
+Code walkthroughs, review and signatures for Form 13; faults and workflows written by the team; one small model that failed 11 of 12 Math Crew problems on its own. Slides 7 and 9 change with two switches at the top of `scripts/slides/deck.py`: both are `True`, after checking on GitHub and the live site on 5 December 2026 (tag `v0.2.0`, green CI and CD, all twenty features deployed, merged pull requests from all three accounts, the last being #20 from Saif's). If a Form 13 gap is closed, change slide 11 and its notes.

@@ -33,7 +33,7 @@ A2 & Features not sufficiently clear & Twenty features in one fixed order, each 
 A3 & Unclear inputs & Every input has a type, a limit and a refusal message, enforced by the server and tested & Done & Data dictionary; validation tests \\
 A4 & Unclear verification & Rule VR-1 with controls; for the Final, check-derived corrections, the re-execution test VR-1/RX, fix suggestions that must pass VR-1, and three pre-registered benchmarks & Done & Chapter~\ref{ch:iteration2} \\
 A5 & Workflow must be redefined & One workflow enforced by the finding state machine and shown in the interface & Done & State machine; change record C-01 \\
-A6 & Core module with CI/CD; use GitHub & CI and CD green on \texttt{main}; deployed publicly by CD; nine pull requests (all from Noor's account); commits under all members' names & Partly (pull requests from every member and the release tag v0.2.0 still to do) & Section~\ref{sec:repo-evidence} \\
+A6 & Core module with CI/CD; use GitHub & CI and CD green on \texttt{main}; deployed publicly by CD; release \texttt{v0.2.0} tagged; \texttt{main} protected, with four CI checks required to merge; eleven pull requests (nine from Noor's account, one each from Shahoud's and Saif's); commits under all members' names & Done & Section~\ref{sec:repo-evidence} \\
 A7 & Mid-1: no specific comments at the evaluation. (The supervisor's seven comments on the draft Mid report, in October, were handled in that report's revision) & Plan for the rest of FYP-1 agreed with the supervisor & Done & Change log; AI usage log, session 24 \\
 \end{longtable}
 }
@@ -87,7 +87,7 @@ The owner of record follows the master plan's weekly table and must be able to e
 
 \section{Progress Against Plan}
 
-Every item of the master plan's Iteration 2 list is implemented and tested. The first half was merged to \texttt{main} and deployed by CD, and the public build serves it. The second half is complete on a branch, passes the full test suite and is to be merged before the evaluation. Three benchmarks were run against pre-registered predictions: v0 on 15 November, v1 on 1 and 2 December, and v2 on 5 December. The automated test count rose from 381 at Mid-1 to the figure in Chapter~\ref{ch:testing}, and the usability pilot was run on 5 December. Behind the plan: the four to six stakeholder interviews, the labelling of 50 natural failures, and the release tag v0.2.0.
+Every item of the master plan's Iteration 2 list is implemented and tested. The first half was merged to \texttt{main} and deployed by CD, and the public build serves it. The second half was merged on 5 December 2026; CI and CD passed, and the public build, tagged \texttt{v0.2.0}, serves all twenty features. Three benchmarks were run against pre-registered predictions: v0 on 15 November, v1 on 1 and 2 December, and v2 on 5 December. The automated test count rose from 381 at Mid-1 to the figure in Chapter~\ref{ch:testing}, and the usability pilot was run on 5 December. Behind the plan: the four to six stakeholder interviews, and the labelling of 50 natural failures.
 
 \section{Delays, Deviations and Recovery Plan}
 \label{sec:delays}

@@ -43,12 +43,12 @@ Close the deck in PowerPoint first. The build needs Windows (it measures text wi
 | 9 of 30 and 0 of 30 (controls) | [Benchmark v0](../../research/eval/results/2026-11-15_benchmark-v0.md) |
 | 100, 64, 44; 100, 90, 82; 100, 99, 96; the intervals; 30 of 30; 191 | [Benchmark v1](../../research/eval/results/2026-12-01_benchmark-v1.md) and its [notes](../../research/eval/results/2026-12-01_benchmark-v1-notes.md) |
 | 40 of 40 (LangGraph); 11 of 12 Math Crew problems failed by the model on its own | [Benchmark v2](../../research/eval/results/2026-12-05_benchmark-v2-run2.md), the post-hoc repeat after the adapter fix, and its [notes](../../research/eval/results/2026-12-05_benchmark-v2-notes.md) |
-| 668 tests | Run on 5 December 2026 on branch `feat/fyp1-planned-scope`: core 256, connectors 31, workflows 73, SDK 7, API 129, system 24, web 148 |
+| 670 tests | CI on `main` at `7c0bdd6` (tag `v0.2.0`), 5 December 2026: core 258, connectors 31, workflows 73, SDK 7, API 129, system 24, web 148 |
 | SUS 72.5, 14 of 15 tasks | [Usability pilot](../../evidence/uat/2026-12-05_usability-check-summary.md), 5 December 2026 |
 | 20 features, 8 + 12, and the FYP-2 items | [Feature catalogue](../manuals/feature-catalogue.md) (F1 to F20), the master plan and report Chapter 10 |
 | Form 10 statuses | [Form 10](../registers/form-10-panel-actions.md), version 3.0 |
 | Form 13 categories | [Form 13](../registers/form-13-genai-disclosure.md) |
-| CI, CD and the live site | GitHub Actions on `main` (commit `96258e5`) and `/api/health`, both checked on 5 December 2026 |
+| CI, CD and the live site | GitHub Actions on `main` (commit `7c0bdd6`, tag `v0.2.0`) and the live site serving Math Crew and LangGraph, both checked on 5 December 2026 |
 
 ## Design rules
 

@@ -121,7 +121,7 @@ Corrections taken from checks cover the steps that have a check. For the others,
 \section{Completed Features / Module}
 \label{sec:it2-interface}
 
-All features in Table~\ref{tab:it2-features} work end to end. F4 to F13 run in the public build; F14 to F20 run in the local build with the full test suite passing and reach the public build when they are merged. The interface was redesigned after studying leading observability tools: an Inbox lists findings by what they need (needs you, being verified, decided); each finding opens as one case page with a side panel that always shows the verdict with its counts, the next step and the exports; run pages have Trace, Checks and Data tabs; and every suspect says how it would be tested (``Verify'' with a patch or ``Re-run test''). The new features follow the same layout. \emph{New run} and \emph{Fault Lab} gain a workflow selector, the case page gains \emph{Suggest a fix} and \emph{Apply the verified fix}, \emph{Connections} gains a file upload, and the new \emph{Checks} page holds the editor. Contrast is measured in a real browser in light and dark themes, and phones get stacked rows.
+All features in Table~\ref{tab:it2-features} work end to end. F4 to F20 run in the public build, released as \texttt{v0.2.0} on 5 December 2026. The interface was redesigned after studying leading observability tools: an Inbox lists findings by what they need (needs you, being verified, decided); each finding opens as one case page with a side panel that always shows the verdict with its counts, the next step and the exports; run pages have Trace, Checks and Data tabs; and every suspect says how it would be tested (``Verify'' with a patch or ``Re-run test''). The new features follow the same layout. \emph{New run} and \emph{Fault Lab} gain a workflow selector, the case page gains \emph{Suggest a fix} and \emph{Apply the verified fix}, \emph{Connections} gains a file upload, and the new \emph{Checks} page holds the editor. Contrast is measured in a real browser in light and dark themes, and phones get stacked rows.
 
 \section{Technical Implementation Details}
 
@@ -277,7 +277,7 @@ The connectors use the Python standard library for HTTP. Two runtime dependencie
 
 \section{Demonstration Evidence}
 
-The public build at \url{https://granite-demo.onrender.com} is deployed by CD from \texttt{main} and serves F4 to F13, including the re-execution test and the benchmark v1 results. F14 to F20 are shown in the local build. Screenshots of the screens are in \texttt{evidence/\allowbreak{}demos/} (\texttt{2026-11-15\_ui-*.png} and \texttt{2026-12-05\_*.png}). The benchmark result files, with per-run tables, are in \texttt{research/\allowbreak{}eval/\allowbreak{}results/}, and a recording of the full demonstration journey, made by driving the real interface in recorded mode, accompanies this report.
+The public build at \url{https://granite-demo.onrender.com} is deployed by CD from \texttt{main} and serves F4 to F20, including the re-execution test, Math Crew, the LangGraph workflow and the benchmark results; on 5 December 2026 the endpoints of F14 to F20 answered on it. Screenshots of the screens are in \texttt{evidence/\allowbreak{}demos/} (\texttt{2026-11-15\_ui-*.png} and \texttt{2026-12-05\_*.png}). The benchmark result files, with per-run tables, are in \texttt{research/\allowbreak{}eval/\allowbreak{}results/}, and a recording of the full demonstration journey, made by driving the real interface in recorded mode, accompanies this report.
 
 \section{Iteration Outcome}
 

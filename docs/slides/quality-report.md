@@ -8,7 +8,7 @@ Checked on 2 December 2026 and again, for the revised slides 4 to 12, on 5 Decem
 |---|---|
 | Every requirement has a slide | Yes: [compliance matrix](compliance-matrix.md) |
 | Forms 10 and 13 read in the handbook before being shown | Yes. Slides 7 and 11 use the forms' own status and category words |
-| Statuses equal Form 10 | Yes: A1 to A5 and A7 Done; A6 Partly |
+| Statuses equal Form 10 | Yes: A1 to A7 all Done (A6 closed on 5 December 2026: PR #20 from Saif's account merged, `v0.2.0` tagged) |
 | Length | 6:30 at 133 words a minute (863 words). **Not yet spoken aloud by the team** |
 
 ## Technical accuracy
@@ -17,8 +17,8 @@ Checked on 2 December 2026 and again, for the revised slides 4 to 12, on 5 Decem
 |---|---|
 | Values of the demo case | Read from a run made on the local build that day, including each of the seven replay outputs |
 | Benchmark numbers | Compared with the results files of benchmarks v0, v1 and v2 |
-| 668 tests | All suites run and passed on 5 December 2026, on branch `feat/fyp1-planned-scope` |
-| CI, CD, live site | Last runs on `main` succeeded (5 December, commit `96258e5`); the site answered `/api/health`. The branch has not been through CI yet |
+| 670 tests | All suites passed in CI on `main` at `7c0bdd6` (tag `v0.2.0`), 5 December 2026 |
+| CI, CD, live site | CI and CD succeeded on `main` at `7c0bdd6` (tag `v0.2.0`), and CI on `32cc6d7` (PR #20), 5 December 2026; the site answered `/api/health` and serves Math Crew and LangGraph |
 | Component names and flows | Compared with `docs/diagrams/architecture.md` and the code |
 | Screenshots | Taken from the running product. The September console is the team's own record in `evidence/demos/` |
 

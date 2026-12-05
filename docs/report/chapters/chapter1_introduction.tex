@@ -49,7 +49,7 @@ For developers and QA reviewers of multi-agent LLM workflows who need to know wh
 
 \section{Project Scope}
 
-\textbf{In scope (as revised by change C-05, approved after Mid-1):} running registered multi-agent workflows with optional fault injection; importing traces from Arize Phoenix and Langfuse (built) and from files (FYP-2); executable checks and silent-failure findings; provenance-based trace-back; replay verification with controls, including a re-execution test; human review and resolution; evidence, reports, regression tests and history; a Fault Lab and evaluation module; a second workflow with natural failures and a LangGraph adapter (FYP-2); self-hosting with local or recorded models. C-05 removed the CrewAI adapter, the known-fix library, a language-model fix-suggestion agent, PDF export, webhooks and the seven-framework compatibility layer.
+\textbf{In scope:} running registered multi-agent workflows with optional fault injection, on Granite's runner or on LangGraph; importing traces from files, the Who\&When format, Arize Phoenix and Langfuse; executable checks, written in code or in the check editor, and silent-failure findings; provenance-based trace-back; replay verification with controls, including a re-execution test and fix suggestions verified by replay; human review and recovered runs; redaction of personal data before storage; evidence, reports (Markdown, JSON and PDF), regression tests and history; a Fault Lab and evaluation module; and self-hosting with local or recorded models. FYP-2 adds a workflow whose failures we did not write, reviewer login and a durable hosted database. A CrewAI adapter and a known-fix library are optional FYP-2 items.
 
 \textbf{Out of scope for the whole FYP:} a multi-tenant SaaS with billing; Kubernetes or message queues; applying fixes automatically to a user's production system; training custom models; benchmarking on seven frameworks; a preventive classifier; and real customer data on the public demo.
 
@@ -68,20 +68,20 @@ For developers and QA reviewers of multi-agent LLM workflows who need to know wh
 \endhead
 \bottomrule
 \endlastfoot
-M1 Run & In & Fault-injection harness & Done (Refund Desk) & 3 fault types and batches: done. Second workflow: FYP-2 & Runs recorded completely; reproducible in recorded mode \\
-M2 Import & Out & SDK and adapters & Not started & Phoenix and Langfuse import: done (C-07). File import, LangGraph adapter: FYP-2. SDK: removed from FYP-1 & Imported runs validated with error paths \\
-M3 Check & In & Semantic Error Diagnostic & Done & Corrections derived from checks: done. Check editor: not in FYP-1 & Detection $\geq$ 90\%, false alarms 0 on clean runs \\
+M1 Run & In & Fault-injection harness & Done (Refund Desk) & 3 fault types and batches; Math Crew; LangGraph runtime: done & Runs recorded completely; reproducible in recorded mode \\
+M2 Import & Out & SDK and adapters & Not started & File and Who\&When import, Phoenix and Langfuse, SDK and LangGraph adapter: done & Imported runs validated with error paths \\
+M3 Check & In & Semantic Error Diagnostic & Done & Corrections derived from checks; check editor with versions: done & Detection $\geq$ 90\%, false alarms 0 on clean runs \\
 M4 Trace back & In & Culprit Agent, Error Step Localisation & Done & Cycle bound: done & Origin ranked first $\geq$ 80\% \\
 M5 Verify & In & Verification Agent, Verified Automatic Repair & Done & Investigate and re-execution test: done & Precision of confirmed verdicts $\geq$ 95\% (evaluation) \\
-M6 Review \& Resolve & In (review) & Repair Agent, Recovery Controller, Repair Memory & Review done & Corrected run shown by replay; fix-suggestion agent removed (C-05) & Every decision recorded with reviewer and time \\
-M7 Report & In (basic) & Dashboard & MD/JSON done & Regression export: done. PDF: removed (C-05) & Every finding carries $\geq$ 1 reproducible evidence item \\
-M8 Fault Lab \& Evaluation & Out & Cross-architecture benchmark & Feasibility run only & Benchmarks v0 and v1 with baselines and ablations: done. $\geq$ 120 runs: FYP-2 & Metrics with confidence intervals \\
+M6 Review \& Resolve & In (review) & Repair Agent, Recovery Controller, Repair Memory & Review done & Fix suggestion verified by replay; recovered run: done. Known-fix library: optional in FYP-2 & Every decision recorded with reviewer and time \\
+M7 Report & In (basic) & Dashboard & MD/JSON done & Regression export and PDF: done & Every finding carries $\geq$ 1 reproducible evidence item \\
+M8 Fault Lab \& Evaluation & Out & Cross-architecture benchmark & Feasibility run only & Benchmarks v0 to v2 with baselines and ablations; 128 runs on two workflows and two runtimes: done & Metrics with confidence intervals \\
 \end{longtable}
 }
 
 \section{Project Modules}
 
-The ten mechanisms approved at the proposal were mapped one-to-one onto eight user-facing modules, so the approved idea is preserved while becoming understandable to users. \textbf{Run} executes a workflow on user input, optionally with an injected fault, and records a full trace. \textbf{Import} brings in traces from other tools through file upload, an SDK and framework adapters. \textbf{Check} evaluates executable checks on every run and turns silent failures into findings. \textbf{Trace back} ranks origin hypotheses by provenance, with an optional language-model second opinion labelled unverified. \textbf{Verify} tests a hypothesis or a proposed fix by controlled replay. \textbf{Review \& Resolve} records the human decision and, later, fix suggestions, recovered runs and a known-fix library. \textbf{Report} exports findings, regression tests and history. \textbf{Fault Lab \& Evaluation} generates labelled runs with clean controls and measures the system against baselines.
+The ten mechanisms approved at the proposal were mapped one-to-one onto eight user-facing modules, so the approved idea is preserved while becoming understandable to users. \textbf{Run} executes a workflow on user input, optionally with an injected fault, and records a full trace. \textbf{Import} brings in traces from other tools through file upload, an SDK and framework adapters. \textbf{Check} evaluates executable checks on every run and turns silent failures into findings. \textbf{Trace back} ranks origin hypotheses by provenance; a language-model second opinion, labelled unverified, follows in FYP-2. \textbf{Verify} tests a hypothesis or a proposed fix by controlled replay. \textbf{Review \& Resolve} records the human decision, tests a model's fix suggestion by replay and keeps the recovered run. \textbf{Report} exports findings, regression tests and history. \textbf{Fault Lab \& Evaluation} generates labelled runs with clean controls and measures the system against baselines.
 
 \section{Stakeholders and User Classes}
 
@@ -122,14 +122,14 @@ Other stakeholders are the end customers of the agent system (who need correct o
 \endhead
 \bottomrule
 \endlastfoot
-Detection & Injected faults detected in $\geq$ 90\% of faulty runs; 0 false alarms on clean runs & 10/10, 0 false alarms; 30/30 over three faults, 1 clean run flagged (a genuine model error) \\
+Detection & Injected faults detected in $\geq$ 90\% of faulty runs; 0 false alarms on clean runs & 10/10, 0 false alarms; 30/30 over three faults, 1 clean run flagged (a genuine model error); Math Crew 33/35 completed faulty runs \\
 Attribution & True origin ranked first in $\geq$ 80\% of runs & 10/10; 100\% with all checks, 82\% with 40\% of checks \\
-Verification & True origin CONFIRMED in $\geq$ 80\%; innocent step not confirmed & 9/10 and 10/10 refuted; 28/30 confirmed with all checks, 0 wrong confirmations in either study \\
+Verification & True origin CONFIRMED in $\geq$ 80\%; innocent step not confirmed & 9/10 and 10/10 refuted; 28/30 confirmed with all checks, 0 wrong confirmations in any of the three benchmarks \\
 Reliability & $\geq$ 95\% of runs complete & 20/20; 40/40 \\
-Engineering & All automated tests pass; static analysis clean; CI green & 381/381, clean, green; 593/593 (plus the browser test), clean, green \\
-Product & Core journey works live with failure cases; deployed URL & Done, live on Render; Final build deployed by CD \\
-Usability (Final-1) & Task success $\geq$ 80\% unaided; SUS $\geq$ 68 & Protocol ready; sessions with three outside people not yet run; a larger study ($n \geq 5$) follows in FYP-2 \\
-Evaluation (Final-1/Mid-2) & Measured against simple and LLM-judge baselines with confidence intervals & Planned; done in two pre-registered benchmarks (Chapter~\ref{ch:iteration2}) \\
+Engineering & All automated tests pass; static analysis clean; CI green & 381/381, clean, green; 668/668 (plus the browser test), clean, green \\
+Product & Core journey works live with failure cases; deployed URL & Done, live on Render; first half of Iteration 2 deployed by CD, second half on a branch \\
+Usability (Final-1) & Task success $\geq$ 80\% unaided; SUS $\geq$ 68 & Pilot with three outside people: 14/15 tasks unaided, mean SUS 72.5; a larger study ($n \geq 5$) follows in FYP-2 \\
+Evaluation (Final-1/Mid-2) & Measured against simple and LLM-judge baselines with confidence intervals & Planned; done in three pre-registered benchmarks (Chapter~\ref{ch:iteration2}) \\
 \end{longtable}
 }
 

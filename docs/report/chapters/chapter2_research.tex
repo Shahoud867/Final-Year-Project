@@ -52,7 +52,7 @@ Three gaps recur. First, \textbf{silent failures}: attribution methods assume a 
 
 Granite addresses these gaps with a self-hostable product that: (1) detects silent failures with operator-declared executable checks against an independent source of truth, the test-time oracles ErrorProbe names as future work; (2) localises the origin with deterministic value-provenance tracing over the run's data flow, with no language model in the core path; and (3) verifies each hypothesis with a controlled replay protocol, N intervention replays and M control replays under a pre-registered, versioned verdict rule, recording every artefact as hashed evidence for a human reviewer. We will evaluate it on a labelled fault-injection benchmark with clean controls against last-agent and LLM-judge baselines, measuring origin accuracy, false-alarm rate, verdict precision and recovery rate.
 
-We no longer claim to be "first" or that "nobody verifies fixes": DoVer and several products already re-execute or experiment. Our contribution is the combination of executable-check detection, deterministic attribution and a verification protocol with controls, measured honestly and runnable at zero cost.
+Granite is not the first tool to verify a cause by experiment. DoVer and several products already re-execute or intervene. What Granite adds is the combination of detection by executable checks, deterministic attribution and a verification rule with controls, evaluated against predictions written before each run and usable without any paid service.
 
 \section{Complex Computing Problem}
 

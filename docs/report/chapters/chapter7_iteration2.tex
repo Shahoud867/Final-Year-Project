@@ -1,7 +1,7 @@
 \chapter{Iteration 2: Design and Implementation}
 \label{ch:iteration2}
 
-Iteration 2 runs from the Mid evaluation to the FYP-1 Final. Its purpose was not to add breadth for its own sake but to answer the main weakness of Iteration 1: the fault, the check that caught it and the rule that repaired it were all written by us, and nothing measured how much that mattered. This chapter describes what was built, the algorithms behind it, the two pre-registered benchmarks, and what the results do and do not show.
+Iteration 2 runs from the Mid evaluation to the FYP-1 Final. It had two aims. The first was to answer the main weakness of Iteration 1: the fault, the check that caught it and the rule that repaired it were all written by us, and nothing measured how much that mattered. The second was to finish the master plan's Iteration 2 list, so that Granite works on more than one workflow and more than one runtime and fits the way developers already work. This chapter describes what was built, the algorithms behind it, the three pre-registered benchmarks, and what the results do and do not show.
 
 \section{Iteration Objectives}
 
@@ -10,8 +10,11 @@ Iteration 2 runs from the Mid evaluation to the FYP-1 Final. Its purpose was not
 \item Test the method on more than one kind of silent failure, and generate many runs at once.
 \item Turn ranking and verification into one action that stops at the first confirmed suspect.
 \item Measure detection, attribution and verification against simple baselines, with checks removed on purpose, under a protocol fixed before any result existed.
-\item Let a confirmed finding live on as a regression test.
-\item (Stretch, C-07) Work with the observability tools teams already use: Arize Phoenix and Langfuse.
+\item Let a confirmed finding live on as a regression test and a PDF report.
+\item Accept runs from outside Granite: trace files, the Who\&When benchmark format, Arize Phoenix and Langfuse.
+\item Run a second workflow and a second runtime: Math Crew on GSM8K, and Refund Desk on LangGraph through a small SDK.
+\item Let a developer write and test checks without changing code, and keep personal data out of storage.
+\item Let a language model propose a fix, trust it only when replay confirms it, and show the corrected run.
 \end{enumerate}
 
 \section{Selected Use Cases / Features}
@@ -36,13 +39,20 @@ F10 & Fault Lab: three fault types, batch generation & \emph{Fault Lab} & FR-RUN
 F11 & Regression-test export & Case page, \emph{Export regression test} & FR-REP-02 \\
 F12 & Evaluation: benchmark results with intervals & \emph{Evaluation} & F20 v0 \\
 F13 & Connections: import from Phoenix and Langfuse, send runs, write the verdict back & \emph{Connections}; run and case pages & FR-INT-01..06, ADR-012 \\
+F14 & Redaction before storage, originals kept in a vault for replays & Everywhere (values such as \texttt{<EMAIL\_1>}) & FR-SEC-01, ADR-014 \\
+F15 & Import a trace file: Granite Trace v1 or a Who\&When log & \emph{Connections}, Import a file & FR-IMP-01, FR-IMP-02 \\
+F16 & Check editor: write, dry-run and save checks as versions & \emph{Checks} & FR-CHK-05, ADR-015 \\
+F17 & Finding report as PDF & Case page, \emph{Report (.pdf)} & FR-REP-01 \\
+F18 & More workflows: Math Crew on GSM8K; Refund Desk on LangGraph & New run and Fault Lab, \emph{Workflow} & FR-LAB-01 \\
+F19 & Fix suggested by a model, verified by replay; the recovered run & Case page, \emph{Suggest a fix}, \emph{Apply the verified fix} & FR-FIX-01, FR-FIX-02 \\
+F20 & Python SDK and LangGraph adapter & \texttt{packages/\allowbreak{}granite\_sdk} (no screen) & FR-SDK-01, ADR-016 \\
 -- & Interface redesign (Inbox, case page, run tabs) & Every screen & Panel action A1 \\
 \end{longtable}
 }
 
 \section{Design}
 
-The architecture of Chapter~\ref{ch:design} did not change shape. One package was added beside the core, \texttt{granite\_connectors} (Phoenix and Langfuse clients, depending only on the core and the standard library), and the core gained three modules (\texttt{interventions.py}, \texttt{investigation.py}, \texttt{regression.py}). The API gained five tables (investigations, batches and their runs, connections and trace links); no existing table changed, so Mid-1 databases keep working. The core still imports no web, database or network code, which a CI check enforces; that is why the evaluation harness can call the same functions the product uses. All 21 design diagrams were regenerated from the code for this report (Appendix~\ref{app:diagrams}), and the decisions are recorded as ADR-011 (check-derived corrections), ADR-012 (connectors) and ADR-013 (re-execution test).
+The architecture of Chapter~\ref{ch:design} did not change shape. Two packages were added beside the core: \texttt{granite\_connectors} (Phoenix and Langfuse clients and the Who\&When converter, depending only on the core and the standard library) and \texttt{granite\_sdk} (a tracer and the LangGraph adapter). Two workflow packages joined Refund Desk: \texttt{math\_crew} and \texttt{refund\_desk\_langgraph}. The core gained five modules (\texttt{interventions.py}, \texttt{investigation.py}, \texttt{regression.py}, \texttt{redaction.py} and \texttt{repair.py}). The API gained nine tables: investigations, batches and their runs, connections and trace links, check versions, run-only check sets, the redaction vault and recovered runs. No existing table changed, so Mid-1 databases keep working. The core still imports no web, database or network code, which a CI check enforces; that is why the evaluation harness can call the same functions the product uses. The same check now also keeps each workflow package apart from the API and from the other workflows. All 21 design diagrams were regenerated from the code for this report (Appendix~\ref{app:diagrams}), and the decisions are recorded as ADR-011 (check-derived corrections), ADR-012 (connectors), ADR-013 (re-execution test), ADR-014 (redaction vault), ADR-015 (versioned checks) and ADR-016 (LangGraph adapter).
 
 \section{Implementation}
 
@@ -80,18 +90,50 @@ A confirmed finding exports a zip with the case as JSON (task, seed, model, targ
 
 A connection names a platform, a server, a project or trace name, and the Granite workflow whose checks apply. Granite reads traces, maps spans to steps, runs the workflow's checks and opens findings; sends its own runs as spans with stable ids, so sending twice changes nothing; and writes a verdict back onto the origin step's span as a Phoenix annotation or a Langfuse score. Keys stay in environment variables and are never stored or returned. Traces whose steps do not match the workflow are skipped with the missing steps named. Phoenix was checked against a real local server (eight live checks); Langfuse against a real Langfuse Cloud project on 25 November (PR \#13).
 
+\subsection{Redaction before storage}
+
+Redaction and replay pull in opposite directions. Replays need the original input, because recorded model answers are keyed by the exact prompt, while storage should not hold e-mail addresses, card numbers, phone numbers or national identity numbers. We resolved this with a vault (ADR-014). Checks run on the original values first. Everything then written to the database, including the trace, the task, check results, findings, replays and evidence, passes through a redactor that replaces each personal value with a numbered token such as \texttt{<EMAIL\_1>}, the same value always getting the same token within a run. The token-to-value map of each run is stored in its own table, which no endpoint returns. Only two readers restore it, the replay engine and the regression export, since both must run the workflow on the real task. Order and payment-method identifiers look like numbers but are not personal, so an allow-list keeps them readable. Redaction is on by default and can be turned off with one setting. Tests show that a stored run holds tokens rather than the customer's e-mail, that no endpoint returns the vault, that checks, replays and the regression export still see the real values, and that evidence hashes still verify.
+
+\subsection{Trace import and the Who\&When converter}
+
+A developer can upload a trace file of up to 4 MB in Granite Trace v1 or in the format of the Who\&When failure logs~\cite{whowhen}. Invalid files are refused with the path and message of each error. The converter turns every message of a Who\&When log into one step that reads the message before it. The log records a conversation, not data flow, so that chain is the only lineage it supports. The dataset's human labels (which agent and step caused the failure) are kept apart from the trace, like an injected fault's ground truth, so they can score Granite later without ever reaching detection or attribution. An imported run is checked and ranked like any other run. It is never re-executed, because Granite does not have the program that produced it, and a Who\&When log has no step checks, so its findings stop at a ranking. This is the input for the boundary study planned for FYP-2.
+
+\subsection{Check editor with versions and dry runs}
+
+Checks were defined in code at Mid-1. The \emph{Checks} page now lets a developer write a check in the same safe check language, run it against any stored run before saving (a dry run that changes nothing), and save it as a new version with an author and a note (ADR-015). Versions are never overwritten. Every stored check result keeps the version of the check that produced it, so changing a check later does not silently change an old finding, while the next run, replay or investigation uses the new version. A version can also switch a check off. Definitions are layered: the checks in code come first, then saved versions, then checks attached to a single imported run. The expression limits and the rejection of hostile input described in Chapter~\ref{ch:design} apply to the editor unchanged.
+
+\subsection{PDF report}
+
+The finding report, already available as Markdown and JSON, can now be downloaded as a PDF. The PDF is built from the same Markdown with ReportLab, so the three formats cannot disagree, and it keeps the evidence hashes so a reader can check them against the JSON.
+
+\subsection{Math Crew, a second workflow}
+
+Math Crew has four agents: a Reader lists the quantities in a grade-school word problem, a Planner writes an arithmetic expression, a Calculator tool evaluates it with a safe evaluator, and a Writer states the answer. The problems are a 30-problem snapshot of the GSM8K test set~\cite{gsm8k}, and the source of truth is each problem's published answer. One outcome check compares the final answer with it, and three step checks test the plan, the calculation and the Writer's use of the computed value. Three faults mirror the Refund Desk ones at different positions: a wrong operator in the plan (s2), a calculator drift (s3) and a value changed in transit to the Writer (s4). Math Crew matters for a second reason. Its model really does make mistakes, so it produces failures nobody injected.
+
+\subsection{The SDK and the LangGraph adapter}
+
+The SDK's \texttt{Tracer} lets any Python program record its steps as a Granite trace and send it to the import endpoint. The LangGraph adapter~\cite{langgraph} goes further (ADR-016). \texttt{trace\_graph} runs a compiled LangGraph graph and records each node's update as a step whose reads point at the node that last wrote each state key. \texttt{workflow\_from\_graph} turns the same nodes into a Granite workflow definition, so Granite's own runner can freeze, patch and replay them exactly as for its own workflows. Verdicts therefore keep VR-1's seeds and controls. LangGraph's checkpoint fork is offered as well, for checking a fix inside the user's own setup, but it does not decide verdicts. To show this on a real graph we rebuilt Refund Desk as a LangGraph \texttt{StateGraph} that reuses the same agents.
+
+\subsection{Fix suggestions verified by replay, and the recovered run}
+
+Corrections taken from checks cover the steps that have a check. For the others, a developer can ask the workflow's model to propose a fix. The model sees the suspect step's input and output and the failed checks, and must answer with one output field and a corrected value. An answer that is not valid JSON, names a field the step does not have, changes the type or changes nothing is discarded. A usable suggestion becomes an intervention marked as coming from a model and is tested by VR-1 exactly like a check-derived patch, with five replays and two controls. Nothing the model says counts until the replays confirm it. Once a correction, from either source, is confirmed, \emph{Apply the verified fix} keeps one passing replay as a recovered run. That run is checked again and stored beside the original, so the reader can compare the wrong answer with the corrected one. Detection, ranking and verdicts still call no model.
+
 \section{Completed Features / Module}
 \label{sec:it2-interface}
 
-All features in Table~\ref{tab:it2-features} work end to end in the deployed build. The interface was redesigned after studying leading observability tools: an Inbox lists findings by what they need (needs you, being verified, decided); each finding opens as one case page with a side panel that always shows the verdict with its counts, the next step and the exports; run pages have Trace, Checks and Data tabs; and every suspect says how it would be tested (``Verify'' with a patch or ``Re-run test''). Contrast is measured in a real browser in light and dark themes, and phones get stacked rows.
+All features in Table~\ref{tab:it2-features} work end to end. F4 to F13 run in the public build; F14 to F20 run in the local build with the full test suite passing and reach the public build when they are merged. The interface was redesigned after studying leading observability tools: an Inbox lists findings by what they need (needs you, being verified, decided); each finding opens as one case page with a side panel that always shows the verdict with its counts, the next step and the exports; run pages have Trace, Checks and Data tabs; and every suspect says how it would be tested (``Verify'' with a patch or ``Re-run test''). The new features follow the same layout. \emph{New run} and \emph{Fault Lab} gain a workflow selector, the case page gains \emph{Suggest a fix} and \emph{Apply the verified fix}, \emph{Connections} gains a file upload, and the new \emph{Checks} page holds the editor. Contrast is measured in a real browser in light and dark themes, and phones get stacked rows.
 
 \section{Technical Implementation Details}
 
-The new code follows the Iteration 1 conventions: typed Python (mypy strict), Pydantic models for every record that crosses a boundary, pure functions in the core with persistence in the API, and one test file per module. Notable details: the investigation's stop rule lives in the core and receives \texttt{verify} as a function, so the API and the harness share it; the re-execution change is confined to three functions (\texttt{plan\_intervention}, \texttt{execute\_replay}, \texttt{summarize}); the cassette writer is atomic and keeps the prompt fingerprint; and the evaluation harness pins every source file it depends on by SHA-256 in its results.
+The new code follows the Iteration 1 conventions: typed Python (mypy strict), Pydantic models for every record that crosses a boundary, pure functions in the core with persistence in the API, and one test file per module. Notable details: the investigation's stop rule lives in the core and receives \texttt{verify} as a function, so the API and the harness share it; the re-execution change is confined to three functions (\texttt{plan\_intervention}, \texttt{execute\_replay}, \texttt{summarize}); the cassette writer is atomic and keeps the prompt fingerprint; and the evaluation harness pins every source file it depends on by SHA-256 in its results. Redaction lives in one API service, which the code that stores runs, check results, findings, replays and evidence calls before writing. The LangGraph adapter needed one fix that the benchmark found: a node must receive the input the runner resolved, not one rebuilt from the graph state, or a fault injected in transit is lost (Section~\ref{sec:it2-v2}).
 
 \section{Algorithms and Technical Decisions}
 
-\textbf{Why take corrections from checks rather than ask a model?} A value derived from a check against the source of truth is exact and independent of the workflow's own model; a model's suggestion would put a second model inside the proof. Change C-05 removed the fix-suggestion agent; if one is added later, every suggestion would have to pass VR-1 like any other change.
+\textbf{Why take corrections from checks first, and models only second?} A value derived from a check against the source of truth is exact and independent of the workflow's own model. A model's suggestion is a guess, so it is never trusted on its own. It enters the same experiment as a check-derived patch and counts only when VR-1 confirms it, and the suggestion is labelled as a model's so the reader can tell the two apart.
+
+\textbf{Why run LangGraph nodes under Granite's runner for verdicts?} LangGraph's checkpoint fork can resume a graph with an overwritten node output, but the seeds, controls and recorded answers would then depend on each user's checkpointer and model wiring. Running the same node functions under Granite's runner keeps VR-1 identical for every runtime (ADR-016).
+
+\textbf{Why a vault instead of irreversible redaction?} Replays and regression tests must reproduce the original run. Irreversible redaction would have made verification impossible for any run containing personal data, so the originals are kept apart and read by only those two paths (ADR-014).
 
 \textbf{Why a fallback and not a replacement?} A patch can confirm a persistent fault and gives the corrected value; a re-run cannot. The patch therefore stays first.
 
@@ -100,7 +142,7 @@ The new code follows the Iteration 1 conventions: typed Python (mypy strict), Py
 \section{Evaluation}
 \label{sec:it2-results}
 
-Both studies were pre-registered: questions, setup, metrics and predictions were written and hashed by the team before the run (\texttt{research/\allowbreak{}eval/\allowbreak{}prereg-v2.md}, \texttt{prereg-v3.md}), with AI formatting assistance (AI usage log, sessions 26 and 32). The setup is the same in both: the 10 delivered-order example tasks, each run clean and with each of the three faults (40 runs), the local model llama3.2:3b, N = 5, M = 2 and a budget of 21 replays. To measure how much our own checks help, the step checks were thinned: all five kept (100\%), three kept (60\%) or two kept (40\%), with three seeded random subsets per run at 60\% and 40\%, so each level below 100\% has 90 cases built from the same 30 faulty runs. Rates carry Wilson 95\% intervals~\cite{wilson1927}, which treat the cases as independent and are therefore narrower than they should be at 60\% and 40\%. Benchmark v0 ran on 15 November; benchmark v1 on 1 and 2 December, re-using v0's runs byte for byte from the recording and adding the re-execution test and a larger judge.
+Three benchmarks were run, each against a protocol written and hashed before the run. Benchmarks v0 and v1 study one workflow in depth and are described first; benchmark v2 widens the study to two workflows and two runtimes (Section~\ref{sec:it2-v2}). For v0 and v1 the questions, setup, metrics and predictions (\texttt{research/\allowbreak{}eval/\allowbreak{}prereg-v2.md}, \texttt{prereg-v3.md}) were drafted with the AI coding assistant at the team's request and hashed before each run (AI usage log, sessions 26 and 32). The setup is the same in both: the 10 delivered-order example tasks, each run clean and with each of the three faults (40 runs), the local model llama3.2:3b, N = 5, M = 2 and a budget of 21 replays. To measure how much our own checks help, the step checks were thinned: all five kept (100\%), three kept (60\%) or two kept (40\%), with three seeded random subsets per run at 60\% and 40\%, so each level below 100\% has 90 cases built from the same 30 faulty runs. Rates carry Wilson 95\% intervals~\cite{wilson1927}, which treat the cases as independent and are therefore narrower than they should be at 60\% and 40\%. Benchmark v0 ran on 15 November; benchmark v1 on 1 and 2 December, re-using v0's runs byte for byte from the recording and adding the re-execution test and a larger judge.
 
 \subsection{Detection}
 
@@ -188,25 +230,55 @@ E11 & The 7B judge beats the 3B judge but stays below Granite's ranking & 0/30 a
 \end{longtable}
 }
 
+\subsection{Benchmark v2: two workflows and two runtimes}
+\label{sec:it2-v2}
+
+The master plan asked for a benchmark of at least 120 runs, at least 20\% of them clean, on two workflows and two runtimes. Benchmark v2 has 128 runs in three populations, 32 of them clean (25\%). Population A is Refund Desk on Granite's runner, with the same 10 tasks, three faults and recording as v0 and v1 (40 runs). Population B is the same 40 runs on LangGraph: clean runs are executed by LangGraph itself and imported, and faulty runs execute the graph's nodes under Granite's runner, because LangGraph has no hook for injecting a fault. Population C is Math Crew on the 12 GSM8K problems we recorded, each clean and with its three faults (48 runs). Every check is kept, Investigate runs on every finding with N = 5, M = 2 and a budget of 21, and all model answers come from the recording. The protocol (\texttt{research/\allowbreak{}eval/\allowbreak{}prereg-v4.md}) was drafted by an AI coding assistant at Shahoud's request and hashed before the harness existed (AI usage log, session 34). Its count of Math Crew problems was corrected from 20 to 12 before any run, and that correction is noted in the file.
+
+\textbf{The first run found a bug in our adapter.} Prediction E12 said B would match A run for run. In the first run it matched on 30 of 40 runs. All ten differences were handoff-drift runs: the adapter rebuilt each node's input from the graph state, so a value damaged in transit never reached the node and the fault was never applied. We fixed the adapter so a node receives what the runner resolved, added a test, and repeated the study unchanged. The second run is therefore a repeat after a fix that the study itself exposed. We report both runs, and E12 counts as broken in the first.
+
+{\small
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.27\linewidth}>{\raggedright\arraybackslash}p{0.14\linewidth}>{\raggedright\arraybackslash}p{0.16\linewidth}>{\raggedright\arraybackslash}p{0.14\linewidth}>{\raggedright\arraybackslash}p{0.17\linewidth}}
+\caption{Benchmark v2, second run (Wilson 95\% intervals in brackets)}\label{tab:it2-v2}\\
+\toprule
+\textbf{Population} & \textbf{Clean runs flagged} & \textbf{Faulty runs detected} & \textbf{Top-1 = injected step} & \textbf{Confirmed and right} \\
+\midrule
+\endfirsthead
+\bottomrule
+\endlastfoot
+A Refund Desk, Granite runner & 1/10 & 30/30 (89--100) & 30/30 & 28/28 \\
+B Refund Desk, LangGraph & 1/10 & 30/30 (89--100) & 30/30 & 28/28 \\
+C Math Crew, all problems & 11/12 & 34/36 (82--98) & 24/34 & 4/4 \\
+C Math Crew, problems whose clean run passed & 0/1 & 3/3 & 3/3 & 3/3 \\
+\end{longtable}
+}
+
+After the fix, A and B gave the same final output, finding, top-1 step and confirmed step on 40 of 40 runs (E12). Of the 35 Math Crew faulty runs that completed, 33 opened a finding (94\%, E13; one more ended as errored on a division by zero). On the one problem whose clean run passed, the ranking named the injected step first in 3 of 3 faulty runs (E14), and no confirmation on a faulty run, in any population, named a step other than the injected one (E15). Each prediction held in the second run, but E14 rests on three runs.
+
+\textbf{The small model fails these problems on its own.} llama3.2:3b answered 11 of the 12 clean GSM8K problems wrongly, so 11 clean runs were flagged. These are real failures that nobody injected, the kind the FYP-2 study needs, but we have no labels for them yet. The ranking blamed the Planner in 10 of the 11, which is where a word problem is usually misread. Investigate confirmed a step in one of them and ran out of budget on the rest, partly because 110 Math Crew replays asked for an answer that was never recorded and so could not run. When a fault was injected on top of the model's own mistake, the run had two causes. The protocol scores top-1 only on problems whose clean run passed for this reason, and the 24 of 34 for all of C is reported but not scored.
+
+The study's limits are its own. Population A repeats v0 and v1 from the same recording, so it shows that nothing broke rather than adding evidence. B shows that our adapter reproduces Granite's results on a graph we wrote, not that Granite works on LangGraph workflows in general. The faults and checks are still ours.
+
 \subsection{What the results do not show}
 
 \begin{itemize}
 \item \textbf{The faults and the checks are ours.} The coverage levels measure how much that helps, but a system whose failures we did not write is still needed; it is the first item of FYP-2 (Section~\ref{sec:fyp2-evaluation}).
 \item \textbf{The re-execution test confirms transient faults only}, and in this study the injected faults are transient by construction. A real persistent bug would leave it inconclusive.
-\item \textbf{Ten tasks, one workflow, one small model.} The intervals are wide, and the results say nothing yet about other workflows or larger models.
+\item \textbf{Few tasks and one small model.} Benchmarks v0 and v1 use ten tasks of one workflow; v2 adds a second workflow and runtime but only one GSM8K problem that the model solved, so the Math Crew attribution result rests on three runs. The results say nothing yet about larger models.
 \item \textbf{The judge baselines are open models on a laptop CPU}, not frontier models. A stronger judge may do much better; that comparison belongs in FYP-2.
-\item \textbf{The pre-registrations are pinned by hash, not by an earlier commit.} Each results file stores the SHA-256 of its protocol, but neither protocol was committed to Git before its run, so the order rests on the hash and the dated usage log.
+\item \textbf{The pre-registrations are pinned by hash, not by an earlier commit.} Each results file stores the SHA-256 of its protocol, but no protocol was committed to Git before its run, so the order rests on the hash and the dated usage log. The v2 protocol was drafted by an AI assistant and has not yet been reviewed line by line by the team.
 \item \textbf{Repeat runs were served from the recording.} v1 re-used v0's runs exactly, so it is not an independent replication of detection and ranking, only of the new verification parts.
+\item \textbf{The ranking was only tested on short workflows.} While measuring performance on a synthetic 50-step chain, we found that the distance decay lets unchecked steps near the symptom outrank a failed step check more than about 14 steps upstream. Our workflows have four or five steps, so no benchmark reaches this case. A fix (any failed step check ranks above every unchecked step) is planned for FYP-2. It was not made now because it would change the pinned attribution code behind all three benchmarks.
 \end{itemize}
 
 \section{Tools, Frameworks and Technologies}
 
-No new runtime dependency was added for the product; the connectors use the Python standard library for HTTP. Development and test tools added in this iteration: Playwright for the browser test and the demonstration recording, and the \texttt{qwen2.5:7b} model (Apache-2.0) through Ollama as an evaluation baseline. Licences are recorded in the dependency register.
+The connectors use the Python standard library for HTTP. Two runtime dependencies were added: ReportLab (BSD) for the PDF report and LangGraph (MIT) for the adapter, which the SDK declares as optional. Development and test tools added in this iteration: Playwright for the browser test and the demonstration recording, pypdf (BSD) to read the generated PDF in tests, and the \texttt{qwen2.5:7b} model (Apache-2.0) through Ollama as an evaluation baseline. GSM8K is used under its MIT licence. Licences are recorded in the dependency register.
 
 \section{Demonstration Evidence}
 
-The deployed build at \url{https://granite-demo.onrender.com} serves every Iteration 2 feature except the re-execution test, which is still to be merged; CD deployed it after CI passed on 25 November 2026. Screenshots of the new screens are in \texttt{evidence/\allowbreak{}demos/\allowbreak{}2026-11-15\_ui-*.png}; the benchmark result files, with per-run tables, are in \texttt{research/\allowbreak{}eval/\allowbreak{}results/}; and a recording of the full demonstration journey, made by driving the real interface, accompanies this report.
+The public build at \url{https://granite-demo.onrender.com} is deployed by CD from \texttt{main} and serves F4 to F13, including the re-execution test and the benchmark v1 results. F14 to F20 are shown in the local build. Screenshots of the screens are in \texttt{evidence/\allowbreak{}demos/} (\texttt{2026-11-15\_ui-*.png} and \texttt{2026-12-05\_*.png}). The benchmark result files, with per-run tables, are in \texttt{research/\allowbreak{}eval/\allowbreak{}results/}, and a recording of the full demonstration journey, made by driving the real interface in recorded mode, accompanies this report.
 
 \section{Iteration Outcome}
 
-Iteration 2 delivered the five committed items, the integration stretch item and one improvement that came out of the evaluation itself. The headline is not a single accuracy number but a property we can defend: in these benchmarks every confirmed verdict was right, and the re-execution test made confirmed verdicts the common case even when the origin had no check. The weakest point is unchanged and stated: the faults and the system are still ours.
+Iteration 2 delivered the master plan's Iteration 2 list, the Phoenix and Langfuse integrations, and one improvement that came out of the evaluation itself. The headline is not a single accuracy number but a property we can defend: in all three benchmarks no confirmed verdict named the wrong step, and the re-execution test made confirmed verdicts the common case even when the origin had no check. Granite now runs on two workflows and two runtimes, and benchmark v2 caught a real bug in our own adapter before any result was claimed. The weakest point is unchanged and stated: the injected faults and the checks are still ours.

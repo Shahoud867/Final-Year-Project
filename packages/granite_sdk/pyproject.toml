@@ -34,3 +34,5 @@ ignore = ["N818"]
 [tool.mypy]
 python_version = "3.11"
 strict = true
+mypy_path = "../granite_core"
+plugins = ["pydantic.mypy"]

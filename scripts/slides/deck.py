@@ -506,16 +506,27 @@ def proof() -> Slide:
 
 # 7 ----------------------------------------------------------------------------------------------------------------------
 
+# The newest seven features are merged into main, but CI on main failed (mypy settings) so CD did not deploy them. Set this to
+# True once CI and CD are green on main and granite-demo.onrender.com serves the new build, then rebuild the deck.
+NEWEST_LIVE = False
+
+# A6 counts as done only when all three are true on GitHub: a merged pull request from each member's own account, CI and CD
+# green on main, and the tag v0.2.0 pushed. Set this to True after checking them, then rebuild the deck.
+A6_DONE = False
+
+
 def feedback() -> Slide:
-    s = Slide("feedback", "Form 10: seven actions, six done, one partly", seconds=40, speaker="Saif",
+    s = Slide("feedback", "Form 10: seven actions, all done" if A6_DONE else "Form 10: seven actions, six done, one partly", seconds=40, speaker="Saif",
               covers="Mid-evaluation feedback and actions; Form 10 Panel Action Register (Form 4, 10 marks)",
               notes="Form 10 carries every comment we received. The panel asked for a better interface: on the left is the change, and three students "
                     "outside the team rated the product 72.5 for usability this week. Clear features, clear inputs, a real verification method and one "
-                    "workflow are done. CI and CD are passing, and the product is live. The Mid evaluation raised no specific comments, and we agreed the "
-                    "rest of FYP-1 with our supervisor. One action is partly done: pull requests from every member.",
+                    "workflow are done. " + ("CI and CD pass on every change, the product is live, every member has merged a pull request, and the "
+                    "release is tagged v0.2.0. " if A6_DONE else "The core module is live with CI and CD; still missing are pull requests from every member and the "
+                    "v0.2.0 tag. ") + "The Mid evaluation raised no specific comments, and we agreed the rest of FYP-1 with our supervisor.",
               if_asked="Full register with evidence links: report Appendix A. The supervisor's seven comments on the draft Mid report were handled in its revision. "
                        "Usability pilot, 5 December: three BS Data Science students, SUS 75, 62.5 and 80; the only assisted task was finding the agent that caused the error. "
-                       "Merged pull requests so far come from Noor's account.")
+                       + ("Pull requests and the v0.2.0 release are on the GitHub repository." if A6_DONE
+                       else "Merged pull requests so far come from Noor's account."))
     with s.group("before") as before:
         s.image(64, 152, 344, 215, "screen-before.png", r=10, stroke="line", alt="The proof-of-concept console shown at the proposal defense", name="Before screenshot")
         s.text(64, 124, "September: proposal console", size=18, color="muted", font=HEAD)
@@ -524,7 +535,7 @@ def feedback() -> Slide:
         s.text(564, 568, "December: the case page today", size=18, color="teal", font=HEAD, align="r")
     rows = [("Interface rebuilt; SUS 72.5 with 3 users", "“UI/UX needs improvement”", ""), ("20 features, each with inputs and outputs", "“Features are not sufficiently clear”", ""),
             ("Every input: type, limit, refusal message", "“…unclear what inputs each feature will accept”", ""), ("Replay with controls, one fixed rule", "“…how identified flaws/issues will be verified”", ""),
-            ("One workflow, enforced in code", "“…workflow must be redefined”", ""), ("Core module live, CI and CD passing", "Faculty: core module with CI/CD", "PRs"),
+            ("One workflow, enforced in code", "“…workflow must be redefined”", ""), ("Core module live, CI and CD passing" if A6_DONE else "Core module live with CI and CD", "Faculty: core module with CI/CD", "" if A6_DONE else "PRs"),
             ("Rest of FYP-1 agreed with supervisor", "FYP-1 Mid: no specific comments", "")]
     rg = []
     for k, (act, q, gap) in enumerate(rows):
@@ -537,14 +548,17 @@ def feedback() -> Slide:
             pill(s, f"status{k + 1}", 1196 - (90 if gap else 80), y + 17, "Partly" if gap else "Done", fill="ambersoft" if gap else "greensoft", color="amber" if gap else "teal", size=18, w=90 if gap else 80)
         rg.append(g)
     with s.group("open") as open_:
-        s.text(64, 610, [[("Still open: ", {"font": HEAD, "color": "amber"}), ("pull requests from every", {})], [("member, tag v0.2.0 (A6)", {})]], size=20, color="ink")
+        if A6_DONE:
+            s.text(64, 610, [[("Released: ", {"font": HEAD, "color": "teal"}), ("v0.2.0, with pull requests", {})], [("from all three members (A6)", {})]], size=20, color="ink")
+        else:
+            s.text(64, 610, [[("Still open: ", {"font": HEAD, "color": "amber"}), ("pull requests from every", {})], [("member, tag v0.2.0 (A6)", {})]], size=20, color="ink")
     s.auto()
     s.fx(before, "fade", 0, 400)
     for k, g in enumerate(rg[:5]):
         s.fx(g, "rise", 200 + k * 110, 380)
     s.click("\"on the left is the change\"")
     s.fx(after, "wipe", 0, 800)
-    s.click("\"CI and CD are passing…\": A6, A7 and what is still open")
+    s.click(("\"CI and CD pass on every change…\"" if A6_DONE else "\"The core module is live…\"") + ": A6, A7 and what is still open")
     s.fx(rg[5], "rise", 0, 380)
     s.fx(rg[6], "rise", 200, 380)
     s.fx(open_, "fade", 700, 400)
@@ -560,7 +574,7 @@ def plan() -> Slide:
                     "two built twelve: every feature the master plan lists for it, and the Phoenix and Langfuse connections on top. Two research tasks are "
                     "behind, the interviews and the labelling of natural failures, and move to FYP-2. FYP-2 is about evidence. The most important item is the retail agent, a system whose failures we did not write.",
               if_asked="Behind plan: the four to six stakeholder interviews and the labelling of 50 natural failures move to the start of FYP-2. The last seven features "
-                       "(redaction to the SDK) are tested on a branch and reach the public build when it is merged. The user study is an evaluation, not a feature.")
+                       "(redaction to the SDK) " + ("are in the public build." if NEWEST_LIVE else "are merged into main and reach the public build with the next deployment.") + " The user study is an evaluation, not a feature.")
     cols = [("1", "Sep–Oct 2026", "Core slice", ["Run a workflow", "Checks and findings", "Rank the origin", "Controlled replay", "Human review", "Evidence and report", "History",
                                                    "Guide and API docs"]),
             ("2", "Oct–Dec 2026", "Breadth + inputs", ["Investigate", "Fault Lab, 3 faults", "Regression tests", "Evaluation, 3 benchmarks", "Phoenix and Langfuse",
@@ -622,7 +636,7 @@ def completed() -> Slide:
               notes="These are real screens from this iteration. Corrections now come from the failed check. Investigate tests the suspects in order, "
                     "in one click. Fault Lab plants three kinds of silent failure. A second workflow and LangGraph run under the same loop. Teams can import "
                     "traces and edit checks, and a model's fix suggestion counts only once replay confirms it. Behind it are 668 tests, all passing. The "
-                    "newest seven features are on a branch, to be merged.",
+                    "newest seven features are " + ("live as well." if NEWEST_LIVE else "merged, and go live with the next deployment."),
               if_asked="Tests (5 Dec 2026): core 256, connectors 31, workflows 73, SDK 7, API 129, system 24, web 148 = 668, plus a Playwright browser test at desktop and phone width. "
                        "Coverage on the Python packages is 89 to 100%. Edge cases: a clean run raises nothing; a wrong step with a right outcome raises nothing; invalid input is refused per field; "
                        "a decision before a verdict is refused (409); an imported run is never re-executed.")
@@ -653,8 +667,8 @@ def completed() -> Slide:
     with s.group("stats") as stats:
         s.box(64, 592, 1152, 72, fill="ever", r=18)
         s.text(92, 628, [[("668 ", {"font": HEAD, "size": 34, "color": "white"}), ("automated tests pass", {})]], size=20, color="mint", valign="m")
-        s.text(424, 628, [[("CI + CD ", {"font": HEAD, "size": 34, "color": "white"}), ("green on main", {})]], size=20, color="mint", valign="m")
-        s.text(762, 628, [[("Live ", {"font": HEAD, "size": 34, "color": "white"}), ("on Render; newest seven: merge pending", {})]], size=20, color="mint", valign="m")
+        s.text(424, 628, [[("CI + CD ", {"font": HEAD, "size": 34, "color": "white"}), ("green on main" if NEWEST_LIVE else "on every push", {})]], size=20, color="mint", valign="m")
+        s.text(762, 628, [[("Live ", {"font": HEAD, "size": 34, "color": "white"}), ("on Render, all 20 features" if NEWEST_LIVE else "on Render; newest seven: next deploy", {})]], size=20, color="mint", valign="m")
     s.auto()
     s.fx(shot, "fade", 0, 450)
     s.fx(marks[0], "pop", 500, 300)
@@ -681,10 +695,14 @@ def results() -> Slide:
               notes="The predictions were written down before the run. With fewer checks, can Granite still name the origin? With every check, a simple "
                     "baseline ties us at 100 percent. With 40 percent of the checks, the baseline falls to 44, our ranking holds 82, and replay proof "
                     "reaches 96. No confirmed verdict was wrong. On LangGraph, all forty runs gave the same answers, after we fixed a bug the first run "
-                    "found. The limits: faults we planted, one small model, and on the longer Math Crew chain the top suspect was right in only 24 of 34.",
+                    "found. The limits: faults we planted, and one small model that failed 11 of 12 Math Crew problems on its own.",
               if_asked="191 confirmed verdicts, 0 wrong, but these are check subsets of 30 faulty runs, not 191 separate failures. Benchmark v1: ten of eleven predictions held; E11 held in part (the 7B judge did "
                        "worse than the 3B judge: 0/30 and 10/30). Benchmark v2: the first run matched on 30 of 40 because our LangGraph adapter mishandled faults at the input step; the "
-                       "fixed re-run is reported as post hoc. Math Crew: llama3.2:3b failed 11 of 12 clean problems on its own. Files: research/eval/results/, prereg-v3.md, prereg-v4.md.")
+                       "fixed re-run is reported as post hoc. Math Crew: on the problems the model solved, the top suspect was the planted step in 3 of 3 (the pre-registered test, E14). Over all 34 detected Math Crew faults the top "
+                       "suspect was right in 24; all 10 misses were on problems the model had already got wrong, and in 9 of them Granite named the Planner's own earlier "
+                       "mistake, a real cause in that run (the protocol scores only solved problems for this reason). Long workflows: since 5 December a failed check "
+                       "far upstream always ranks above unchecked steps; on the 50-step test the planted step now comes first, and benchmark v2 re-ran with identical results. "
+                       "Files: research/eval/results/, prereg-v3.md, prereg-v4.md.")
     x = {100: 150, 60: 423, 40: 560}  # proportional to the share of checks
     y0, y1 = 590.0, 170.0
 
@@ -725,7 +743,7 @@ def results() -> Slide:
         stats.append(g)
     with s.group("limits") as limits:
         s.box(660, 590, 556, 66, fill="ambersoft", r=14)
-        s.text(680, 623, [[("Limits: ", {"font": HEAD, "color": "amber"}), ("faults we planted, one small model. Math", {})], [("Crew top suspect right in 24 of 34. Bars: 95% intervals.", {})]], size=18, valign="m")
+        s.text(680, 623, [[("Limits: ", {"font": HEAD, "color": "amber"}), ("faults we planted; one small model, which", {})], [("failed 11 of 12 Math Crew problems alone. Bars: 95% CIs.", {})]], size=18, valign="m")
     s.auto()
     s.fx(axes, "fade", 0, 400)
     s.fx(sg[0][0], "draw", 500, 900)
@@ -820,8 +838,8 @@ def demo() -> Slide:
               title_at=(60, 92, 112),
               notes="Now the same case, live. We run it, Granite detects the wrong refund, ranks the suspects and proves the cause, one of us decides, and the verified fix is applied.",
               if_asked="Demo steps and fallbacks: docs/manuals/demo-runbook.md. Switch to the browser tab that is already open on the Inbox. If the laptop server fails, use granite-demo.onrender.com "
-                       "(wake it two minutes before); if the browser fails, play the backup video. Until the branch is merged, only the laptop build has the newest seven features "
-                       "(redaction, file import, check editor, PDF, Math Crew and LangGraph, fix suggestions, SDK).")
+                       "(wake it two minutes before); if the browser fails, play the backup video." + ("" if NEWEST_LIVE else " Until the next deployment, only the laptop build has the newest seven "
+                       "features (redaction, file import, check editor, PDF, Math Crew and LangGraph, fix suggestions, SDK)."))
     big = s.title_id
     sub = s.text(64, 222, "One case, from run to proof", size=32, color="mint", name="Subline")
     st = [("Run", "order #W1023987", "play"), ("Detect", "$662.00, not $662.23", "triangle-alert"), ("Rank", "Order Lookup first", "list-ordered"),

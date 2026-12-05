@@ -42,4 +42,4 @@ Sources: **H** = [BS FYP handbook 2026](../../references/university/bs-fyp-handb
 
 ## Gaps the slides show openly
 
-Pull requests from every member and tag v0.2.0; the merge of the newest seven features; code walkthroughs, review and signatures for Form 13; faults and workflows written by the team; the weaker ranking on the longer Math Crew chain. If one is closed before the evaluation, change slides 7, 9 and 11 and their notes.
+Pull requests from every member and tag v0.2.0; the deployment of the newest seven features (merged into `main`, not yet deployed because CI on `main` failed); code walkthroughs, review and signatures for Form 13; faults and workflows written by the team; one small model that failed 11 of 12 Math Crew problems on its own. Slides 7 and 9 change with two switches at the top of `scripts/slides/deck.py`: set `A6_DONE` or `NEWEST_LIVE` to `True` only after checking the fact on GitHub or the live site, then rebuild. If a Form 13 gap is closed, change slide 11 and its notes.

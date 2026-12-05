@@ -39,3 +39,5 @@ max-complexity = 12
 [tool.mypy]
 python_version = "3.11"
 strict = true
+mypy_path = "../../packages/granite_core"
+plugins = ["pydantic.mypy"]

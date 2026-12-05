@@ -143,3 +143,52 @@ def test_cyclic_lineage_terminates_and_still_ranks(truth) -> None:  # TC-ATT-07 
     assert len(hyps) <= 5
     assert [h.rank for h in hyps] == list(range(1, len(hyps) + 1))
     assert all(0.0 <= h.score <= 1.0 for h in hyps)
+
+
+def test_direct_evidence_score_is_unchanged_on_short_workflows() -> None:  # TC-ATT-08
+    """The floor only acts beyond 9 steps, so every benchmark workflow keeps its old scores."""
+    from granite_core.attribution import WEIGHTS, provenance_score
+
+    for kind, w in WEIGHTS.items():
+        for d in range(10):
+            assert provenance_score(kind, d) == min(1.0, w * 0.9**d), (kind, d)
+
+
+def test_direct_evidence_far_upstream_outranks_unchecked_steps() -> None:  # TC-ATT-09 (NFR-01 finding)
+    """A failed step check 40 steps before the symptom must still rank above every unchecked step."""
+    from typing import Any
+
+    from granite_core.attribution import WEIGHTS, provenance_score
+    from granite_core.checks import CheckDef, derive_findings
+    from granite_core.runner import FaultRecord, StepContext, StepDef, WorkflowDef, run_workflow
+
+    for kind in ("truth_mismatch", "contract_fail", "handoff_drift"):
+        assert all(provenance_score(kind, d) > WEIGHTS["unknown"] for d in range(200)), kind
+    assert all(provenance_score("unknown", d) <= WEIGHTS["unknown"] for d in range(200))
+
+    def add_one(prev: str):  # type: ignore[no-untyped-def]
+        def fn(ctx: StepContext) -> dict[str, Any]:
+            return {"n": ctx.inputs[prev] + 1}
+
+        return fn
+
+    steps = [StepDef("s1", "A1", "code", "start", ["task.n"], add_one("task.n"))]
+    steps += [StepDef(f"s{i}", f"A{i}", "code", "add", [f"s{i - 1}.n"], add_one(f"s{i - 1}.n")) for i in range(2, 51)]
+    checks = [
+        CheckDef(id=f"CT-{i}", name=f"step {i}", scope="step", step=f"s{i}", expression=f"s{i}.n == s{i - 1}.n + 1")
+        for i in range(5, 51, 5)
+    ]
+    checks.append(CheckDef(id="CHK-OUT", name="out", scope="outcome", step="s50", expression="s50.n == task.n + 50"))
+    defn = WorkflowDef(key="chain50", title="Chain", steps=steps, checks=checks, repairs={}, truth=dict)
+
+    class Bump:
+        fault_type, target_step = "bump", "s10"
+
+        def apply(self, outputs: dict[str, Any], inputs: dict[str, Any]) -> tuple[dict[str, Any], FaultRecord]:
+            return {"n": outputs["n"] + 1}, FaultRecord("bump", "s10", "n", outputs["n"], outputs["n"] + 1)
+
+    trace = run_workflow(defn, {"n": 0}, None, fault=Bump()).trace
+    results = evaluate_checks(trace, defn.checks, defn.truth())
+    hyps = attribute(trace, results, derive_findings(trace, results)[0].symptom_step)
+    assert hyps[0].step_id == "s10" and hyps[0].evidence_kind == "contract_fail"
+    assert [h.score for h in hyps] == sorted((h.score for h in hyps), reverse=True)  # D-25 still holds

@@ -39,6 +39,11 @@ WEIGHTS: dict[str, float] = {
 ORIGIN_THRESHOLD = 0.7
 DECAY = 0.9
 MAX_HYPOTHESES = 5
+# Direct evidence (weight >= ORIGIN_THRESHOLD) never decays below this floor, which is just above the best score an
+# unchecked step can reach (WEIGHTS["unknown"] at distance 0). Without it, a failed step check more than about 14 steps
+# upstream scored below an unchecked step next to the symptom. The floor only acts beyond 9 steps of distance
+# (0.7 * 0.9**9 = 0.27 > FLOOR_SPAN + WEIGHTS["unknown"]), so rankings on shorter workflows are unchanged.
+FLOOR_SPAN = 0.05
 
 
 class HypothesisSpec(BaseModel):
@@ -125,6 +130,14 @@ def _ev(r: CheckResult) -> dict[str, Any]:
     }
 
 
+def provenance_score(kind: str, d: int) -> float:
+    """Evidence weight decayed by distance; direct evidence keeps a floor above every unchecked step's score."""
+    score = min(1.0, WEIGHTS[kind] * DECAY**d)
+    if WEIGHTS[kind] >= ORIGIN_THRESHOLD:
+        score = max(score, WEIGHTS["unknown"] + FLOOR_SPAN * DECAY**d)
+    return score
+
+
 def attribute(trace: TraceV1, results: list[CheckResult], symptom_step: str) -> list[HypothesisSpec]:
     """Rank origin hypotheses for a failure that surfaced at ``symptom_step``."""
     if trace.step(symptom_step) is None:
@@ -148,7 +161,7 @@ def attribute(trace: TraceV1, results: list[CheckResult], symptom_step: str) -> 
 
     def ranking_score(sid: str, kind: str, d: int) -> float:
         """The value the table shows. Rank and score must agree: a reader compares the numbers (D-25)."""
-        return min(1.0, WEIGHTS[kind] * DECAY**d) if has_origin_evidence else structural(sid, kind)
+        return provenance_score(kind, d) if has_origin_evidence else structural(sid, kind)
 
     rows.sort(key=lambda r: (-ranking_score(r[0], r[3], r[2]), order[r[0]]))
 
@@ -156,7 +169,7 @@ def attribute(trace: TraceV1, results: list[CheckResult], symptom_step: str) -> 
     edge_fields = {(e.src, e.dst): e.field for e in edges(trace)}
     for rank, (sid, step, d, kind, ev, why) in enumerate(rows[:MAX_HYPOTHESES], start=1):
         if has_origin_evidence:
-            score, method = round(min(1.0, WEIGHTS[kind] * DECAY**d), 3), "provenance"
+            score, method = round(provenance_score(kind, d), 3), "provenance"
         else:
             score, method = round(0.5 * structural(sid, kind), 3), "structural"
             why += " No step has direct evidence, so this suspect is ranked by position only: verify before trusting."

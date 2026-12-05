@@ -1,0 +1,36 @@
+{
+ "date": "2026-12-05",
+ "machine": "Windows 10, Intel64 Family 6 Model 154 Stepping 4, GenuineIntel, Python 3.11.4",
+ "nfr01": {
+  "steps": 50,
+  "checks": 11,
+  "repeats": 200,
+  "findings": 1,
+  "top1": "s10",
+  "p50_ms": 1.45,
+  "p95_ms": 2.94,
+  "max_ms": 4.3,
+  "target_p95_ms": 2000
+ },
+ "nfr02": {
+  "experiments": 10,
+  "mode": "recorded",
+  "n": 5,
+  "m": 2,
+  "verdicts": [
+   "confirmed",
+   "confirmed",
+   "confirmed",
+   "confirmed",
+   "refuted",
+   "confirmed",
+   "confirmed",
+   "confirmed",
+   "confirmed",
+   "confirmed"
+  ],
+  "p50_s": 0.125,
+  "max_s": 0.374,
+  "target_s_hosted": 180
+ }
+}

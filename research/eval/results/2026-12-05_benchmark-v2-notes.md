@@ -56,3 +56,17 @@ unchanged otherwise. **Run 2 is a post-hoc repeat after a fix the study itself f
 - **The faults and checks are still ours** for every planted fault; only the natural Math Crew failures are not.
 - **One small model, one prompt version, short problems.** Intervals are wide; the C* row has n = 3.
 - **Recorded mode only:** a replay whose answer was never recorded counts as an error. 110 Math Crew replays had none.
+
+## Run 3: re-run after the ranking change (5 December 2026, not a new study)
+
+The NFR-01 measurement found that on a 50-step chain the distance decay let unchecked steps near the symptom outrank a
+failed step check far upstream. `attribution.py` now gives direct evidence a floor just above the best score an
+unchecked step can get. The floor only takes effect beyond nine steps of distance, and no benchmark workflow is that long
+(unit test TC-ATT-08 checks the scores are unchanged up to distance nine). To show it, benchmark v2 was run again in
+recorded mode with the changed code: `2026-12-05_benchmark-v2-run3.json` has the same 128 rows and the same metrics as
+run 2, field for field.
+
+The source hashes in run 3 differ from run 2 for three reasons, none of which changes a result: `attribution.py`
+contains the change; this checkout stores files with Windows line endings (with line endings normalised, the other
+source files and the Math Crew recording match run 2); and the Refund Desk recording gained the answers recorded for the
+fix-suggestion demonstration after run 2 (additions only, recorded in the AI usage log).

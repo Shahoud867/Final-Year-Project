@@ -21,7 +21,7 @@ FYP-1 built the whole investigation loop and the master plan's Iteration 2 list.
 
 \section{Remaining Modules and Features}
 
-The modules are the ones the architecture already has places for (Chapter~\ref{ch:design}). The Retail Agent is a third workflow package beside \texttt{refund\_desk} and \texttt{math\_crew}. The second opinion is a new hypothesis method in the API that calls a model and never feeds the verdict. The ranking gets one change before any FYP-2 study is pre-registered: a failed step check will rank above every unchecked step, whatever the distance, so long workflows are ranked correctly. Login and keys sit in the API, and migrations replace the current table creation. The core library keeps its rule that it imports no web, database or network code, so the evaluation harness can keep calling it directly.
+The modules are the ones the architecture already has places for (Chapter~\ref{ch:design}). The Retail Agent is a third workflow package beside \texttt{refund\_desk} and \texttt{math\_crew}. The second opinion is a new hypothesis method in the API that calls a model and never feeds the verdict. The ranking change for long workflows was made at the end of FYP-1 (Chapter~\ref{ch:iteration2}), and the FYP-2 studies will be pre-registered against the changed code. Login and keys sit in the API, and migrations replace the current table creation. The core library keeps its rule that it imports no web, database or network code, so the evaluation harness can keep calling it directly.
 
 \section{Remaining Iterations}
 

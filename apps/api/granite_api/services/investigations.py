@@ -23,7 +23,7 @@ from ..jobs import JobHandle
 from ..llm_factory import resolve_mode
 from ..models import Experiment, Finding, Investigation, Run, new_id, now
 from .common import audit
-from .experiments import create_experiment, experiment_job
+from .experiments import can_reexecute, create_experiment, experiment_job
 from .runs import entry_for
 
 
@@ -82,12 +82,13 @@ def investigation_job(factory: sessionmaker[Session], settings: Settings, inv_id
             n, m, budget, mode = inv.n, inv.m, inv.budget, inv.llm_mode
             defn = entry_for(run.workflow_key).build(run.model)
             trace = TraceV1.model_validate(run.trace)
+            rerun_ok = can_reexecute(run)
         by_step = {step: (hid, agent) for hid, step, agent in ranked}
         attempts: list[dict[str, object]] = []
 
         def verify(step_id: str) -> VerifyOutcome:
             hyp_id, agent = by_step[step_id]
-            if plan_intervention(defn, trace, step_id) is None:
+            if plan_intervention(defn, trace, step_id, allow_reexecute=rerun_ok) is None:
                 return VerifyOutcome(verdict=None, reason=f"no failed check of {agent} says what its output should be")
             with session_scope(factory) as s:
                 try:

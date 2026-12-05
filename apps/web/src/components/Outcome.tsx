@@ -1,8 +1,8 @@
-import { ArrowRight, Check, FlaskConical, Gavel, Lock, Minus, UserCheck, Wrench, X } from "lucide-react";
+import { ArrowRight, Check, FlaskConical, Gavel, Lock, Minus, Repeat, UserCheck, Wrench, X } from "lucide-react";
 import { useState } from "react";
 import { ApiError, api } from "../api";
 import { finalText, label, parseTime, pct, when } from "../format";
-import { ruleLines } from "../lib/vr1";
+import { RULE_VERSION_RX, ruleLines } from "../lib/vr1";
 import type { Experiment, FindingDetail } from "../types";
 import { RateAxis, ReplayDots } from "./Replay";
 import { Badge, Card, Chip, ErrorBox, InfoTip, JsonView, ModeBadge, Notice } from "./ui";
@@ -16,6 +16,8 @@ function ExperimentBlock({ e, agent }: { e: Experiment; agent: string }) {
   const decided = !!s && (e.verdict === "confirmed" || e.verdict === "refuted" || e.verdict === "inconclusive");
   const fixRate = s && s.n_completed > 0 ? s.k_pass / s.n_completed : null;
   const controlRate = s && s.m_completed > 0 ? s.c_pass / s.m_completed : null;
+  const rerun = e.intervention?.source === "reexecute" || (s?.rule_version ?? e.rule_version) === RULE_VERSION_RX;
+  const arm = rerun ? "Re-run" : "With the fix";
   return (
     <article className={`lab-exp v-${verdict}`} aria-label={`Experiment on ${agent}: ${label(verdict)}`}>
       <header className="lab-exp-head">
@@ -27,7 +29,10 @@ function ExperimentBlock({ e, agent }: { e: Experiment; agent: string }) {
         {e.created_at ? <span className="small dim">{when(e.created_at)}</span> : null}
       </header>
 
-      {e.intervention ? (
+      {e.intervention && rerun ? (
+        <p className="lab-fix small"><Repeat size={13} aria-hidden="true" /> {e.intervention.description || `Ran ${agent} again, fresh`}.
+          {" "}No value was patched: a re-run can confirm a step but never clears it.</p>
+      ) : e.intervention ? (
         <details className="lab-fix">
           <summary><Wrench size={13} aria-hidden="true" /> <span className="small">{e.intervention.description || `Patched step ${e.intervention.step_id}`}</span></summary>
           <JsonView value={e.intervention.patches} label={`Corrected output of ${agent}`} maxHeight={180} />
@@ -38,10 +43,10 @@ function ExperimentBlock({ e, agent }: { e: Experiment; agent: string }) {
         <>
           <div className="lab-compare">
             <div className="lab-rows">
-              <span className="small">With the fix</span>
-              <ReplayDots replays={e.replays} kind="intervention" planned={s.n_planned} label={`Fix replays of ${agent}`} />
+              <span className="small">{arm}</span>
+              <ReplayDots replays={e.replays} kind="intervention" planned={s.n_planned} label={`${rerun ? "Re-run" : "Fix"} replays of ${agent}`} />
               <span className="mono num">{s.k_pass}/{s.n_completed}<span className="dim"> correct</span></span>
-              <span className="small">Control, no fix</span>
+              <span className="small">{rerun ? "Control, recorded output" : "Control, no fix"}</span>
               <ReplayDots replays={e.replays} kind="control" planned={s.m_planned} label={`Control replays of ${agent}`} />
               <span className="mono num">{s.m_planned > 0 ? <>{s.c_pass}/{s.m_completed}<span className="dim"> correct</span></> : <span className="dim">n/a</span>}</span>
             </div>
@@ -50,9 +55,11 @@ function ExperimentBlock({ e, agent }: { e: Experiment; agent: string }) {
 
           {decided ? (
             <div className="lab-rule">
-              <span className="eyebrow">Rule {s.rule_version} <InfoTip align="start" label="About rule VR-1" text="Confirmed: at least 80% of the fix replays are correct and at most 20% of the controls are. Refuted: at most 20% of the fix replays are correct. Anything else is inconclusive. The thresholds were fixed before any result existed." /></span>
+              <span className="eyebrow">Rule {s.rule_version} <InfoTip align="start" label={`About rule ${s.rule_version}`} text={rerun
+                ? "Confirmed: at least 80% of the replays that run the step again are correct and at most 20% of the controls, which reuse its recorded output, are. A low rate is inconclusive, never refuted: a fault that repeats on every run would survive a re-run too. The thresholds are VR-1's, fixed before any result existed."
+                : "Confirmed: at least 80% of the fix replays are correct and at most 20% of the controls are. Refuted: at most 20% of the fix replays are correct. Anything else is inconclusive. The thresholds were fixed before any result existed."} /></span>
               <ul className="checklist">
-                {ruleLines(s.k_pass, s.n_planned, s.c_pass, s.m_planned).map((line) => (
+                {ruleLines(s.k_pass, s.n_planned, s.c_pass, s.m_planned, rerun).map((line) => (
                   <li key={line.id} className={line.holds ? "" : "dim"}>
                     {line.holds === null ? <Minus size={14} aria-hidden="true" /> : line.holds ? <Check size={14} className="t-ok" aria-hidden="true" /> : <X size={14} aria-hidden="true" />}
                     <span>{line.text}<span className="mono"> : {line.rate === null ? "n/a" : pct(line.rate)}</span>

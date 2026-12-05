@@ -70,6 +70,8 @@
 .lab-plan-step.frozen { color: var(--text-2); border-style: dashed; }
 .lab-plan-step.patched { border-color: var(--warn-line); background: var(--warn-soft); color: var(--warn-text); }
 .lab-plan-step.rerun { border-color: var(--replay-line); background: var(--replay-soft); color: var(--replay-text); }
+/* the suspect itself, run again fresh in a re-execution test (ADR-013): same tone as a re-run, marked by a heavier border */
+.lab-plan-step.rerun-target { border: 2px solid var(--replay-text); background: var(--replay-soft); color: var(--replay-text); font-weight: 600; }
 
 .lab-live { margin-top: var(--s-3); padding: var(--s-3); border: 1px solid var(--replay-line); border-radius: var(--r-md); background: var(--replay-soft); display: flex; flex-direction: column; gap: var(--s-2); }
 .lab-rows { display: grid; grid-template-columns: max-content minmax(0, 1fr) max-content; gap: 8px var(--s-3); align-items: center; }
@@ -85,8 +87,7 @@
 .lab-fix[open] > summary { margin-bottom: var(--s-2); }
 .lab-compare { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: var(--s-5); align-items: center; }
 .lab-rule { display: flex; flex-direction: column; gap: 6px; padding-top: var(--s-3); border-top: 1px dashed var(--line-strong); }
-.lab-verdict { display: flex; gap: 6px; align-items: baseline; flex-wrap: wrap; }
-.lab-verdict > svg { align-self: center; }
+.lab-verdict > svg { display: inline-block; vertical-align: -2px; margin-right: 4px; }
 .lab-replays[open] > summary { margin-bottom: var(--s-2); }
 .lab-replays td { font-size: var(--fs-sm); }
 

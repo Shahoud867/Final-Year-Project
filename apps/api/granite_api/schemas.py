@@ -147,6 +147,9 @@ class HypothesisOut(Out):
     evidence: list[dict[str, Any]]
     status: str
     can_verify: bool = True
+    # how a replay would test this step: "patch" (a failed check gives the correct value), "reexecute" (the step is
+    # run again, ADR-013) or None (nothing can test it)
+    verify_method: Literal["patch", "reexecute"] | None = None
 
 
 class ReplayOut(Out):

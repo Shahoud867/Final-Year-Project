@@ -5,6 +5,8 @@
  */
 
 export const RULE_VERSION = "VR-1";
+/** VR-1 applied to a re-execution test (ADR-013): the same thresholds, but a low rate never refutes. */
+export const RULE_VERSION_RX = "VR-1/RX";
 export const CONFIRM_MIN_RATE = 0.8;
 export const CONTROL_MAX_RATE = 0.2;
 export const REFUTE_MAX_RATE = 0.2;
@@ -25,13 +27,16 @@ export function wilson(k: number, n: number, z = 1.96): [number, number] {
   return [Math.max(0, centre - half), Math.min(1, centre + half)];
 }
 
-/** VR-1: k of n fix replays passed, c of m control replays passed. Unfinished replays give no verdict. */
-export function decide(k: number, n: number, c: number, m: number, completed = n, completedControls = m): Verdict {
+/**
+ * VR-1: k of n fix replays passed, c of m control replays passed. Unfinished replays give no verdict.
+ * With `reexecute` (VR-1/RX) a low pass rate is inconclusive: a re-run cannot clear a step whose fault repeats.
+ */
+export function decide(k: number, n: number, c: number, m: number, completed = n, completedControls = m, reexecute = false): Verdict {
   if (completed < n || completedControls < m) return "error";
   const p = k / n;
   const q = m > 0 ? c / m : 0;
   if (p >= CONFIRM_MIN_RATE && q <= CONTROL_MAX_RATE) return "confirmed";
-  if (p <= REFUTE_MAX_RATE) return "refuted";
+  if (p <= REFUTE_MAX_RATE && !reexecute) return "refuted";
   return "inconclusive";
 }
 
@@ -41,12 +46,16 @@ export interface RuleLine { id: "fix" | "control" | "refute"; text: string; rate
  * The conditions of VR-1 evaluated on the counts of one experiment, for display next to its verdict.
  * `holds` is null when a rate cannot be computed (nothing finished, or no controls were requested).
  */
-export function ruleLines(k: number, n: number, c: number, m: number): RuleLine[] {
+export function ruleLines(k: number, n: number, c: number, m: number, reexecute = false): RuleLine[] {
   const p = n > 0 ? k / n : null;
   const q = m > 0 ? c / m : null;
-  return [
-    { id: "fix", text: `Fix replays correct ≥ ${CONFIRM_MIN_RATE * 100}%`, rate: p, holds: p === null ? null : p >= CONFIRM_MIN_RATE },
+  const arm = reexecute ? "Re-run" : "Fix";
+  const lines: RuleLine[] = [
+    { id: "fix", text: `${arm} replays correct ≥ ${CONFIRM_MIN_RATE * 100}%`, rate: p, holds: p === null ? null : p >= CONFIRM_MIN_RATE },
     { id: "control", text: `Control replays correct ≤ ${CONTROL_MAX_RATE * 100}%`, rate: q, holds: q === null ? null : q <= CONTROL_MAX_RATE },
-    { id: "refute", text: `Refuted when fix replays correct ≤ ${REFUTE_MAX_RATE * 100}%`, rate: p, holds: p === null ? null : p <= REFUTE_MAX_RATE },
   ];
+  if (!reexecute) {
+    lines.push({ id: "refute", text: `Refuted when fix replays correct ≤ ${REFUTE_MAX_RATE * 100}%`, rate: p, holds: p === null ? null : p <= REFUTE_MAX_RATE });
+  }
+  return lines;
 }

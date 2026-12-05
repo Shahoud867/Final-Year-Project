@@ -160,6 +160,32 @@ def test_replaying_a_late_step_re_executes_only_what_follows() -> None:
     assert model.calls == 1 and rep.steps[1].outputs["text"] == "patched"
 
 
+def test_reexecution_arm_runs_the_suspect_again_and_the_control_arm_reuses_it() -> None:  # ADR-013
+    defn = make_defn()
+    original = run_workflow(defn, {"n": 5}, Scripted(), fault=AddOne()).trace  # s1 recorded n=11 (poisoned)
+    plan = plan_replay(original, Intervention(step_id="s1", source="reexecute"))
+    assert plan.frozen == ["s1"] and plan.replay == ["s2", "s3"]  # the plan itself is the same as for a patch
+
+    model = Scripted()
+    rerun = execute_replay(defn, original, plan, model, seed=4, with_intervention=True).trace
+    assert rerun.steps[0].outputs == {"n": 10}  # s1 ran again, fresh; the fault is not injected again
+    assert rerun.run.final_output == {"message": "ok:10"} and model.calls == 2
+
+    ctrl = execute_replay(defn, original, plan, Scripted(), seed=4, with_intervention=False).trace
+    assert ctrl.steps[0].outputs == {"n": 11}  # the control keeps the recorded output
+    assert original.steps[0].outputs == {"n": 11}  # the stored original is untouched
+
+
+def test_reexecuting_a_model_step_calls_the_model_for_it_with_the_replay_seed() -> None:
+    defn = make_defn()
+    original = run_workflow(defn, {"n": 5}, Scripted(lambda r: "first")).trace
+    plan = plan_replay(original, Intervention(step_id="s2", source="reexecute"))
+    model = Scripted(lambda r: "fresh")
+    rerun = execute_replay(defn, original, plan, model, seed=8, with_intervention=True).trace
+    assert model.calls == 2 and model.seeds == [8, 8]  # s2 and s3 both called the model
+    assert rerun.steps[1].outputs["text"] == "fresh" and rerun.run.final_output == {"message": "fresh:10"}
+
+
 def test_checkdef_import_is_available_to_workflow_definitions() -> None:
     assert CheckDef(id="X", name="x", scope="step", step="s1", expression="1 == 1").enabled
 

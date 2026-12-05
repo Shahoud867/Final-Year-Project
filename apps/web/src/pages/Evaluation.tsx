@@ -11,7 +11,8 @@ const METHODS: [string, string][] = [
   ["last_agent", "Last agent (where it showed)"],
   ["earliest_check", "Earliest failing check"],
   ["granite_rank", "Granite ranking"],
-  ["granite_verified", "Granite with verification"],
+  ["granite_verified", "Granite with verification (patch only)"],
+  ["granite_verified_rx", "Granite with verification and the re-run test"],
 ];
 const LEVELS: [string, string][] = [["100", "100%"], ["60", "60%"], ["40", "40%"]];
 
@@ -41,6 +42,8 @@ function Results({ e }: { e: EvaluationData }) {
   const nd = m.nondeterminism ?? {};
   const meta = e.meta;
   const expected = (meta.n_tasks ?? 0) * (1 + (meta.faults?.length ?? 0));
+  const methods = METHODS.filter(([k]) => LEVELS.some(([lv]) => top1(m, lv, k)));
+  const prereg = m.trust ? "prereg-v3.md" : "prereg-v2.md";
   return (
     <>
       {e.rows.length < expected ? (
@@ -63,26 +66,72 @@ function Results({ e }: { e: EvaluationData }) {
             <caption className="sr-only">Top-1 attribution by method and step-check coverage</caption>
             <thead><tr><th scope="col">Method</th>{LEVELS.map(([, l]) => <th key={l} scope="col">{l} of step checks</th>)}</tr></thead>
             <tbody>
-              {METHODS.map(([key, name]) => (
+              {methods.map(([key, name]) => (
                 <tr key={key}>
                   <th scope="row">{name}</th>
                   {LEVELS.map(([lv]) => {
                     const r = top1(m, lv, key);
-                    const bestRate = Math.max(...METHODS.map(([k]) => top1(m, lv, k)?.rate ?? -1));
+                    const bestRate = Math.max(...methods.map(([k]) => top1(m, lv, k)?.rate ?? -1));
                     return <td key={lv}><RateCell r={r} best={r?.rate === bestRate && bestRate >= 0} /></td>;
                   })}
                 </tr>
               ))}
               <tr>
-                <th scope="row">LLM judge (sees the whole trace, no checks)</th>
-                <td><RateCell r={m.llm_judge_top1} /></td><td className="dim">not run</td><td className="dim">not run</td>
+                <th scope="row">LLM judge, {meta.model} (sees the whole trace, no checks)</th>
+                <td><RateCell r={m.llm_judge_top1 ?? m.llm_judge_3b_top1} /></td><td className="dim">not run</td><td className="dim">not run</td>
               </tr>
+              {m.llm_judge_7b_top1 ? (
+                <tr>
+                  <th scope="row">LLM judge, {meta.judge_model} (whole trace; at 40%, also the kept checks)</th>
+                  <td><RateCell r={m.llm_judge_7b_top1} /></td><td className="dim">not run</td>
+                  <td><RateCell r={m.llm_judge_7b_checks40_top1} /></td>
+                </tr>
+              ) : null}
             </tbody>
           </table>
         </div>
-        <p className="small muted">Bold marks the highest rate in a column, ties included. With checks removed, Granite can only replay a step whose remaining checks say what its output should be.</p>
+        <p className="small muted">Bold marks the highest rate in a column, ties included. {m.trust
+          ? "At 40% the larger judge saw only one of the three check subsets (draw 0), so compare it with Granite's ranking on the same runs below."
+          : "With checks removed, Granite can only replay a step whose remaining checks say what its output should be."}</p>
       </Card>
-      <Card title="Why controls: confirmations by chance" sub="a placebo patch changes nothing; any confirmation there is luck">
+      {m.trust ? (
+        <Card title="Can a confirmed verdict be trusted?" sub="of the answers verification confirmed, how many were the injected step; and how many runs ended with a confirmed answer">
+          <div className="table-wrap">
+            <table>
+              <caption className="sr-only">Precision and coverage of confirmed verdicts by step-check coverage</caption>
+              <thead><tr><th scope="col">Checks kept</th><th scope="col">Verification</th><th scope="col">Confirmed and right</th><th scope="col">Runs with a confirmed answer</th><th scope="col">Wrong confirmations</th><th scope="col">Replays per investigation</th></tr></thead>
+              <tbody>
+                {LEVELS.flatMap(([lv, label]) => (["patch", "rx"] as const).map((kind) => {
+                  const t = m.trust?.[lv]?.[kind];
+                  return t ? (
+                    <tr key={`${lv}-${kind}`}>
+                      <th scope="row">{label}</th><td>{kind === "patch" ? "patch only" : "patch or re-run test"}</td>
+                      <td><RateCell r={t.precision} /></td><td><RateCell r={t.coverage} /></td>
+                      <td className="mono">{t.wrong_confirmations}</td><td className="mono">{m.replays_per_investigation?.[lv]?.[kind] ?? "n/a"}</td>
+                    </tr>
+                  ) : null;
+                }))}
+              </tbody>
+            </table>
+          </div>
+          <p className="small muted">The re-run test runs a suspect again instead of patching it, and never clears a step (rule VR-1/RX). In this study the injected faults are not injected again on a re-run, so it confirms transient faults only.</p>
+        </Card>
+      ) : null}
+      {m.origin_rx_confirms ? (
+        <Card title="The re-run test on known steps" sub="with every check kept, the test was run on the injected step and on the innocent step it reads from">
+          <div className="table-wrap">
+            <table>
+              <caption className="sr-only">Re-run test on the true origin and on an innocent upstream step</caption>
+              <thead><tr><th scope="col">Step tested</th><th scope="col">Confirmed</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">The injected step (should be high)</th><td><RateCell r={m.origin_rx_confirms} /></td></tr>
+                <tr><th scope="row">The innocent step it reads from (should be 0)</th><td><RateCell r={m.upstream_rx_confirms} /></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </Card>
+      ) : null}
+      {m.nondeterminism ? <Card title="Why controls: confirmations by chance" sub="a placebo patch changes nothing; any confirmation there is luck">
         <div className="table-wrap">
           <table>
             <caption className="sr-only">Confirmations by rule VR-1 and by a single replay</caption>
@@ -95,11 +144,11 @@ function Results({ e }: { e: EvaluationData }) {
             </tbody>
           </table>
         </div>
-      </Card>
+      </Card> : null}
       <Card title="Protocol">
         <div className="eval-provenance small">
-          <span>Pre-registration <span className="mono">research/eval/prereg-v2.md</span>, SHA-256 <span className="mono">{meta.prereg_sha256?.slice(0, 16)}</span></span>
-          <span>Model <span className="mono">{meta.model}</span>, {meta.mode} answers</span>
+          <span>Pre-registration <span className="mono">research/eval/{prereg}</span>, SHA-256 <span className="mono">{meta.prereg_sha256?.slice(0, 16)}</span></span>
+          <span>Model <span className="mono">{meta.model}</span>{meta.judge_model ? <>, judge <span className="mono">{meta.judge_model}</span></> : null}, {meta.mode} answers</span>
           <span>{meta.n_tasks} tasks × {(meta.faults ?? []).map(faultLabel).join(", ")} + clean</span>
           <span>N={meta.n}, M={meta.m}, budget {meta.budget} replays</span>
           <span>Commit <span className="mono">{meta.git_head?.slice(0, 10)}</span>{meta.git_dirty ? " (uncommitted changes)" : ""}</span>

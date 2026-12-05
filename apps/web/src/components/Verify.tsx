@@ -27,6 +27,8 @@ export function leading(hypotheses?: Hypothesis[] | null): Hypothesis | undefine
 const inRange = (v: number, lo: number, hi: number) => Number.isInteger(v) && v >= lo && v <= hi;
 
 export const DEFAULT_BUDGET = 21;
+const PATCH_TIP = "A failed check of this step says what its output should have been: the replays use that value, the controls keep the recorded one.";
+export const RERUN_TIP = "No check says what this step's output should have been, so Granite runs the step again, fresh, and compares with controls that reuse its recorded output. A re-run can confirm a step but never clears it: a fault that repeats on every run would survive it too.";
 const ATTEMPT_TEXT: Record<string, string> = {
   confirmed: "Confirmed", refuted: "Refuted", inconclusive: "Inconclusive", error: "No verdict",
 };
@@ -170,8 +172,13 @@ export function Verify({ f, graph, onDone }: { f: FindingDetail; graph?: GraphDa
                   <Route size={13} aria-hidden="true" />Path
                 </button>
                 {h.can_verify
-                  ? <button type="button" className="btn primary sm" onClick={() => run(h)} disabled={!canVerify || !!busy || !nOk || !mOk}><Play size={12} aria-hidden="true" />Verify</button>
-                  : <span className="small dim" title="No failed check of this step says what its output should have been, so a replay would have nothing to test">no automatic replay</span>}
+                  ? <button type="button" className="btn primary sm" onClick={() => run(h)} disabled={!canVerify || !!busy || !nOk || !mOk}
+                            title={h.verify_method === "reexecute" ? RERUN_TIP : PATCH_TIP}
+                            aria-label={h.verify_method === "reexecute" ? `Re-run test of ${h.agent}` : undefined}>
+                      {h.verify_method === "reexecute" ? <Repeat size={12} aria-hidden="true" /> : <Play size={12} aria-hidden="true" />}
+                      {h.verify_method === "reexecute" ? "Re-run test" : "Verify"}
+                    </button>
+                  : <span className="small dim" title="No failed check of this step says what its output should have been, and this run was imported, so Granite cannot run the step again">no automatic replay</span>}
               </div>
             </li>
           );
@@ -195,14 +202,20 @@ export function Verify({ f, graph, onDone }: { f: FindingDetail; graph?: GraphDa
         </div>
         {cut >= 0 && chosen ? (
           <div className="lab-plan" aria-label={`Replay plan for ${chosen.agent}`} role="group">
-            <span className="eyebrow">Replay plan <InfoTip text="Steps up to the suspect are reused exactly as recorded. The suspect's output is replaced with the value its failed check expects, then the later steps run again: N times with the correction and M times without it (controls)." label="About the replay plan" align="start" /></span>
+            <span className="eyebrow">Replay plan <InfoTip text={chosen.verify_method === "reexecute"
+              ? "Steps before the suspect are reused exactly as recorded. No check says what the suspect should have produced, so it runs again, fresh, with the later steps: N times. The M controls reuse its recorded output and run only the later steps."
+              : "Steps up to the suspect are reused exactly as recorded. The suspect's output is replaced with the value its failed check expects, then the later steps run again: N times with the correction and M times without it (controls)."} label="About the replay plan" align="start" /></span>
             <div className="lab-plan-steps">
-              {steps.map((s, i) => (
-                <span key={s.id} className={`lab-plan-step ${i < cut ? "frozen" : i === cut ? "patched" : "rerun"}`}>
-                  {i < cut ? <Lock size={11} aria-hidden="true" /> : i === cut ? <Wrench size={11} aria-hidden="true" /> : <Repeat size={11} aria-hidden="true" />}
-                  {s.label}<span className="dim">{i < cut ? "reused" : i === cut ? "patched" : "re-run"}</span>
-                </span>
-              ))}
+              {steps.map((s, i) => {
+                const rerunTarget = i === cut && chosen.verify_method === "reexecute";
+                const word = i < cut ? "reused" : i === cut ? (rerunTarget ? "run again" : "patched") : "re-run";
+                return (
+                  <span key={s.id} className={`lab-plan-step ${i < cut ? "frozen" : i === cut ? (rerunTarget ? "rerun-target" : "patched") : "rerun"}`}>
+                    {i < cut ? <Lock size={11} aria-hidden="true" /> : i === cut && !rerunTarget ? <Wrench size={11} aria-hidden="true" /> : <Repeat size={11} aria-hidden="true" />}
+                    {s.label}<span className="dim">{word}</span>
+                  </span>
+                );
+              })}
             </div>
           </div>
         ) : null}

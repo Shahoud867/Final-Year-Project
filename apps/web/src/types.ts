@@ -71,9 +71,15 @@ export interface HypothesisEvidence {
   check_id?: string; status?: string; observed?: unknown; expected?: unknown; computation?: Computation;
   read?: string; received?: unknown; produced_upstream?: unknown;
 }
+/**
+ * How a replay would test a suspect: `patch` puts the value its failed check expects in place of its output;
+ * `reexecute` runs the step again, fresh, when no check names a correct value (ADR-013; never for imported runs).
+ */
+export type VerifyMethod = "patch" | "reexecute";
 export interface Hypothesis {
   id: string; rank: number; step_id: string; agent: string; method: string; evidence_kind: string;
   score: number; rationale: string; status: string; can_verify: boolean; evidence?: HypothesisEvidence[];
+  verify_method?: VerifyMethod | null;
 }
 /** Why a replay passed or not: target checks fixed, still failing, and checks it broke (regression guard). */
 export interface Judgement { passed: boolean; fixed: string[]; still_failing: string[]; regressions: string[] }
@@ -87,7 +93,8 @@ export interface ExperimentSummary {
 }
 /**
  * The correction applied in the fix replays: which step, which output fields, and where the value came from.
- * `source: "check"` means the value was taken from the failed check named in `derived_from` (no hand-written rule).
+ * `source: "check"` means the value was taken from the failed check named in `derived_from` (no hand-written rule);
+ * `source: "reexecute"` means nothing was patched and the step itself was run again (rule VR-1/RX, ADR-013).
  */
 export interface Intervention {
   step_id: string; patches: Record<string, unknown>; source: string; description: string; derived_from?: string[];
@@ -116,6 +123,11 @@ export interface EvalMetrics {
   top1?: Record<string, Record<string, Rate | Record<string, Record<string, Rate>>>>; llm_judge_top1?: Rate;
   replays_per_investigation_full?: number | null;
   nondeterminism?: Record<string, Rate>;
+  // benchmark v1 (pre-registration v3): the re-execution test and verification as a trust label
+  trust?: Record<string, Record<"patch" | "rx", { precision: Rate; coverage: Rate; wrong_confirmations: number; unconfirmed_rank_right: Rate }>>;
+  replays_per_investigation?: Record<string, Record<"patch" | "rx", number | null>>;
+  origin_rx_confirms?: Rate; upstream_rx_confirms?: Rate; origin_rx_by_fault?: Record<string, Rate>;
+  llm_judge_3b_top1?: Rate; llm_judge_7b_top1?: Rate; llm_judge_7b_checks40_top1?: Rate; granite_rank_40_draw0_same_runs?: Rate;
 }
 export interface EvaluationSummary {
   id: string; date: string | null; mode: string | null; model: string | null; runs: number; complete: boolean;
@@ -124,6 +136,7 @@ export interface EvaluationSummary {
 export interface EvaluationMeta {
   date?: string; model?: string; mode?: string; prereg_sha256?: string; git_head?: string; git_dirty?: boolean;
   n_tasks?: number; faults?: string[]; levels?: Record<string, number>; n?: number; m?: number; budget?: number;
+  judge_model?: string;
 }
 export interface EvaluationRow {
   order_id: string; fault: string; status: string; detected: boolean; origin?: string; symptom?: string;

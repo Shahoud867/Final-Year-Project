@@ -24,6 +24,7 @@ from .verification import (
     build_intervention,
     judge_replay,
     plan_replay,
+    reexecution_test,
     summarize,
 )
 
@@ -49,14 +50,26 @@ class ExperimentRun(BaseModel):
 
 
 def plan_intervention(
-    defn: WorkflowDef, trace: TraceV1, step_id: str, results: list[CheckResult] | None = None
+    defn: WorkflowDef,
+    trace: TraceV1,
+    step_id: str,
+    results: list[CheckResult] | None = None,
+    allow_reexecute: bool = False,
 ) -> Intervention | None:
-    """The patch a replay of ``step_id`` would test: derived from the step's failed checks (ADR-011), else from the
-    workflow's repair rules; ``None`` when neither says what the correct value is."""
+    """What a replay of ``step_id`` would test: a patch derived from the step's failed checks (ADR-011), else from the
+    workflow's repair rules. When neither says what the correct value is, ``allow_reexecute`` falls back to a
+    re-execution test of the step (ADR-013); otherwise the answer is ``None``.
+
+    Only the caller knows whether Granite can run the workflow that produced ``trace`` (an imported trace cannot be
+    re-executed), so the fallback is off unless asked for.
+    """
     truth: Mapping[str, Callable[..., Any]] = defn.truth()
     found = results if results is not None else evaluate_checks(trace, defn.checks, truth)
     derived = derive_intervention(trace, step_id, defn.checks, found, truth)
-    return derived or build_intervention(trace, step_id, defn.repairs.get(step_id, []), truth)
+    patch = derived or build_intervention(trace, step_id, defn.repairs.get(step_id, []), truth)
+    if patch is None and allow_reexecute and step_id in defn.step_ids() and trace.step(step_id) is not None:
+        return reexecution_test(trace, step_id)
+    return patch
 
 
 def run_experiment(
@@ -70,16 +83,18 @@ def run_experiment(
     base_seed: int = 1000,
     on_replay: Callable[[ReplayRecord], None] | None = None,
     intervention: Intervention | None = None,
+    allow_reexecute: bool = False,
 ) -> ExperimentRun:
-    """Replay the run from ``step_id`` on, with and without the repair, and decide with VR-1.
+    """Replay the run from ``step_id`` on, with and without the repair, and decide with VR-1 (VR-1/RX for a
+    re-execution test).
 
     Raises :class:`ReplayUnavailable` when nothing says what the step's correct output is: no failed check of that
-    step names the value and the workflow has no repair rule for it (the caller then reports the hypothesis as
-    'cannot be verified automatically' rather than guessing).
+    step names the value, the workflow has no repair rule for it and ``allow_reexecute`` is off (the caller then
+    reports the hypothesis as 'cannot be verified automatically' rather than guessing).
     """
     truth: Mapping[str, Callable[..., Any]] = defn.truth()
     original = evaluate_checks(trace, defn.checks, truth)
-    chosen = intervention or plan_intervention(defn, trace, step_id, original)
+    chosen = intervention or plan_intervention(defn, trace, step_id, original, allow_reexecute)
     if chosen is None:
         raise ReplayUnavailable(
             f"no failed check of step '{step_id}' says what its output should be, and the workflow defines no repair "
@@ -105,5 +120,5 @@ def run_experiment(
         records.append(rec)
         if on_replay:
             on_replay(rec)
-    summary = summarize(passes["intervention"], passes["control"], n, m)
+    summary = summarize(passes["intervention"], passes["control"], n, m, reexecute=chosen.reexecute)
     return ExperimentRun(intervention=chosen, summary=summary, replays=records)

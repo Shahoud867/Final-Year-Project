@@ -73,6 +73,22 @@ class TestPhoenix:
         listed = client.get("/api/connections").json()
         assert listed[0]["imported_runs"] == 1 and listed[0]["exported_runs"] == 1 and listed[0]["keys_configured"]
 
+    def test_an_imported_run_is_never_re_executed_so_unpatchable_suspects_are_refused(self, client, example, phoenix):
+        # ADR-013: re-running a step tests the program that runs it; for an imported trace that program is someone
+        # else's, so only a patch named by a failed check can test a suspect.
+        con = connect(client)
+        original = start_run(client, example, "stale_price")["run"]
+        client.post(f"/api/runs/{original['id']}/export", json={"connection_id": con["id"]})
+        run_id = client.post(f"/api/connections/{con['id']}/import", json={}).json()["imported"][0]["run_id"]
+        finding = client.get(f"/api/findings/{client.get(f'/api/runs/{run_id}').json()['findings'][0]['id']}").json()
+        methods = {h["step_id"]: h["verify_method"] for h in finding["hypotheses"]}
+        assert methods["s2"] == "patch" and "reexecute" not in methods.values()
+        assert {methods["s1"], methods["s3"], methods["s5"]} == {None}
+        blind = next(h for h in finding["hypotheses"] if not h["can_verify"])
+        r = client.post(f"/api/hypotheses/{blind['id']}/experiments", json={})
+        assert r.status_code == 422 and "imported" in r.json()["detail"] and "No failed check" in r.json()["detail"]
+        assert client.get(f"/api/findings/{finding['id']}").json()["status"] == "hypothesized"
+
     def test_traces_that_do_not_match_the_workflow_are_skipped_with_a_reason(self, client, phoenix):
         con = connect(client)
         phoenix.projects["granite-demo"] = [{

@@ -99,6 +99,24 @@ def test_summary_rejects_out_of_range_plans() -> None:
         summarize([True] * 11, [], 11, 0)
 
 
+# Rule VR-1/RX (ADR-013): the same table for a re-execution test, except that no row can be REFUTED.
+@pytest.mark.parametrize("k,n,c,m,expected", TABLE)
+def test_vr1_rx_never_refutes_and_otherwise_agrees_with_vr1(k: int, n: int, c: int, m: int, expected: Verdict) -> None:
+    assert decide(k, n, c, m, reexecute=True) is (INC if expected is R else expected)
+
+
+def test_reexecution_summary_names_its_rule_and_explains_each_case() -> None:
+    ok = summarize([True] * 5, [False, False], 5, 2, reexecute=True)
+    assert ok.verdict is C and ok.rule_version == "VR-1/RX" and "recorded output, not luck" in ok.explanation
+    low = summarize([False] * 5, [False, False], 5, 2, reexecute=True)
+    assert low.verdict is INC and "not cleared" in low.explanation
+    both = summarize([True] * 5, [True, True], 5, 2, reexecute=True)
+    assert both.verdict is INC and "a step run after it" in both.explanation
+    mid = summarize([True, True, True, False, False], [False, False], 5, 2, reexecute=True)
+    assert mid.verdict is INC and "Increase" in mid.explanation
+    assert summarize([True] * 3, [], 5, 2, reexecute=True).verdict is E
+
+
 # ---- replay judging and the regression guard (TC-VER-02) ---------------------------------------------------
 
 

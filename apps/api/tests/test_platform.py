@@ -88,12 +88,14 @@ class TestNotFoundAndState:
         again = client.post(f"/api/hypotheses/{hyp}/experiments", json={})
         assert again.status_code == 409 and "confirmed" in again.json()["detail"]
 
-    def test_step_whose_checks_pass_cannot_be_verified(self, client, example):
+    def test_each_suspect_says_how_it_would_be_tested(self, client, example):
+        # ADR-013: a failed check names Order Lookup's correct price (patch); no check names a correct value for the
+        # other suspects, and Granite ran this workflow itself, so it can test them by running the step again.
         finding = open_finding(client, example)
-        blind = next(h for h in finding["hypotheses"] if not h["can_verify"])
-        r = client.post(f"/api/hypotheses/{blind['id']}/experiments", json={})
-        assert r.status_code == 422 and "No failed check" in r.json()["detail"]
-        assert client.get(f"/api/findings/{finding['id']}").json()["status"] == "hypothesized"
+        methods = {h["step_id"]: h["verify_method"] for h in finding["hypotheses"]}
+        assert methods["s2"] == "patch" and {methods["s1"], methods["s3"], methods["s5"]} == {"reexecute"}
+        assert all(h["can_verify"] and h["verify_method"] for h in finding["hypotheses"])
+        assert finding["status"] == "hypothesized"
 
 
 class TestSecurity:
@@ -271,6 +273,7 @@ def test_the_interface_explains_rule_vr1_with_the_servers_thresholds():
         return found.group(1).strip().strip('"')
 
     assert constant("RULE_VERSION") == v.RULE_VERSION
+    assert constant("RULE_VERSION_RX") == v.RULE_VERSION_RX  # the re-execution variant (ADR-013)
     assert float(constant("CONFIRM_MIN_RATE")) == v.CONFIRM_MIN_RATE
     assert float(constant("CONTROL_MAX_RATE")) == v.CONTROL_MAX_RATE
     assert float(constant("REFUTE_MAX_RATE")) == v.REFUTE_MAX_RATE

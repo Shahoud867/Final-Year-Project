@@ -66,6 +66,24 @@ describe("verification results", () => {
     expect(within(rows[6]!).getByText("still wrong")).toBeInTheDocument();
   });
 
+  it("shows a re-execution test as a re-run with no patch, under rule VR-1/RX, which never refutes", async () => {
+    const base = findingConfirmed.experiments.find((e) => e.verdict === "confirmed")!;
+    const rerun: Finding = { ...findingConfirmed, experiments: [{ ...base,
+      intervention: { step_id: base.intervention!.step_id, patches: {}, source: "reexecute", derived_from: [],
+        description: "Run Order Lookup again, fresh, instead of reusing its recorded output (no check says what it should be)" },
+      rule_version: "VR-1/RX", summary: { ...base.summary!, rule_version: "VR-1/RX" } }] };
+    serve(rerun);
+    render(<FindingDetail id={rerun.id} />);
+    const block = within(await screen.findByRole("article", { name: /Experiment on Order Lookup: Confirmed/ }));
+    expect(block.getByText(/Run Order Lookup again, fresh/)).toHaveTextContent("No value was patched");
+    expect(block.queryByText(/Corrected output of/)).not.toBeInTheDocument();
+    expect(block.getByText("Re-run")).toBeInTheDocument();
+    expect(block.getByText("Control, recorded output")).toBeInTheDocument();
+    expect(block.getByText("VR-1/RX", { selector: ".chip" })).toBeInTheDocument();
+    const lines = block.getAllByRole("listitem").filter((li) => /≥|≤/.test(li.textContent ?? "")).map((li) => li.textContent);
+    expect(lines).toEqual(["Re-run replays correct ≥ 80% : 100% (holds)", "Control replays correct ≤ 20% : 0% (holds)"]);
+  });
+
   it("never shows a verdict the server did not return", async () => {
     const errored: Finding = { ...findingConfirmed, experiments: [{ ...findingConfirmed.experiments[0]!, verdict: null, status: "error", summary: null,
       error: "2 replay(s) needed model answers that are not in the recording.", replays: [] }] };
@@ -94,6 +112,25 @@ describe("root-cause hypotheses", () => {
     expect(plan.getByText("Refund Calculator").parentElement).toHaveTextContent("Refund Calculatorpatched");
     expect(plan.getByText("Policy").parentElement).toHaveTextContent("Policyreused");
     expect(plan.getByText("Writer").parentElement).toHaveTextContent("Writerre-run");
+  });
+
+  it("says how each suspect would be tested and draws a re-run plan for one with no corrected value", async () => {
+    // what the server now returns for a run Granite executed: no suspect is left without a way to test it
+    const rx: Finding = { ...findingTraced, hypotheses: findingTraced.hypotheses.map((h) =>
+      h.step_id === "s2" ? { ...h, can_verify: true, verify_method: "patch" as const }
+        : { ...h, can_verify: true, verify_method: "reexecute" as const }) };
+    serve(rx);
+    const user = userEvent.setup();
+    render(<FindingDetail id={rx.id} />);
+    const policy = rx.hypotheses.find((h) => h.step_id === "s3")!;
+    const rerunButton = await screen.findByRole("button", { name: `Re-run test of ${policy.agent}` });
+    expect(rerunButton).toHaveTextContent("Re-run test");
+    expect(rerunButton.getAttribute("title")).toMatch(/never clears it/);
+    expect(screen.getAllByRole("button", { name: "Verify" })).toHaveLength(1); // only Order Lookup is patched
+    await user.click(screen.getByRole("button", { name: `Show path from ${policy.agent}` }));
+    const plan = within(screen.getByRole("group", { name: `Replay plan for ${policy.agent}` }));
+    expect(plan.getByText(policy.agent).parentElement).toHaveTextContent(`${policy.agent}run again`);
+    expect(plan.getByText("Order Lookup").parentElement).toHaveTextContent("Order Lookupreused");
   });
 
   it("refuses replay counts outside the server's range before any request", async () => {

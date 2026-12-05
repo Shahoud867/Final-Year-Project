@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import Any
+from typing import Any, Literal
 
 from granite_core.checks import evaluate_checks
 from granite_core.evidence import EvidenceRecord, EvidenceType, verify_evidence
@@ -30,6 +30,7 @@ from .schemas import (
     RunDetail,
     RunSummary,
 )
+from .services.experiments import can_reexecute
 from .services.reviews import AWAITING_REVIEW
 
 USER_ACTIONS = {
@@ -126,10 +127,11 @@ def finding_detail(session: Session, f: Finding) -> FindingDetail:
     if f.status in AWAITING_REVIEW:
         actions.append("request_info")
     hypotheses = []
-    patchable = replayable_steps(f.run, [h.step_id for h in f.hypotheses])
+    methods = verify_methods(f.run, [h.step_id for h in f.hypotheses])
     for h in f.hypotheses:
         ho = HypothesisOut.model_validate(h)
-        ho.can_verify = h.step_id in patchable
+        ho.can_verify = h.step_id in methods
+        ho.verify_method = methods.get(h.step_id)
         hypotheses.append(ho)
     ev_rows = sorted(session.query(Evidence).filter(Evidence.finding_id == f.id), key=evidence_sort_key)
     experiments = [experiment_out(e) for h in f.hypotheses for e in h.experiments]
@@ -150,14 +152,21 @@ def finding_detail(session: Session, f: Finding) -> FindingDetail:
     )
 
 
-def replayable_steps(run: Run, step_ids: list[str]) -> set[str]:
-    """The steps a replay could test: a failed check (or a repair rule) says what their output should be."""
+def verify_methods(run: Run, step_ids: list[str]) -> dict[str, Literal["patch", "reexecute"]]:
+    """How a replay could test each step: ``patch`` when a failed check (or a repair rule) says what its output should
+    be, ``reexecute`` when Granite can run the step again instead (runs it executed itself, ADR-013). Steps nothing
+    can test are left out."""
     if run.trace is None:
-        return set()
+        return {}
     defn = WORKFLOWS[run.workflow_key].build(run.model)
     trace = TraceV1.model_validate(run.trace)
     results = evaluate_checks(trace, defn.checks, defn.truth())
-    return {s for s in step_ids if plan_intervention(defn, trace, s, results) is not None}
+    out: dict[str, Literal["patch", "reexecute"]] = {}
+    for s in step_ids:
+        planned = plan_intervention(defn, trace, s, results, allow_reexecute=can_reexecute(run))
+        if planned is not None:
+            out[s] = "reexecute" if planned.reexecute else "patch"
+    return out
 
 
 def investigation_out(i: Investigation) -> InvestigationOut:

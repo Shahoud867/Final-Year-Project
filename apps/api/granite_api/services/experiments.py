@@ -8,7 +8,7 @@ from granite_core.evidence import EvidenceType
 from granite_core.experiment import ReplayRecord, plan_intervention, run_experiment
 from granite_core.lifecycle import Event
 from granite_core.trace import TraceV1
-from granite_core.verification import RULE_VERSION, ReplayUnavailable, Verdict
+from granite_core.verification import RULE_VERSION, RULE_VERSION_RX, ReplayUnavailable, Verdict
 from sqlalchemy.orm import Session, sessionmaker
 
 from ..config import Settings
@@ -29,10 +29,19 @@ VERDICT_EVENT = {
 }
 
 
+def can_reexecute(run: Run) -> bool:
+    """Granite may run a step of this run again only if Granite executed the run itself (ADR-013).
+
+    An imported trace was produced by someone else's system: re-running Granite's copy of the workflow would test a
+    different program, so imported runs are verified by patches only.
+    """
+    return run.llm_mode != "imported"
+
+
 def create_experiment(
     session: Session, settings: Settings, hypothesis_id: str, n: int, m: int, mode: str | None, actor: str
 ) -> Experiment:
-    """Validate and queue a verification; refuses a step with no repair rule or an illegal state."""
+    """Validate and queue a verification; refuses a step nothing can test or an illegal state."""
     hyp = session.get(Hypothesis, hypothesis_id)
     if hyp is None:
         raise ProblemError(404, "Hypothesis not found", f"There is no hypothesis '{hypothesis_id}'.")
@@ -42,16 +51,20 @@ def create_experiment(
     entry = entry_for(run.workflow_key)
     defn = entry.build(run.model)
     trace = TraceV1.model_validate(run.trace)
-    if plan_intervention(defn, trace, hyp.step_id) is None:
+    planned = plan_intervention(defn, trace, hyp.step_id, allow_reexecute=can_reexecute(run))
+    if planned is None:
+        why = ("this run was imported, so Granite cannot run the step again" if not can_reexecute(run)
+               else "Granite cannot run this step again")
         raise ProblemError(
             422, "Cannot be verified automatically",
-            f"No failed check of step '{hyp.step_id}' says what its output should have been, so a replay would "
-            "have nothing to test. Review the evidence instead.",
+            f"No failed check of step '{hyp.step_id}' says what its output should have been, and {why}. A replay "
+            "would have nothing to test. Review the evidence instead.",
         )
     move(session, finding, Event.VERIFY_STARTED, actor)  # raises IllegalTransition (409) if not allowed now
     exp = Experiment(
         id=new_id("exp"), hypothesis_id=hyp.id, finding_id=finding.id, status="queued",
-        llm_mode=resolve_mode(settings, mode), n=n, m=m, base_seed=BASE_SEED, rule_version=RULE_VERSION,
+        llm_mode=resolve_mode(settings, mode), n=n, m=m, base_seed=BASE_SEED,
+        rule_version=RULE_VERSION_RX if planned.reexecute else RULE_VERSION,
     )
     session.add(exp)
     session.flush()
@@ -86,6 +99,7 @@ def experiment_job(factory: sessionmaker[Session], settings: Settings, exp_id: s
             trace = TraceV1.model_validate(run.trace)
             step_id, n, m, mode, model, workflow = hyp.step_id, exp.n, exp.m, exp.llm_mode, run.model, run.workflow_key
             targets = [c.check_id for c in run.check_results if c.scope == "outcome" and c.status == "fail"]
+            rerun_ok = can_reexecute(run)
         defn = entry_for(workflow).build(model)
         done = 0
 
@@ -98,7 +112,8 @@ def experiment_job(factory: sessionmaker[Session], settings: Settings, exp_id: s
         handle.progress(0, n + m, "starting replays")
         try:
             result = run_experiment(
-                defn, trace, step_id, build_provider(settings, mode), n, m, targets, BASE_SEED, on_replay
+                defn, trace, step_id, build_provider(settings, mode), n, m, targets, BASE_SEED, on_replay,
+                allow_reexecute=rerun_ok,
             )
         except ReplayUnavailable as exc:
             _fail(factory, exp_id, str(exc))
@@ -142,11 +157,12 @@ def _finish(factory, exp_id, result, trace) -> None:  # type: ignore[no-untyped-
         exp.intervention = result.intervention.model_dump(mode="json")
         hyp.status = summary.verdict.value
         move(s, finding, VERDICT_EVENT[summary.verdict])
+        exp.rule_version = summary.rule_version
         seeds = {f"{r.kind}-{r.index + 1}": r.seed for r in result.replays}
         add_evidence(
             s, finding.run_id, finding.id, EvidenceType.VERDICT_COMPUTATION,
             f"Verdict for {hyp.agent}: {summary.verdict.value}",
-            {"rule": RULE_VERSION, "summary": exp.summary, "intervention": exp.intervention, "seeds": seeds},
+            {"rule": summary.rule_version, "summary": exp.summary, "intervention": exp.intervention, "seeds": seeds},
             reproduce=f"Re-run experiment {exp.id} with the same seeds; replays are deterministic given the recording",
         )
         add_evidence(
@@ -163,6 +179,6 @@ def _finish(factory, exp_id, result, trace) -> None:  # type: ignore[no-untyped-
             add_evidence(
                 s, finding.run_id, finding.id, EvidenceType.DIFF, f"Original vs fixed output ({hyp.agent})",
                 {"original": trace.run.final_output, "with_fix": fixed.trace.run.final_output,
-                 "patched": result.intervention.patches},
+                 "patched": result.intervention.patches, "method": result.intervention.source},
             )
         audit(s, "system", "experiment_finished", "experiment", exp.id, verdict=summary.verdict.value)

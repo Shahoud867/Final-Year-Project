@@ -240,18 +240,20 @@ def test_sys_err_04_task_without_recorded_answers_fails_helpfully(api: Client) -
     assert api.get("/api/health").json()["status"] == "ok"
 
 
-def test_sys_err_05_step_without_a_repair_rule_cannot_be_verified(api: Client) -> None:
-    """SYS-ERR-05 A hypothesis that cannot be tested is refused, not guessed.
+def test_sys_err_05_each_suspect_states_how_it_would_be_tested(api: Client) -> None:
+    """SYS-ERR-05 A hypothesis is never guessed: each suspect states how a replay would test it.
 
-    Requirement: FR-VER-01
-    Steps: on a new finding, ask to verify a hypothesis whose step has no failed check that names a correct value
-    (Policy or Writer).
-    Expected: refused (422) with an explanation; the finding keeps its status.
+    Requirement: FR-VER-01, FR-VER-06
+    Steps: on a new stale-price finding, read the suspects.
+    Expected: Order Lookup, whose failed check names the correct price, is tested with that value (patch); Intake,
+    Policy and the Writer, which no failed check gives a correct value for, are tested by running the step again
+    (re-execution, ADR-013); nothing is marked verifiable without a method. (The refusal for an imported run, which
+    Granite cannot re-execute, is tested at API level in test_integrations.py.)
     """
     finding = api.finding_of(api.run(api.example(), "stale_price"))
-    blind = next(h for h in finding["hypotheses"] if not h["can_verify"])
-    r = api.post(f"/api/hypotheses/{blind['id']}/experiments", {})
-    assert r.status == 422 and "No failed check" in r.json()["detail"]
+    methods = {h["step_id"]: h["verify_method"] for h in finding["hypotheses"]}
+    assert methods["s2"] == "patch" and {methods["s1"], methods["s3"], methods["s5"]} == {"reexecute"}
+    assert all(h["can_verify"] is (h["verify_method"] is not None) for h in finding["hypotheses"])
     assert api.get(f"/api/findings/{finding['id']}").json()["status"] == "hypothesized"
 
 

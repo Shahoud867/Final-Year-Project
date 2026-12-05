@@ -260,12 +260,19 @@ def execute_replay(
     with_intervention: bool,
     fault: Fault | None = None,
 ) -> RunOutcome:
-    """Re-execute the steps after the intervention step. Frozen steps are copied verbatim (no model call)."""
+    """Re-execute the steps after the intervention step. Frozen steps are copied verbatim (no model call).
+
+    For a re-execution test (ADR-013) the intervention arm re-executes the intervention step itself as well; the
+    control arm reuses its recorded output, exactly as for a patch.
+    """
     started = _now()
     by_id = {s.step_id: s for s in defn.steps}
     outputs: dict[str, dict[str, Any]] = {}
     records: list[Step] = []
-    for sid in plan.frozen:
+    rerun_target = with_intervention and plan.intervention.reexecute
+    frozen = plan.frozen[:-1] if rerun_target else plan.frozen
+    replay = [plan.frozen[-1], *plan.replay] if rerun_target else plan.replay
+    for sid in frozen:
         orig = original.step(sid)
         assert orig is not None
         rec = orig.model_copy(deep=True)
@@ -273,7 +280,7 @@ def execute_replay(
             rec.outputs = patched_outputs(orig.outputs, plan.intervention)
         outputs[sid] = rec.outputs
         records.append(rec)
-    todo = [by_id[sid] for sid in plan.replay]
+    todo = [by_id[sid] for sid in replay]
     new, fault_rec, calls, err = _execute_steps(
         defn, todo, copy.deepcopy(original.run.task_input), outputs, llm, seed, fault
     )

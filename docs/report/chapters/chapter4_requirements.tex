@@ -4,7 +4,7 @@ Granite's requirements are organised by product module. Each functional requirem
 
 \section{User Interactions / Use Cases}
 
-The system has two primary human actors and two external systems. The \textbf{Developer} runs and investigates workflows; the \textbf{Reviewer} decides whether a finding is accepted (in a small team, the same person may play both roles). An \textbf{Administrator} operates a self-hosted instance (FYP-2). The \textbf{LLM Provider} (a local Ollama model, a hosted endpoint or recorded answers) answers the workflow's language-model steps, and an \textbf{Instrumented Workflow} sends traces through the SDK (Iteration 2).
+The system has two primary human actors and two external systems. The \textbf{Developer} runs and investigates workflows; the \textbf{Reviewer} decides whether a finding is accepted (in a small team, the same person may play both roles). An \textbf{Administrator} operates a self-hosted instance (FYP-2). The \textbf{LLM Provider} (a local Ollama model, a hosted endpoint or recorded answers) answers the workflow's language-model steps, an \textbf{Observability Platform} (Arize Phoenix or Langfuse) supplies imported traces and receives verdicts, and an \textbf{Instrumented Workflow} will send traces through a LangGraph adapter (FYP-2).
 
 {\small
 \begin{longtable}{>{\raggedright\arraybackslash\hspace{0pt}}p{0.099\linewidth}>{\raggedright\arraybackslash\hspace{0pt}}p{0.398\linewidth}>{\raggedright\arraybackslash\hspace{0pt}}p{0.197\linewidth}>{\raggedright\arraybackslash\hspace{0pt}}p{0.166\linewidth}}
@@ -19,23 +19,23 @@ The system has two primary human actors and two external systems. The \textbf{De
 \endhead
 \bottomrule
 \endlastfoot
-UC-01 & Configure project (workflow, settings) & Developer & Mid-1 seeded; Final-1 editable \\
-UC-02 & Define, edit and dry-run checks & Developer & Final-1 \\
+UC-01 & Configure project (workflow, settings) & Developer & Mid-1 (seeded); editing not scheduled \\
+UC-02 & Define, edit and dry-run checks & Developer & Defined in code; editor not scheduled \\
 \textbf{UC-03} & \textbf{Run workflow with input (optional fault)} & Developer & \textbf{Mid-1} \\
-UC-04 & Import trace file & Developer & Final-1 \\
+UC-04 & Import a trace & Developer & Final-1 from Phoenix or Langfuse (C-07); from files in FYP-2 \\
 \textbf{UC-05} & \textbf{Inspect run trace (graph, steps, checks)} & Developer, Reviewer & \textbf{Mid-1} \\
 \textbf{UC-06} & \textbf{Analyse run (checks $\rightarrow$ findings $\rightarrow$ hypotheses)} & System, included by UC-03/04 & \textbf{Mid-1} \\
 \textbf{UC-07} & \textbf{Investigate finding} & Developer, Reviewer & \textbf{Mid-1} \\
 \textbf{UC-08} & \textbf{Verify hypothesis by controlled replay} & Developer, LLM Provider & \textbf{Mid-1} \\
 \textbf{UC-09} & \textbf{Review finding (accept / reject / request information)} & Reviewer & \textbf{Mid-1} \\
-UC-10 & Suggest and verify a fix; produce a recovered run & Developer, LLM Provider & Final-1 \\
+UC-10 & Suggest and verify a fix; produce a recovered run & Developer, LLM Provider & Removed (C-05); corrections come from checks \\
 UC-11 & Export report / regression test & Developer, Reviewer & Mid-1 (report); Final-1 (regression) \\
 \textbf{UC-12} & \textbf{Browse and search history} & Developer, Reviewer & \textbf{Mid-1} \\
 UC-13 & Generate labelled benchmark (Fault Lab) & Developer & Final-1 \\
-UC-14 & Run evaluation against baselines & Developer (research) & Final-1 v0 / Mid-2 \\
-UC-15 & Instrument own workflow via SDK & Developer, Instrumented Workflow & Final-1 (LangGraph), Mid-2 (CrewAI) \\
-UC-16 & Reuse a known verified fix & Developer & Mid-2 \\
-UC-17 & Manage API keys, retention, delete data & Administrator & Mid-2 \\
+UC-14 & Run evaluation against baselines & Developer (research) & Final-1 (benchmarks v0, v1); full study in FYP-2 \\
+UC-15 & Instrument own workflow (LangGraph adapter) & Developer, Instrumented Workflow & FYP-2 (moved by C-05; CrewAI removed) \\
+UC-16 & Reuse a known verified fix & Developer & Removed (C-05) \\
+UC-17 & Sign in, manage API keys & Administrator & FYP-2; retention and deletion not scheduled \\
 \end{longtable}
 }
 
@@ -217,7 +217,9 @@ FR-SEC-01 & Redact personal data before storing step inputs and outputs & S & No
 \end{longtable}
 }
 
-Requirements for Iteration 2 and FYP-2 (import, SDK, check editor, fix suggestion, recovered run, regression export, Fault Lab, evaluation, authentication, retention) are listed in Appendix B.
+\section*{Requirements added or changed for the Final}
+
+Change C-05 moved or removed several Iteration 2 requirements (the SDK, the check editor, fix suggestions, PDF export) and the Final added others: FR-INT-01 to FR-INT-06 for the Phoenix and Langfuse connectors (C-07) and FR-VER-06 for the re-execution test (C-08). The generated traceability table, \texttt{docs/\allowbreak{}plan/\allowbreak{}requirements-trace.md}, covers the 43 functional requirements of the plan: it maps 31 to code and tests (22 done, 8 partly met and 1, redaction before storage, not met) and says where each of the others stands; a script checks in CI that the files and tests it names exist. The remaining requirements are listed in Appendix~\ref{app:requirements}.
 
 \section{Non-Functional Requirements}
 

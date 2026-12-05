@@ -1,0 +1,47 @@
+\chapter{User Manual}
+\label{app:user-manual}
+
+This appendix is the short form of the setup manual (\texttt{docs/\allowbreak{}manuals/\allowbreak{}setup-manual.md}) and the tool manual. It is enough to install Granite on a fresh machine, start it, and carry out the investigation shown in the demonstration.
+
+\section{Requirements}
+
+Python 3.11, Node.js 22 or newer and Git. No paid service and no API key are needed. Optional: Ollama with \texttt{llama3.2:3b} for live mode, Docker, and a local Arize Phoenix server or a Langfuse account for the connections. The hosted demonstration is at \url{https://granite-demo.onrender.com} (it sleeps when idle; the first request takes about a minute).
+
+\section{Install and start}
+
+From the repository root:
+
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true]
+python -m venv .venv
+pip install -e "packages/granite_core[dev]" -e "packages/granite_connectors[dev]" -e "workflows/refund_desk[dev]" -e "apps/api[dev]"
+cd apps/web && npm ci && npm run build && cd ../..
+cd apps/api
+GRANITE_LLM_MODE=recorded GRANITE_STATIC_DIR=../web/dist uvicorn granite_api.main:app_from_env --factory --port 8000
+\end{lstlisting}
+
+Open \url{http://127.0.0.1:8000}. Recorded mode replays saved real model answers, so it works offline and gives the same result every time. With Docker the same is \texttt{docker compose up --build}. To check an installation, run \texttt{pytest tests/system} against it.
+
+\section{Investigating a silent failure}
+
+\begin{enumerate}
+\item \textbf{Start a run.} Press \emph{New run}, choose an example task and a fault (for example ``stale price''), and keep \emph{Recorded}. The run completes with no error; its outcome check fails and Granite opens a finding, which appears in the Inbox under \emph{Needs you}.
+\item \textbf{Read the case.} Open the finding. The causal map shows the data-flow path from the symptom back to each suspect; the suspects are ranked, and each says how it would be tested: \emph{Verify} (a failed check gives its correct value) or \emph{Re-run test} (no check does, so Granite runs the step again).
+\item \textbf{Investigate.} Press \emph{Investigate}. Granite tests the suspects in order, five replays with the change and two controls without it each, until one is confirmed or the replay budget (21 by default) is spent. Each attempt is listed with its verdict.
+\item \textbf{Decide.} Read the verdict, its counts and the rule that produced it, then \emph{Accept} or \emph{Reject} (a reason is required to reject). A person always closes a finding.
+\item \textbf{Keep the result.} Export the report (Markdown or JSON), export the regression test (a zip with the case, a pytest file and instructions), or send the verdict to Phoenix or Langfuse from the case page.
+\end{enumerate}
+
+Other screens: \emph{Runs} lists every run with filters; \emph{Fault Lab} generates batches of runs with chosen faults; \emph{Evaluation} shows the benchmark results with their intervals; \emph{Connections} links a Phoenix project or a Langfuse project, imports traces and shows what was skipped and why.
+
+\section{Troubleshooting}
+
+\begin{itemize}
+\item \emph{``needs model answers that are not in the recording''}: the task or replay has no saved answer. Use one of the example tasks, or switch to live mode with Ollama running.
+\item \emph{``Cannot be verified automatically''}: the run was imported from another platform, so Granite cannot run its steps again, and no failed check names a correct value for that suspect.
+\item \emph{The hosted demo is slow to answer}: the free instance sleeps; wait about a minute after the first request.
+\end{itemize}
+
+\section{Building this report}
+\label{sec:report-template}
+
+The report is built from \texttt{docs/\allowbreak{}report/} with \texttt{pdflatex main}, \texttt{bibtex main} and two more \texttt{pdflatex main} runs. It uses the FAST-NUCES template as received (\texttt{references/\allowbreak{}templates/}) with rendering fixes only: the contents lists printed once, the title and student fields defined, and the packages the tables need loaded in one marked block of \texttt{main.tex}.

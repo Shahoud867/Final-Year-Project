@@ -847,6 +847,7 @@ Format: ID · requirement · priority · milestone · acceptance criterion (AC).
 - **FR-VER-03** A replay that introduces a new failing check shall count as not-passing (regression guard). · M · Mid-1.
 - **FR-VER-04** Verification shall be refused (HTTP 409 + UI message) for non-replayable runs. · M · Final-1.
 - **FR-VER-05** Partial experiments (provider failure) shall keep completed replays, set verdict ERROR and allow resume. · M · Final-1 (Mid-1: verdict ERROR + retry).
+- **FR-VER-06** When no failed check or repair rule gives a suspect's corrected value and Granite executed the run itself, the system shall test the suspect by re-execution (the replays run the step again, the controls reuse its recorded output) and decide with rule VR-1/RX, which never refutes; imported runs shall not be re-executed. · S · Final-1 (added by change C-08, ADR-013).
 
 **Review / Resolve**
 - **FR-REV-01** Reviewers shall accept, reject or request info, with comments (mandatory for reject and for accepting an inconclusive finding). Each decision is stored with reviewer and timestamp. · M · Mid-1.

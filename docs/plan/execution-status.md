@@ -7,6 +7,19 @@
 | Rule | A row says **Done** only if it can be shown today by a command or a file. Everything else says what is missing |
 | Written by | The AI assistant that did the implementation (see [`ai-usage-log.md`](../registers/ai-usage-log.md)); not yet reviewed by the team |
 
+## Update, 2026-12-02 (FYP-1 Final)
+
+| Area | Now | Evidence |
+|---|---|---|
+| Scope | C-05 and C-07 approved by the supervisor around 22 Nov (reported by the team; signed copies to attach); 14 of 21 capabilities built | [change log](../registers/change-log.md) |
+| Re-execution test (C-08) | **Done** on branch `feat/fyp1-final-delivery`, not committed: a suspect no check can correct is tested by running it again against controls; rule VR-1/RX never refutes; never on imported runs | [ADR-013](../adr/adr-013-reexecution-test.md); core, API, system and web tests |
+| Benchmark v1 | Pre-registered (`prereg-v3.md`, hashed before the code); run live 1 and 2 Dec. At 40% of step checks: top-1 96% with re-execution against 82% for the ranking and 44% for the earliest failing check; 0 wrong confirmations (191/191); origin re-run confirmed 27/30, innocent upstream 0/20. Judges: 3B 10/30, 7B 0/30 on the trace, 7B with the kept checks 12/30 against 24/30 for the ranking on the same cases. Ten of eleven predictions held; E11 held in part | [`research/eval/results/2026-12-01_benchmark-v1.md`](../../research/eval/results/2026-12-01_benchmark-v1.md) |
+| Tests | Core 249 (93%), connectors 23 (92%), Refund Desk 61 (96%), API 94 (96%), system 24, web 142: all pass (593). Browser journey passes at desktop and phone width. Under full CPU load some web tests time out | `pytest` in each package; `npx vitest run`; `npx playwright test` |
+| CI/CD and deployment | CI (five jobs incl. the browser test) and CD green on `main` since 22 Nov; the Final build is live at granite-demo.onrender.com | GitHub Actions; [Form 10, A6](../registers/form-10-panel-actions.md) |
+| Design pack | The 21 diagrams now show the scope approved in C-05: what Iteration 2 built is solid, what moved to FYP-2 is dashed, what was removed is gone; report figures converted from them | `scripts/build_design_pack.py --check`, `scripts/build_report_figures.py` |
+| Report, slides, video | Final report drafted in `docs/report/` (builds); slide deck and backup video made; demo runbook v2.0; question bank | `deliverables/stage-2-fyp1-final/` |
+| Open, needs people | Usability sessions with three outside people; code walkthroughs; tag `v0.2.0`; signatures on Forms 10 and 13 and on C-05/C-07; authors rewriting their report chapters | [final checklist](../../deliverables/stage-2-fyp1-final/README.md) |
+
 ## Update, 2026-11-25
 
 | Area | Now | Evidence |

@@ -49,7 +49,7 @@ For developers and QA reviewers of multi-agent LLM workflows who need to know wh
 
 \section{Project Scope}
 
-\textbf{In scope:} running registered multi-agent workflows with optional fault injection; importing traces (Iteration 2); executable checks and silent-failure findings; provenance-based trace-back; replay verification with controls; human review and resolution; evidence, reports and history; a Fault Lab and evaluation module; a Python SDK with LangGraph and CrewAI adapters; self-hosting with local or recorded models.
+\textbf{In scope (as revised by change C-05, approved after Mid-1):} running registered multi-agent workflows with optional fault injection; importing traces from Arize Phoenix and Langfuse (built) and from files (FYP-2); executable checks and silent-failure findings; provenance-based trace-back; replay verification with controls, including a re-execution test; human review and resolution; evidence, reports, regression tests and history; a Fault Lab and evaluation module; a second workflow with natural failures and a LangGraph adapter (FYP-2); self-hosting with local or recorded models. C-05 removed the CrewAI adapter, the known-fix library, a language-model fix-suggestion agent, PDF export, webhooks and the seven-framework compatibility layer.
 
 \textbf{Out of scope for the whole FYP:} a multi-tenant SaaS with billing; Kubernetes or message queues; applying fixes automatically to a user's production system; training custom models; benchmarking on seven frameworks; a preventive classifier; and real customer data on the public demo.
 
@@ -68,14 +68,14 @@ For developers and QA reviewers of multi-agent LLM workflows who need to know wh
 \endhead
 \bottomrule
 \endlastfoot
-M1 Run & In & Fault-injection harness & Done (Refund Desk) & + second workflow, 3 fault types & Runs recorded completely; reproducible in recorded mode \\
-M2 Import & Out & SDK and adapters & Not started & Trace import, SDK + LangGraph & Imported runs validated with error paths \\
-M3 Check & In & Semantic Error Diagnostic & Done & + check editor & Detection $\geq$ 90\%, false alarms 0 on clean runs \\
-M4 Trace back & In & Culprit Agent, Error Step Localisation & Done & + cycle bound & Origin ranked first $\geq$ 80\% ($\geq$ 95\% over 20 runs as acceptance) \\
-M5 Verify & In & Verification Agent, Verified Automatic Repair & Done & + resume & Verdict precision $\geq$ 85\% (evaluation) \\
-M6 Review \& Resolve & In (review) & Repair Agent, Recovery Controller, Repair Memory & Review done & Fix suggestion, recovered run & Every decision recorded with reviewer and time \\
-M7 Report & In (basic) & Dashboard & MD/JSON done & PDF, regression export & Every finding carries $\geq$ 1 reproducible evidence item \\
-M8 Fault Lab \& Evaluation & Out & Cross-architecture benchmark & Feasibility run only & Benchmark v0 $\geq$ 120 runs, baselines & Metrics with confidence intervals \\
+M1 Run & In & Fault-injection harness & Done (Refund Desk) & 3 fault types and batches: done. Second workflow: FYP-2 & Runs recorded completely; reproducible in recorded mode \\
+M2 Import & Out & SDK and adapters & Not started & Phoenix and Langfuse import: done (C-07). File import, LangGraph adapter: FYP-2. SDK: removed from FYP-1 & Imported runs validated with error paths \\
+M3 Check & In & Semantic Error Diagnostic & Done & Corrections derived from checks: done. Check editor: not in FYP-1 & Detection $\geq$ 90\%, false alarms 0 on clean runs \\
+M4 Trace back & In & Culprit Agent, Error Step Localisation & Done & Cycle bound: done & Origin ranked first $\geq$ 80\% \\
+M5 Verify & In & Verification Agent, Verified Automatic Repair & Done & Investigate and re-execution test: done & Precision of confirmed verdicts $\geq$ 95\% (evaluation) \\
+M6 Review \& Resolve & In (review) & Repair Agent, Recovery Controller, Repair Memory & Review done & Corrected run shown by replay; fix-suggestion agent removed (C-05) & Every decision recorded with reviewer and time \\
+M7 Report & In (basic) & Dashboard & MD/JSON done & Regression export: done. PDF: removed (C-05) & Every finding carries $\geq$ 1 reproducible evidence item \\
+M8 Fault Lab \& Evaluation & Out & Cross-architecture benchmark & Feasibility run only & Benchmarks v0 and v1 with baselines and ablations: done. $\geq$ 120 runs: FYP-2 & Metrics with confidence intervals \\
 \end{longtable}
 }
 
@@ -105,7 +105,7 @@ Auditor / client representative (secondary) & Receives incident reports & Proof 
 \end{longtable}
 }
 
-Other stakeholders are the end customers of the agent system (who need correct outcomes), privacy and compliance roles (redaction, retention, self-hosting), the supervisor and panel (academic standard and evaluation), the team (defensible individual ownership), and external parties such as model providers and framework maintainers (licences, rate limits). Four to six practitioner interviews are planned from Week 9 to validate these needs.
+Other stakeholders are the end customers of the agent system (who need correct outcomes), privacy and compliance roles (redaction, retention, self-hosting), the supervisor and panel (academic standard and evaluation), the team (defensible individual ownership), and external parties such as model providers and framework maintainers (licences, rate limits). Four to six practitioner interviews were planned from Week 9 to validate these needs; they have not been held, and they move to FYP-2 together with the user study.
 
 \section{Success Criteria}
 
@@ -113,23 +113,23 @@ Other stakeholders are the end customers of the agent system (who need correct o
 \begin{longtable}{>{\raggedright\arraybackslash\hspace{0pt}}p{0.157\linewidth}>{\raggedright\arraybackslash\hspace{0pt}}p{0.534\linewidth}>{\raggedright\arraybackslash\hspace{0pt}}p{0.199\linewidth}}
 \caption{Success Criteria}\label{tab:chapter1_introduction-3}\\
 \toprule
-\textbf{Area} & \textbf{Criterion} & \textbf{Mid-1 result} \\
+\textbf{Area} & \textbf{Criterion} & \textbf{Mid-1 result; Final result} \\
 \midrule
 \endfirsthead
 \toprule
-\textbf{Area} & \textbf{Criterion} & \textbf{Mid-1 result} \\
+\textbf{Area} & \textbf{Criterion} & \textbf{Mid-1 result; Final result} \\
 \midrule
 \endhead
 \bottomrule
 \endlastfoot
-Detection & Injected faults detected in $\geq$ 90\% of faulty runs; 0 false alarms on clean runs & 10/10 detected; 0 false alarms \\
-Attribution & True origin ranked first in $\geq$ 80\% of runs & 10/10 \\
-Verification & True origin CONFIRMED in $\geq$ 80\%; innocent step REFUTED in $\geq$ 80\% & 9/10 and 10/10 \\
-Reliability & $\geq$ 95\% of runs complete & 20/20 \\
-Engineering & All automated tests pass; static analysis clean; CI green & 381/381; clean; green \\
-Product & Core journey works live with failure cases; deployed URL & Done; live on Render \\
-Usability (Final-1) & Task success $\geq$ 80\% unaided; SUS $\geq$ 68 & Protocol ready; sessions pending \\
-Evaluation (Final-1/Mid-2) & Measured against last-agent and LLM-judge baselines with confidence intervals & Planned \\
+Detection & Injected faults detected in $\geq$ 90\% of faulty runs; 0 false alarms on clean runs & 10/10, 0 false alarms; 30/30 over three faults, 1 clean run flagged (a genuine model error) \\
+Attribution & True origin ranked first in $\geq$ 80\% of runs & 10/10; 100\% with all checks, 82\% with 40\% of checks \\
+Verification & True origin CONFIRMED in $\geq$ 80\%; innocent step not confirmed & 9/10 and 10/10 refuted; 28/30 confirmed with all checks, 0 wrong confirmations in either study \\
+Reliability & $\geq$ 95\% of runs complete & 20/20; 40/40 \\
+Engineering & All automated tests pass; static analysis clean; CI green & 381/381, clean, green; 593/593 (plus the browser test), clean, green \\
+Product & Core journey works live with failure cases; deployed URL & Done, live on Render; Final build deployed by CD \\
+Usability (Final-1) & Task success $\geq$ 80\% unaided; SUS $\geq$ 68 & Protocol ready; sessions with three outside people not yet run; a larger study ($n \geq 5$) follows in FYP-2 \\
+Evaluation (Final-1/Mid-2) & Measured against simple and LLM-judge baselines with confidence intervals & Planned; done in two pre-registered benchmarks (Chapter~\ref{ch:iteration2}) \\
 \end{longtable}
 }
 

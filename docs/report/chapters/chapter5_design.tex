@@ -1,10 +1,11 @@
 \chapter{System Design}
+\label{ch:design}
 
-This chapter describes Granite's design: the layered architecture and its components, the interfaces between them, the main architecture decisions and their rationale, how the design evolved since the proposal, and the domain, data and behaviour models. All diagrams are generated from the code, so they match the implementation.
+This chapter describes Granite's design: the layered architecture and its components, the interfaces between them, the main architecture decisions and their rationale, how the design evolved since the proposal, and the domain, data and behaviour models. All diagrams are generated from the code by a script and checked in CI, so they match the implementation. The chapter describes the system at the Final; what changed since Mid-1 is listed under Design Evolution, and the detail of the new parts is in Chapter~\ref{ch:iteration2}.
 
 \section{System Architecture}
 
-Granite is a modular monolith: one repository, four packages and one direction of dependency. The web interface (React) talks to the API over HTTP; the API (FastAPI) stores data, runs background jobs and calls the workflow and the core library; the Refund Desk workflow depends only on the core; and the core library (\texttt{granite\_\allowbreak{}core}) contains the trace model, runner, check language, checks, attribution, verification, lifecycle and evidence logic with no web, database or network code. Because the core imports only the Python standard library and Pydantic, its algorithms can be tested on their own in seconds, and a script in CI fails the build if a forbidden import appears. External services (the language-model provider and the database) are reached only through the API layer.
+Granite is a modular monolith: one repository, five packages and one direction of dependency. The web interface (React) talks to the API over HTTP; the API (FastAPI) stores data, runs background jobs and calls the workflow and the core library; the Refund Desk workflow and the observability connectors each depend only on the core; and the core library (\texttt{granite\_\allowbreak{}core}) contains the trace model, runner, check language, checks, attribution, verification, lifecycle and evidence logic with no web, database or network code. Because the core imports only the Python standard library and Pydantic, its algorithms can be tested on their own in seconds, and a script in CI fails the build if a forbidden import appears. The language-model provider and the database are reached only through the API layer; Phoenix and Langfuse are reached only through the connectors package, which the API calls.
 
 {\small
 \begin{longtable}{>{\raggedright\arraybackslash\hspace{0pt}}p{0.153\linewidth}>{\raggedright\arraybackslash\hspace{0pt}}p{0.218\linewidth}>{\raggedright\arraybackslash\hspace{0pt}}p{0.224\linewidth}>{\raggedright\arraybackslash\hspace{0pt}}p{0.266\linewidth}}
@@ -20,7 +21,8 @@ Granite is a modular monolith: one repository, four packages and one direction o
 \bottomrule
 \endlastfoot
 Presentation & \texttt{apps/\allowbreak{}web} & the API over HTTP & anything else \\
-Application & \texttt{apps/\allowbreak{}api} (\texttt{granite\_\allowbreak{}api}) & core, workflow, FastAPI, SQLAlchemy & UI code \\
+Application & \texttt{apps/\allowbreak{}api} (\texttt{granite\_\allowbreak{}api}) & core, workflow, connectors, FastAPI, SQLAlchemy & UI code \\
+Integration & \texttt{packages/\allowbreak{}granite\_\allowbreak{}connectors} & core, standard library & API, web or database libraries, any workflow \\
 Workflow under test & \texttt{workflows/\allowbreak{}refund\_\allowbreak{}desk} & core & API, web or database libraries \\
 Domain core & \texttt{packages/\allowbreak{}granite\_\allowbreak{}core} & standard library, Pydantic & FastAPI, SQLAlchemy, HTTP clients, any workflow \\
 \end{longtable}
@@ -38,7 +40,7 @@ Figure~\ref{fig:layers} shows the layers and the direction of dependency.
 
 \section{Architectural Components}
 
-\textbf{Web interface} (\texttt{apps/\allowbreak{}web}): five screens (Investigations, New run, Run, Finding, How it works), a keyboard-operable pipeline graph, the verification table and the review panel. \textbf{API} (\texttt{granite\_\allowbreak{}api}): sixteen HTTP endpoints, request validation, RFC 7807 error responses, security headers, a body-size limit, rate limiting and an optional access token. \textbf{Services}: one per use case (runs, analysis, experiments, reviews, report). \textbf{Job runner}: a thread pool with a job table, so long runs and replays do not block requests, and interrupted jobs are marked failed on restart. \textbf{Persistence}: SQLAlchemy over SQLite (PostgreSQL supported). \textbf{Provider layer}: live (Ollama or an OpenAI-compatible endpoint), recorded (cassette of real answers) or automatic. \textbf{Core library}: trace, runner, check language (DSL), checks, lineage, attribution, verification, experiment, lifecycle, evidence, redaction. \textbf{Refund Desk}: five steps, seven checks, repair rules, the stale-price fault and an independent retail store used as the source of truth.
+\textbf{Web interface} (\texttt{apps/\allowbreak{}web}): an Inbox of findings, the case page of one finding, the run page with Trace, Checks and Data tabs, New run, Fault Lab, Evaluation, Connections, Evidence and How it works; with a keyboard-operable pipeline graph, the verification table and the review panel. \textbf{API} (\texttt{granite\_\allowbreak{}api}): 32 HTTP operations, request validation, RFC 7807 error responses, security headers, a body-size limit, rate limiting and an optional access token. \textbf{Services}: one per use case (runs, analysis, experiments, investigations, batches, reviews, report, regression export, evaluations, connections). \textbf{Job runner}: a thread pool with a job table, so long runs and replays do not block requests, and interrupted jobs are marked failed on restart. \textbf{Persistence}: SQLAlchemy over SQLite (PostgreSQL supported). \textbf{Provider layer}: live (Ollama or an OpenAI-compatible endpoint), recorded (cassette of real answers) or automatic. \textbf{Core library}: trace, runner, check language (DSL), checks, lineage, attribution, interventions, verification, experiment, investigation, regression export, lifecycle, evidence, redaction. \textbf{Connectors}: Phoenix and Langfuse clients and the mapping between their spans and Granite traces. \textbf{Refund Desk}: five steps, eight checks (three on the outcome, five on single steps), three fault types and an independent retail store used as the source of truth.
 
 Figure~\ref{fig:components} shows these components and the interfaces between them.
 
@@ -78,10 +80,16 @@ POST \texttt{/\allowbreak{}findings/\allowbreak{}\{id\}/\allowbreak{}reviews} & 
 GET \texttt{/\allowbreak{}evidence/\allowbreak{}\{id\}} & One evidence record with hash check & 200 \\
 GET \texttt{/\allowbreak{}jobs/\allowbreak{}\{id\}} & Job status and progress & 200 \\
 POST \texttt{/\allowbreak{}settings/\allowbreak{}test-llm} & Check the model connection & 200 \\
+POST \texttt{/\allowbreak{}findings/\allowbreak{}\{id\}/\allowbreak{}investigations}, GET \texttt{/\allowbreak{}investigations/\allowbreak{}\{id\}} & Test the ranked suspects in order within a replay budget & 202; 409 not allowed now; 200 \\
+GET \texttt{/\allowbreak{}findings/\allowbreak{}\{id\}/\allowbreak{}regression} & Export a confirmed finding as a regression test & 200; 409 not confirmed \\
+POST, GET \texttt{/\allowbreak{}batches}, GET \texttt{/\allowbreak{}batches/\allowbreak{}\{id\}} & Fault Lab: generate runs for chosen tasks and faults & 202; 200; 422 \\
+GET \texttt{/\allowbreak{}evaluations}, \texttt{/\allowbreak{}evaluations/\allowbreak{}\{id\}} & Benchmark results & 200; 404 \\
+GET, POST \texttt{/\allowbreak{}connections}; POST \texttt{\ldots/\allowbreak{}\{id\}/\allowbreak{}test}, \texttt{\ldots/\allowbreak{}import} & Connect to Phoenix or Langfuse, test it, import runs & 200; 201; 422 \\
+POST \texttt{/\allowbreak{}runs/\allowbreak{}\{id\}/\allowbreak{}export}, GET \texttt{\ldots/\allowbreak{}links}, POST \texttt{/\allowbreak{}findings/\allowbreak{}\{id\}/\allowbreak{}writeback} & Send a run to a platform; write the verdict back & 200; 409 \\
 \end{longtable}
 }
 
-\textbf{Internal contracts:} the core exposes \texttt{run\_\allowbreak{}workflow} and \texttt{execute\_\allowbreak{}replay} (runner), \texttt{evaluate\_\allowbreak{}checks} and \texttt{derive\_\allowbreak{}findings} (checks), \texttt{attribute} (attribution), \texttt{plan\_\allowbreak{}replay}, \texttt{decide} and \texttt{wilson} (verification), \texttt{run\_\allowbreak{}experiment} (experiment), \texttt{transition} (lifecycle), and \texttt{make\_\allowbreak{}evidence}/\texttt{verify\_\allowbreak{}evidence} (evidence). A workflow is described by a \texttt{WorkflowDef} (steps with declared reads, checks, repair rules and truth functions). Traces follow the published Granite Trace v1 JSON Schema. \textbf{External dependencies:} Ollama with llama3.2:3b (live mode), SQLite/PostgreSQL, Render (hosting), GitHub Actions and the Container Registry (CI/CD).
+\textbf{Internal contracts:} the core exposes \texttt{run\_\allowbreak{}workflow} and \texttt{execute\_\allowbreak{}replay} (runner), \texttt{evaluate\_\allowbreak{}checks} and \texttt{derive\_\allowbreak{}findings} (checks), \texttt{attribute} (attribution), \texttt{plan\_\allowbreak{}replay}, \texttt{decide} and \texttt{wilson} (verification), \texttt{run\_\allowbreak{}experiment} and \texttt{plan\_\allowbreak{}intervention} (experiment), \texttt{derive\_\allowbreak{}intervention} (interventions), \texttt{investigate} (investigation), \texttt{transition} (lifecycle), and \texttt{make\_\allowbreak{}evidence}/\texttt{verify\_\allowbreak{}evidence} (evidence). A workflow is described by a \texttt{WorkflowDef} (steps with declared reads, checks, optional repair rules, which Refund Desk no longer uses, and truth functions). Traces follow the published Granite Trace v1 JSON Schema. \textbf{External dependencies:} Ollama with llama3.2:3b (live mode), SQLite/PostgreSQL, Render (hosting), GitHub Actions and the Container Registry (CI/CD).
 
 \section{Architecture Decisions and Rationale}
 
@@ -108,6 +116,9 @@ POST \texttt{/\allowbreak{}settings/\allowbreak{}test-llm} & Check the model con
 008 & Provider abstraction and recorded mode & Demo and tests run offline and reproducibly & Calling a model on every run \\
 009 & Granite Trace v1 schema & Stable input contract for import and SDK & Framework-specific formats \\
 010 & Short-lived branches into \texttt{main} with pull requests & Reviewed, CI-checked changes; simple for a small team & Git-flow with \texttt{develop} (revised 11 Oct) \\
+011 & Take the corrected value for a replay from the failed check & Removes hand-written repair rules, so the team no longer writes the fault, the check and the repair & Repair rules per step; asking a model for the fix \\
+012 & Phoenix and Langfuse through a separate package with no new dependency & The core stays free of network code; imported runs are never re-executed & Vendor SDKs; connector code in the API \\
+013 & Re-execution test with controls (rule VR-1/RX) as a fallback & Tests a suspect no check can correct; a low pass rate is inconclusive, never refuted & Skipping the suspect; a single re-run; refuting on a failed re-run \\
 \end{longtable}
 }
 
@@ -138,6 +149,29 @@ Diagrams & Hand-drawn & Generated from the code and checked in CI & Diagrams mus
 \end{longtable}
 }
 
+Since Mid-1 the architecture kept its shape and five things changed.
+
+{\small
+\begin{longtable}{>{\raggedright\arraybackslash\hspace{0pt}}p{0.14\linewidth}>{\raggedright\arraybackslash\hspace{0pt}}p{0.24\linewidth}>{\raggedright\arraybackslash\hspace{0pt}}p{0.27\linewidth}>{\raggedright\arraybackslash\hspace{0pt}}p{0.22\linewidth}}
+\caption{Design changes from Mid-1 to the Final}\label{tab:chapter5_design-5}\\
+\toprule
+\textbf{Aspect} & \textbf{At Mid-1} & \textbf{At the Final} & \textbf{Why it changed} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Aspect} & \textbf{At Mid-1} & \textbf{At the Final} & \textbf{Why it changed} \\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+Corrected value & A hand-written repair rule per step & Taken from the check that failed & We wrote the fault, the check and the repair (C-05, ADR-011) \\
+Suspect with no corrected value & Could not be verified & Re-execution test with controls & Benchmark v0: verification added nothing to the ranking (C-08, ADR-013) \\
+Verification flow & One suspect at a time, started by hand & Investigate tests suspects in order within a budget & One action for the common case (C-05) \\
+Outside tools & None & Phoenix and Langfuse: import, send, write back & Teams already keep traces there (C-07, ADR-012) \\
+Database & 12 tables & 17 tables; no existing table changed & Batches, investigations, connections and trace links \\
+\end{longtable}
+}
+
 \section{Domain Model}
 
 A \textbf{Workflow} (WorkflowDef) has ordered \textbf{Steps} (StepDef), each with an agent name, a kind (llm, tool, code or handoff) and the earlier fields it reads; it also owns \textbf{Checks} (CheckDef) and \textbf{Repair rules}. Executing a workflow produces a \textbf{Run} whose \textbf{Trace} holds one recorded Step per executed step with its inputs, outputs and timing. Evaluating the checks produces \textbf{Check results} (pass, fail, abstain or error). A failed outcome check opens a \textbf{Finding} with a severity and a symptom step. Attribution produces ranked \textbf{Hypotheses}, each naming a step. Verifying a hypothesis creates an \textbf{Experiment} made of \textbf{Replays} and ends in a \textbf{Verdict}. A \textbf{Review} records a human decision on the finding. Every artefact along the way is stored as an \textbf{Evidence} record with a hash, and every state change is written to the \textbf{Audit log}. A \textbf{Fault injection} record stores the ground truth of an injected fault and is never read by attribution.
@@ -152,12 +186,12 @@ A \textbf{Workflow} (WorkflowDef) has ordered \textbf{Steps} (StepDef), each wit
 
 \section{Data Design}
 
-The database has twelve tables, generated into a data dictionary (120 columns) from the models. \texttt{projects} and \texttt{runs} hold the workflow and each execution, with the trace stored as one JSON document and its SHA-256 hash. \texttt{check\_\allowbreak{}results} holds each check's status with observed and expected values. \texttt{fault\_\allowbreak{}injections} holds the ground truth of an injected fault. \texttt{findings} holds each detected failure, its severity, symptom step and lifecycle status. \texttt{hypotheses} holds ranked suspects with method, evidence class and score. \texttt{experiments} and \texttt{replays} hold verification runs and their individual outcomes. \texttt{reviews} holds human decisions. \texttt{evidence} holds typed, hashed, append-only artefacts. \texttt{audit\_\allowbreak{}log} records every state change, and \texttt{jobs} tracks background work. Evidence and audit rows have no update path, so the record cannot be rewritten. The trace itself follows the Granite Trace v1 schema (RunInfo plus a list of Steps).
+The database has seventeen tables, generated into a data dictionary (165 columns) from the models. \texttt{projects} and \texttt{runs} hold the workflow and each execution, with the trace stored as one JSON document and its SHA-256 hash. \texttt{check\_\allowbreak{}results} holds each check's status with observed and expected values. \texttt{fault\_\allowbreak{}injections} holds the ground truth of an injected fault. \texttt{findings} holds each detected failure, its severity, symptom step and lifecycle status. \texttt{hypotheses} holds ranked suspects with method, evidence class and score. \texttt{experiments} and \texttt{replays} hold verification runs and their individual outcomes. \texttt{reviews} holds human decisions. \texttt{evidence} holds typed, hashed, append-only artefacts. \texttt{investigations} holds one Investigate action: its budget, the suspects tried and the outcome. \texttt{batches} and \texttt{batch\_\allowbreak{}runs} hold Fault Lab requests and the runs they made. \texttt{connections} holds the address of a Phoenix or Langfuse server, and \texttt{trace\_\allowbreak{}links} ties a run to its trace there. \texttt{audit\_\allowbreak{}log} records every state change, and \texttt{jobs} tracks background work. Evidence and audit rows have no update path, so the record cannot be rewritten. The trace itself follows the Granite Trace v1 schema (RunInfo plus a list of Steps).
 
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=\linewidth,height=0.42\textheight,keepaspectratio]{database-schema.pdf}
-\caption{Entity relationship diagram of the twelve tables}
+\caption{Entity relationship diagram of the seventeen tables}
 \label{fig:erd}
 \end{figure}
 
@@ -166,7 +200,7 @@ The database has twelve tables, generated into a data dictionary (120 columns) f
 
 \textbf{Finding lifecycle.} A finding starts as \textit{open}, becomes \textit{hypothesized} once hypotheses are ranked, and \textit{verifying} when an experiment starts. The verdict moves it to \textit{confirmed}, \textit{refuted} or \textit{inconclusive} (an experiment error returns it to hypothesized). A refuted or inconclusive finding can be verified again (the next hypothesis, or more replays). A confirmed or inconclusive finding is reviewed to \textit{accepted} or \textit{rejected}, and an accepted finding is \textit{resolved} or closed as \textit{won't fix}. Rejected, resolved and won't-fix are terminal. Any other event is refused as an illegal transition. Verification levels follow the state: V0 detected, V1 evidence-reproduced, V2 replay-verified, V3 human-confirmed.
 
-\textbf{Verification sequence.} When the user presses Verify, the API checks that a repair rule exists and stores a queued experiment; a background job builds the intervention (the corrected value), plans the replay (which steps keep their recorded outputs and which re-run), runs N replays with the correction and M without, judges each replay against the target checks, applies VR-1, stores the verdict and replay outputs as evidence, and moves the finding.
+\textbf{Verification sequence.} When the user presses Verify, the API checks that the suspect can be tested, either by a corrected value taken from its failed check or, for Granite's own runs, by re-running the step, and stores a queued experiment; a background job builds the intervention, plans the replay (which steps keep their recorded outputs and which re-run), runs N replays with the change and M without, judges each replay against the target checks, applies VR-1 (or VR-1/RX for a re-execution test), stores the verdict and replay outputs as evidence, and moves the finding.
 
 \textbf{Data flow.} At level 0, the Developer and Reviewer send tasks, verification requests and decisions to Granite, which exchanges prompts and answers with the LLM Provider and returns runs, findings, verdicts and reports. At level 1, the processes are run workflow, evaluate checks, attribute, verify and review, connected to the stores of the ER diagram.
 

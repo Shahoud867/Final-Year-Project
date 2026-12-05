@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>__TITLE__</title>
+<style>
+html,body{margin:0;height:100%;background:#0b1f1b;overflow:hidden;font-family:"Segoe UI",system-ui,sans-serif}
+.slide{position:fixed;inset:0;width:100vw;height:100vh;opacity:0;visibility:hidden;transition:opacity .45s ease,visibility 0s .45s}
+.slide.show{opacity:1;visibility:visible;transition:opacity .45s ease}
+#notes{position:fixed;left:0;right:0;bottom:0;max-height:38vh;overflow:auto;background:#0b1f1bf2;color:#eef6f3;padding:18px 28px;font-size:18px;line-height:1.5;display:none}
+#notes.on{display:block}
+#notes b{color:#bfe0d6}
+#notes .time{float:right;font-variant-numeric:tabular-nums}
+#help{position:fixed;right:16px;bottom:14px;background:#0b1f1be6;color:#d9ebe5;font-size:14px;padding:8px 14px;border-radius:8px;transition:opacity .6s}
+#help.off{opacity:0;pointer-events:none}
+@media print{@page{size:13.333in 7.5in;margin:0}html,body{overflow:visible;height:auto}#notes,#help{display:none!important}
+.slide{position:static;display:block;opacity:1;visibility:visible;width:13.333in;height:7.5in;break-after:page}}
+__CSS__
+</style>
+</head>
+<body>
+__SLIDES__
+<div id="notes" aria-live="polite"></div>
+<div id="help">Space or → next · ← back · F full screen · N notes and timer · Home restart</div>
+<script>
+const IMG = __IMAGES__, META = __META__;
+const svgs = [...document.querySelectorAll(".slide")];
+for (const im of document.querySelectorAll("image[data-img]")) im.setAttribute("href", IMG[im.dataset.img]);
+const still = matchMedia("(prefers-reduced-motion: reduce)").matches || location.search.includes("still");
+let cur = 0, step = -1, started = null;
+const notes = document.getElementById("notes");
+function clear(s) { s.classList.remove("still"); [...s.classList].filter(c => c.startsWith("on-")).forEach(c => s.classList.remove(c)); }
+function play(k) { svgs[cur].classList.add("on-" + k); step = k; }
+function go(i, done) {
+  if (i < 0 || i >= svgs.length) return;
+  svgs.forEach((s, j) => s.classList.toggle("show", j === i));
+  cur = i; step = -1; clear(svgs[i]); void svgs[i].getBoundingClientRect();
+  const auto = META[i].auto;
+  if (done || still) { svgs[i].classList.add("still"); step = auto.length - 1; }
+  else while (step + 1 < auto.length && auto[step + 1]) play(step + 1);
+  history.replaceState(null, "", "#" + (i + 1)); render();
+}
+function next() { if (!started) started = Date.now(); step + 1 < META[cur].auto.length ? play(step + 1) : go(cur + 1); render(); }
+function back() {
+  if (step > 0 && META[cur].auto.filter(a => !a).length && !svgs[cur].classList.contains("still") && !META[cur].auto[step]) {
+    svgs[cur].classList.remove("on-" + step); step--; render(); } else go(cur - 1, true); }
+function mmss(s) { return Math.floor(s / 60) + ":" + String(Math.floor(s % 60)).padStart(2, "0"); }
+function render() {
+  const m = META[cur], plan = META.slice(0, cur + 1).reduce((a, b) => a + b.sec, 0), t = started ? (Date.now() - started) / 1000 : 0;
+  notes.replaceChildren(); const time = document.createElement("span"); time.className = "time"; time.textContent = mmss(t) + " (slide should end by " + mmss(plan) + ")";
+  const b = document.createElement("b"); b.textContent = (cur + 1) + ". " + m.t + " · " + m.who + " · " + m.sec + " s";
+  const p = document.createElement("div"); p.style.whiteSpace = "pre-wrap"; p.textContent = m.n;
+  const q = document.createElement("div"); q.textContent = step + 1 < m.cue.length && m.cue[step + 1] ? "Next click: " + m.cue[step + 1] : "Next click: next slide"; q.style.color = "#bfe0d6";
+  notes.append(time, b, p, q);
+}
+setInterval(() => notes.classList.contains("on") && render(), 1000);
+addEventListener("keydown", e => {
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  const k = e.key; document.getElementById("help").classList.add("off");
+  if ([" ", "ArrowRight", "PageDown", "Enter", "ArrowDown"].includes(k)) { e.preventDefault(); next(); }
+  else if (["ArrowLeft", "PageUp", "ArrowUp", "Backspace"].includes(k)) { e.preventDefault(); back(); }
+  else if (k === "Home") go(0); else if (k === "End") go(svgs.length - 1);
+  else if (k === "f" || k === "F") document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+  else if (k === "n" || k === "N") { notes.classList.toggle("on"); render(); }
+});
+addEventListener("click", e => { if (!e.target.closest("#notes")) next(); });
+addEventListener("beforeprint", () => svgs.forEach(s => s.classList.add("still")));
+setTimeout(() => document.getElementById("help").classList.add("off"), 6000);
+go(Math.max(0, Math.min(svgs.length - 1, (parseInt(location.hash.slice(1)) || 1) - 1)));
+</script>
+</body>
+</html>

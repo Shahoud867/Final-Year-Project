@@ -41,7 +41,7 @@ PAGES: dict[str, tuple[str, str, list[str]]] = {
     ),
     "database-schema.md": (
         "Database schema",
-        "The ER diagram of the twelve tables. Column-by-column meanings, the trace document, request inputs and "
+        "The ER diagram of the seventeen tables. Column-by-column meanings, the trace document, request inputs and "
         "enumerations are in the [data dictionary](data-dictionary.md).",
         ["database-schema"],
     ),
@@ -105,24 +105,26 @@ Cost: one backward walk, linear in steps plus reads, and a sort of at most a few
 
 ```
 run_experiment(workflow, trace, step, N, M, target_checks):
-    fix  = build_intervention(trace, step, workflow.repairs[step])    # no rule: stop, "cannot be verified"
-    plan = plan_replay(trace, fix)                                    # frozen = steps up to `step`; replay = the rest
-    for i in 1..N:  replay with the fix applied,   seed = base + i
+    change = derive_intervention(failed checks of step)     # the value the check says the field should have
+             or re-execution of step                        # only for Granite's own runs; no value is patched
+             or stop, "cannot be verified"
+    plan = plan_replay(trace, change)                       # frozen = steps up to `step`; replay = the rest
+    for i in 1..N:  replay with the change, seed = base + i  # in a re-execution test the step itself runs again too
     for j in 1..M:  replay without it (control),    seed = base + 500 + j
     each replay: copy frozen steps from the trace, re-execute the rest, re-run all checks,
                  pass = every target check passes and no previously passing check now fails
-    return summarize(passes with fix, passes of controls, N, M)
+    return summarize(passes with the change, passes of controls, N, M)
 ```
 
 Cost: dominated by model calls, `(N + M) x (model steps after the suspected step)`; nothing before the suspected step is executed again.
 
-### 4. Deciding the verdict (VR-1)
+### 4. Deciding the verdict (VR-1 and VR-1/RX)
 
 ```
 decide(k, N, c, M):
     if a replay or control did not finish:   ERROR
     if k/N >= 0.8 and c/M <= 0.2:            CONFIRMED
-    if k/N <= 0.2:                           REFUTED
+    if k/N <= 0.2 and a value was patched:   REFUTED     # VR-1/RX never refutes: a repeating bug survives a re-run
     otherwise:                               INCONCLUSIVE
 ```
 
@@ -171,7 +173,7 @@ TABLE_1A: list[tuple[str, str, list[str], str]] = [
     ("Structure design", "Structure Chart", ["structure-chart"], ""),
     ("Behaviour design", "Flow Diagram", ["investigation-flow"], ""),
     ("Behaviour design", "Data Flow Diagram (DFD)", ["dfd-context", "dfd-level-1"], "Context level and level 1"),
-    ("Behaviour design", "Data Dictionary", [], "[data-dictionary.md](data-dictionary.md): 12 tables, the trace document, request inputs, enumerations"),
+    ("Behaviour design", "Data Dictionary", [], "[data-dictionary.md](data-dictionary.md): 17 tables, the trace document, request inputs, enumerations"),
     ("Behaviour design", "Activity Diagram", ["activity-investigation"], "With swimlanes"),
     ("Behaviour design", "Network Automata / Graphs or State Machine", ["finding-state-machine", "refund-desk-dataflow"],
      "A state machine (finding lifecycle) and a graph (data lineage)"),
@@ -191,17 +193,17 @@ def _index(sheets: list[Sheet], page_of: dict[str, str]) -> str:
     if covered != set(by_key):
         raise SystemExit(f"design pack index is out of date: {sorted(covered ^ set(by_key))}")
     lines = [
-        "# Design pack (Iteration 1)", "", NOTE, "",
+        "# Design pack (Iterations 1 and 2)", "", NOTE, "",
         f"{len(sheets)} diagrams and a data dictionary cover every design artefact that handbook Table 1a lists for the "
-        "FYP-1 mid evaluation. They are drawn by a small generator in `scripts/design_pack/` so that one visual style is "
+        "FYP-1 evaluations. They are drawn by a small generator in `scripts/design_pack/` so that one visual style is "
         "used throughout and so that facts come from the code: tables, columns and keys from the database models; "
         "states and events from the lifecycle module; steps, reads and checks from the workflow definition; call edges "
         "from static analysis of the source; verdict regions and worked examples by calling the real functions on a "
         "recorded run. A layout lint rejects overlapping boxes, text that overflows, and connectors through boxes. "
-        "Diagrams whose content grows with the scope also show what is planned for FYP-1 Final and FYP-2, dashed and "
+        "Diagrams whose content grows with the scope also show what is planned for FYP-2, dashed and "
         "tagged with its milestone; the algorithm, sequence and state diagrams describe mechanisms that FYP-2 does not "
         "change.", "",
-        "**Interactive version:** [`granite_design-pack_fyp1-mid_v1.0.html`](../../deliverables/stage-1-fyp1-mid/granite_design-pack_fyp1-mid_v1.0.html) "
+        "**Interactive version:** [`granite_design-pack_fyp1-final_draft.html`](../../deliverables/stage-2-fyp1-final/granite_design-pack_fyp1-final_draft.html) "
         "(one self-contained file: navigation, search, zoom, and click a box to highlight what it connects to).", "",
         "## Handbook Table 1a coverage", "",
         "| Table 1a group | Required artefact | Provided | Notes |", "|---|---|---|---|",

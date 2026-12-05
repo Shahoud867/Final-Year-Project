@@ -108,14 +108,14 @@ def investigation_flow() -> Sheet:
     n2 = proc("run", 334, "Run the five workflow steps", ["record inputs, outputs and declared reads"], "core")
     d2 = dec("d-run", 430, "Run completed?")
     x1 = d.node("explicit", 860, 442, 290, 50, "Open finding: explicit error", ["the run stopped at a step"], "bad")
-    n3 = proc("checks", 544, "Evaluate the checks", ["2 outcome checks, 5 step contracts"], "core")
+    n3 = proc("checks", 544, "Evaluate the checks", ["3 outcome checks, 5 step contracts"], "core")
     d3 = dec("d-fail", 640, "Outcome check failed?")
     c1 = d.node("clean", 60, 652, 280, 50, "Clean run: no finding", ["nothing to investigate"], "ok")
     n4 = proc("finding", 754, "Open finding: silent failure", ["detected, not yet explained · level V0"], "warn")
     n5 = proc("rank", 850, "Rank where it began", ["provenance first, structure as fallback · V1"], "core")
-    d4 = dec("d-repair", 946, "Replay defined for the step?")
-    ev = d.node("supported", 60, 958, 280, 50, "Evidence-supported", ["no automatic replay; judge the evidence"], "warn")
-    n6 = proc("replay", 1060, "Replay N times with the fix, M without", ["controls show it was the fix, not luck"], "core")
+    d4 = dec("d-repair", 946, "Can the step be tested?")
+    ev = d.node("supported", 60, 958, 280, 50, "Evidence-supported", ["imported run: judge the evidence"], "warn")
+    n6 = proc("replay", 1060, "Replay N times changed, M unchanged", ["patch from the check, or run it again"], "core")
     d5 = dec("d-verdict", 1156, "Origin confirmed?")
     lp = d.node("next", 900, 1168, 250, 50, "Try the next hypothesis", ["or run more replays"], "plain")
     n7 = proc("review", 1270, "Human review", ["accept · reject · ask for more information"], "actor")
@@ -123,9 +123,9 @@ def investigation_flow() -> Sheet:
     rj = d.node("rejected", 60, 1378, 280, 50, "Rejected: closed with a reason", ["comment is mandatory"], "bad")
     n8 = proc("resolve", 1480, "Resolve, or close without fixing", ["confirmed by a person · level V3"], "ok")
     n9 = d.node("report", px - 20, 1576, pw + 40, 44, "Report with hashed evidence (Markdown, JSON)", [], "actor", shape="pill")
-    imp = d.node("imported", 60, 532, 280, 56, "Imported or SDK trace", ["skips the run · planned, FYP-1 Final"], "planned", dashed=True)
-    so = d.node("second", 60, 852, 280, 52, "LLM second opinion", ["one more hypothesis · planned, FYP-2 Mid"], "planned", dashed=True)
-    d.edge([imp.right(), (px, imp.cy)], src=imp.id, dst=n3.id, dashed=True)
+    imp = d.node("imported", 60, 532, 280, 56, "Run imported from a platform", ["Phoenix or Langfuse; skips the run"], "api")
+    so = d.node("second", 60, 852, 280, 52, "LLM second opinion", ["one more hypothesis · FYP-2 Final"], "planned", dashed=True)
+    d.edge([imp.right(), (px, imp.cy)], src=imp.id, dst=n3.id)
     d.edge([(px, so.cy), so.right()], src=n5.id, dst=so.id, dashed=True)
 
     down(n0, n1)
@@ -160,11 +160,11 @@ def investigation_flow() -> Sheet:
         "The flowchart is the product's one workflow, the answer to the panel's request to redefine it. It has "
         "six decision points and each one has a visible outcome in the UI. Two findings are possible: an explicit "
         "error (the run stopped) and a silent failure (the run finished but an outcome check failed). Ranking "
-        "comes before proof, and proof is optional only when no replay is defined for the suspected step, in "
-        "which case the finding is marked evidence-supported and a person judges it. A refuted or inconclusive "
-        "result loops back to the ranked list rather than ending the investigation. Two dashed steps are planned: "
-        "a trace imported from a file or sent by the SDK joins the flow at the checks (FYP-1 Final), and an LLM "
-        "second opinion adds one hypothesis next to the ranked list, unverified until replayed (FYP-2 Mid).",
+        "comes before proof, and proof is skipped only when the suspected step cannot be tested: on an imported run "
+        "whose failed checks name no corrected value. Such a finding is marked evidence-supported and a person judges "
+        "it. A refuted or inconclusive result loops back to the ranked list rather than ending the investigation. A run "
+        "imported from Phoenix or Langfuse joins the flow at the checks. One dashed step is planned for FYP-2 Final: an "
+        "LLM second opinion adds one hypothesis next to the ranked list, unverified until replayed.",
         ["apps/api/granite_api/services/runs.py", "apps/api/granite_api/services/analysis.py",
          "apps/api/granite_api/services/experiments.py", "apps/api/granite_api/services/reviews.py",
          "packages/granite_core/granite_core/checks.py"],
@@ -193,10 +193,10 @@ def interaction_overview() -> Sheet:
     d.edge([q2.bottom(), (1075, 290), (790, 290), r2.bottom()], "no: next hypothesis, or more replays", q2.id, r2.id,
            label_at=(932, 284))
     d.edge([r3.right(), (1521, 170)], src=r3.id, dst="end")
-    d.edge([r2.top(0.3), (r2.x + r2.w * 0.3, 60), (r3.cx, 60), r3.top()], "no replay is defined for the step: review on the evidence",
+    d.edge([r2.top(0.3), (r2.x + r2.w * 0.3, 60), (r3.cx, 60), r3.top()], "the step cannot be tested: review on the evidence",
            r2.id, r3.id, label_at=(1050, 54), dashed=True)
-    ri = d.ref("io-ingest", 100, 245, 240, 70, "sd Ingest a trace", ["planned · FYP-1 Final: file or SDK"], "planned")
-    d.edge([ri.right(), (380, ri.cy), (380, 185), (448, 185)], src=ri.id, dst=q1.id, dashed=True)
+    ri = d.ref("io-ingest", 100, 245, 240, 70, "sd Import a run", ["from Phoenix or Langfuse"], "api")
+    d.edge([ri.right(), (380, ri.cy), (380, 185), (448, 185)], src=ri.id, dst=q1.id)
     d.note(100, 340, 380, ["Reading the diagram", "Each 'ref' box stands for a whole interaction that has its own",
                            "sequence diagram in this pack. Diamonds are decisions",
                            "taken from stored state, not from the user's memory."], "plain", id="read")
@@ -204,10 +204,9 @@ def interaction_overview() -> Sheet:
         d, "Behaviour", "Interaction Overview Diagram",
         "An investigation is three conversations between the analyst and the system, and this diagram shows their "
         "order. The first always happens. The second happens only if a finding was opened, and may repeat: each "
-        "pass verifies one hypothesis. The third needs either a confirmed origin or, when the workflow defines no "
-        "replay for the suspected step, the evidence alone. Because the decisions are stored states, the analyst "
-        "can stop after any box and continue another day. The dashed box is planned for FYP-1 Final: a trace "
-        "imported from a file or sent by the SDK enters at the same decision as a local run.",
+        "pass verifies one hypothesis. The third needs either a confirmed origin or, when the suspected step cannot be "
+        "tested, the evidence alone. Because the decisions are stored states, the analyst can stop after any box and "
+        "continue another day. A run imported from Phoenix or Langfuse enters at the same decision as a local run.",
         ["apps/api/granite_api/routes.py", "packages/granite_core/granite_core/lifecycle.py"],
         "Curated; each 'ref' names a sequence diagram of this pack.",
     )

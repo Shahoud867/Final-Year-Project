@@ -217,9 +217,9 @@ _POS = {
     "check_results": (650, 60), "findings": (650, 370), "reviews": (650, 650),
     "hypotheses": (960, 370), "evidence": (960, 650),
     "experiments": (1270, 370), "replays": (1270, 700),
-    "connections": (30, 950), "batches": (340, 950),
-    "batch_runs": (340, 1130), "trace_links": (960, 950),
-    "investigations": (1270, 950),
+    "connections": (30, 980), "batches": (340, 980),
+    "batch_runs": (340, 1210), "trace_links": (960, 980),
+    "investigations": (1270, 980),
 }
 
 
@@ -241,16 +241,14 @@ def er_diagram() -> Sheet:
 
     # planned tables: not in the metadata yet, so drawn dashed below the real ones and never checked
     planned = [
-        ("api_keys", 30, "FYP-2 Mid", ["PK id: VARCHAR(32)", "FK project_id: VARCHAR(32)", "   key_hash: VARCHAR", "   revoked_at: DATETIME?"]),
-        ("benchmark_items", 340, "FYP-1 Final", ["PK id: VARCHAR(32)", "FK run_id: VARCHAR(32)", "   fault_type: VARCHAR?", "   origin_step: VARCHAR?"]),
-        ("users", 650, "FYP-2 Mid", ["PK id: VARCHAR(32)", "   github_login: VARCHAR", "   role: VARCHAR"]),
-        ("known_fixes", 960, "FYP-2 Mid", ["PK id: VARCHAR(32)", "FK experiment_id: VARCHAR(32)", "   signature: VARCHAR", "   intervention: JSON"]),
+        ("api_keys", 30, "FYP-2 Final", ["PK id: VARCHAR(32)", "FK project_id: VARCHAR(32)", "   key_hash: VARCHAR", "   revoked_at: DATETIME?"]),
+        ("users", 650, "FYP-2 Final", ["PK id: VARCHAR(32)", "   github_login: VARCHAR", "   role: VARCHAR"]),
     ]
     band = max(_POS[n][1] + box_h(len(cols)) for n, cols in tables.items()) + 70
     height = int(band + max(box_h(len(r), True) for *_, r in planned) + 40)
     d = Diagram("database-schema", "Database schema (ER diagram)", 1550, height,
                 "The seventeen tables, their keys and the relationships between them, and the tables planned for "
-                "FYP-1 Final and FYP-2 Mid.")
+                "FYP-2.")
     boxes = {}
     for name, cols in tables.items():
         rows = []
@@ -275,17 +273,17 @@ def er_diagram() -> Sheet:
         ("runs", "batch_runs"): [b["runs"].left(0.5), (5, b["runs"].y + b["runs"].h * 0.5),
                                  (5, b["batch_runs"].cy), b["batch_runs"].left(0.5)],
         ("connections", "trace_links"): [b["connections"].top(0.8),
-                                         (b["connections"].x + b["connections"].w * 0.8, 930),
-                                         (b["trace_links"].cx, 930),
-                                         b["trace_links"].top()],
+                                         (b["connections"].x + b["connections"].w * 0.8, 950),
+                                         (b["trace_links"].x + b["trace_links"].w * 0.25, 950),
+                                         b["trace_links"].top(0.25)],
         ("runs", "trace_links"): [b["runs"].right(0.95),
                                   (620, b["runs"].y + b["runs"].h * 0.95),
-                                  (620, 930), (b["trace_links"].cx, 930),
-                                  b["trace_links"].top(0.3)],
+                                  (620, 925), (b["trace_links"].x + b["trace_links"].w * 0.75, 925),
+                                  b["trace_links"].top(0.75)],
         ("findings", "investigations"): [b["findings"].right(0.1),
                                          (910, b["findings"].y + b["findings"].h * 0.1),
-                                         (910, 930),
-                                         (b["investigations"].cx, 930),
+                                         (910, 900),
+                                         (b["investigations"].cx, 900),
                                          b["investigations"].top()],
     }
     if fks != set(routes):
@@ -303,10 +301,6 @@ def er_diagram() -> Sheet:
     d.edge([b["users"].top(), b["reviews"].bottom()], src="users", dst="reviews", dashed=True, start="one", end="many",
            tip="planned: reviews.reviewer_id refers to users.id")
     d.label(b["users"].cx + 12, band - 30, "reviewer_id", anchor="start")
-    exp = b["experiments"]
-    d.edge([b["known_fixes"].top(0.88), (b["known_fixes"].x + 220, band - 25), (1240, band - 25), (1240, exp.y + exp.h * 0.7),
-            (exp.x, exp.y + exp.h * 0.7)], src="known_fixes", dst="experiments", dashed=True, start="many", end="one",
-           tip="planned: a known fix comes from one confirmed experiment")
     d.legend(960, 60, [("api", "investigation data"), ("store", "housekeeping"), ("warn", "evaluation ground truth"),
                        ("planned", "planned table (milestone in «»)"),
                        ("line:solid", "foreign key (bar = one, fork = many)"), ("line:dashed", "reference by id, no constraint")],
@@ -321,9 +315,9 @@ def er_diagram() -> Sheet:
         "replays. Evidence hangs off findings by id without a foreign key on purpose: evidence and the audit log "
         "are append-only and must survive the rows they describe. The fault record (yellow) is kept in its own "
         "table so that no analysis query can read it by accident. The full column meanings are in the data "
-        "dictionary. The dashed tables along the bottom are planned: benchmark items for the evaluation at FYP-1 "
-        "Final, and for FYP-2 Mid the users behind signed-in reviews, API keys for SDK data, and known fixes taken "
-        "from confirmed experiments.",
+        "dictionary. Five tables were added in Iteration 2 without changing an existing one: investigations, batches and "
+        "batch_runs, connections and trace_links. The dashed tables are planned for FYP-2 Final: the users behind "
+        "signed-in reviews, and API keys.",
         ["apps/api/granite_api/models.py", "apps/api/granite_api/db.py", "docs/adr/adr-003-persistence-sqlalchemy.md"],
         "Tables, columns, types, nullability, keys and foreign keys are read from the SQLAlchemy metadata when the "
         "pack is built; a new table, column or foreign key fails the build until the drawing and dictionary are updated.",
@@ -355,7 +349,7 @@ def data_dictionary() -> str:
         "request models. Types, keys, nullability, limits and enumerations are read from the code; the meanings "
         "are maintained in `scripts/design_pack/data.py`, and the build fails if a column has no meaning. Do not "
         "edit by hand.", "",
-        "Contents: [stored data](#1-stored-data-12-tables) · [trace document](#2-trace-document-granite-trace-v1) · "
+        "Contents: [stored data](#1-stored-data-17-tables) · [trace document](#2-trace-document-granite-trace-v1) · "
         "[request inputs](#3-request-inputs) · [enumerations](#4-enumerations) · [identifiers and hashes](#5-identifiers-and-hashes)", "",
         "## 1. Stored data (17 tables)", "",
     ]

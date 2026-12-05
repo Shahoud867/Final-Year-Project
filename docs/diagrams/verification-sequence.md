@@ -19,7 +19,7 @@ The request returns at message 6, before any model is called: a run with a local
 
 *Handbook Table 1a item: Call Graph or Sequence Diagram.*
 
-Two refusals happen before any model call (message 5): a step with no repair rule cannot be replayed, and a finding in the wrong state cannot be verified. Inside the loop, message 12 is the reason replays are cheap and exact: steps up to the suspected one are copied from the stored trace, and only later steps run again, each replay with its own seed. Every replay is stored as it finishes (message 17), so progress is visible and a failure half-way keeps the completed replays. The verdict (message 18) is computed once, by a fixed rule, after all replays.
+Two refusals happen before any model call (message 5): a step that no check can correct cannot be tested on an imported run, and a finding in the wrong state cannot be verified. Inside the loop, message 12 is the reason replays are cheap and exact: steps up to the suspected one are copied from the stored trace, and only later steps run again, each replay with its own seed; in a re-execution test the suspected step runs again too. Every replay is stored as it finishes (message 17), so progress is visible and a failure half-way keeps the completed replays. The verdict (message 18) is computed once, by a fixed rule, after all replays.
 
 ![Sequence diagram: verify a hypothesis](verification-sequence.svg)
 

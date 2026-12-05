@@ -50,7 +50,7 @@ def domain_model() -> Sheet:
 
     d = Diagram("domain-model", "Domain model (class diagram)", 1550, 1120,
                 "The concepts of an investigation and how they relate, from workflow definition to review, with the "
-                "classes planned for FYP-1 Final and FYP-2 Mid.")
+                "classes planned for FYP-2.")
     c, w = [30, 340, 650, 960, 1270], 250
     r1, r2, r3, r4 = 70, 310, 560, 800
     wf = d.compartments("WorkflowDef", c[0], r1, w, "WorkflowDef",
@@ -81,7 +81,7 @@ def domain_model() -> Sheet:
                         ["kind: intervention|control", "index, seed: int", "completed: bool", "trace: TraceV1",
                          "results: list[CheckResult]", "judgement: ReplayJudgement"], "core")
     es = d.compartments("ExperimentSummary", c[4], r2, w, "ExperimentSummary",
-                        ["rule_version: VR-1", "k_pass / n_completed", "c_pass / m_completed",
+                        ["rule_version: VR-1 | VR-1/RX", "k_pass / n_completed", "c_pass / m_completed",
                          "ci_low, ci_high  (Wilson 95%)", "verdict: CONFIRMED|REFUTED|", "  INCONCLUSIVE|ERROR",
                          "explanation: str"], "core")
     fi = d.compartments("Finding", c[1], r3, w, "Finding",
@@ -95,7 +95,7 @@ def domain_model() -> Sheet:
                         ["n, m: int  (replays, controls)", "intervention: Intervention", "summary: ExperimentSummary",
                          "replays: list[ReplayRecord]"], "core", tip="granite_core.experiment.ExperimentRun")
     iv = d.compartments("Intervention", c[4], r3, w, "Intervention",
-                        ["step_id: str", "patches: dict[field, value]", "source: truth|contract|user",
+                        ["step_id: str", "patches: dict[field, value]", "source: check|reexecute|user|...",
                          "description: str"], "core")
     ev = d.compartments("EvidenceRecord", c[1], r4, w, "EvidenceRecord",
                         ["type: EvidenceType (9 kinds)", "payload: dict", "sha256: str  (canonical JSON)",
@@ -104,22 +104,21 @@ def domain_model() -> Sheet:
                         ["reviewer, decision, comment", "from_status, to_status", "created_at"], "api",
                         tip="granite_api.models.Review: a human decision on a finding")
     rp = d.compartments("RepairRule", c[4], r4, w, "RepairRule", ["field: str", "expression: str  (DSL)"], "workflow")
-    # planned classes: no code yet, so no field check; the stereotype names the milestone
+    # added in Iteration 2 (field names are checked against the models), and the classes planned for FYP-2
+    _has(db_models.Batch, "workflow_key", "faults", "task_count", "seed", "status")
+    _has(db_models.Investigation, "finding_id", "n", "m", "budget", "status")
     r5 = 960
     lh = d.compartments("LLMHypothesis", c[3], r4, w, "LLMHypothesis",
                         ["method: llm  (second opinion)", "model, prompt_hash: str", "verified: False until replayed"],
-                        "planned", stereotype="planned · FYP-2 Mid", dashed=True)
-    bc = d.compartments("BenchmarkCase", c[0], r5, w, "BenchmarkCase",
-                        ["trace: TraceV1", "fault: FaultRecord | None", "origin_step: str  (label)", "workflow, runtime: str"],
-                        "planned", stereotype="planned · FYP-1 Final", dashed=True)
-    er = d.compartments("EvaluationResult", c[1], r5, w, "EvaluationResult",
-                        ["method: granite|last_agent|llm_judge", "metric, value: float", "ci_low, ci_high  (95%)",
-                         "n_cases: int"], "planned", stereotype="planned · FYP-1 Final", dashed=True)
+                        "planned", stereotype="planned · FYP-2 Final", dashed=True)
+    bc = d.compartments("Batch", c[0], r5, w, "Batch",
+                        ["workflow_key: str", "faults: list[str]", "task_count, seed: int", "status: str"], "api",
+                        tip="granite_api.models.Batch: a Fault Lab batch of runs")
+    er = d.compartments("Investigation", c[1], r5, w, "Investigation",
+                        ["finding_id: str", "n, m, budget: int  (replays)", "status: str"], "api",
+                        tip="granite_api.models.Investigation: suspects tested in order within a budget")
     rw = d.compartments("Reviewer", c[2], r5, w, "Reviewer", ["github_login: str", "role: reviewer | admin"],
-                        "planned", stereotype="planned · FYP-2 Mid", dashed=True)
-    kf = d.compartments("KnownFix", c[4], r5, w, "KnownFix",
-                        ["signature: str", "intervention: Intervention", "source_experiment: id", "verdict: CONFIRMED only"],
-                        "planned", stereotype="planned · FYP-2 Mid", dashed=True)
+                        "planned", stereotype="planned · FYP-2 Final", dashed=True)
 
     # composition and association
     d.edge([wf.right(0.3), sd.left(0.4)], "1..*", "WorkflowDef", "StepDef", start="diamond", end="", label_dy=-6)
@@ -143,7 +142,7 @@ def domain_model() -> Sheet:
            start="diamond", end="")
     d.edge([ex.right(0.58), iv.left(0.58)], "1", "Experiment", "Intervention", start="diamond", end="", label_dy=-6)
     d.edge([rp.top(), iv.bottom()], src="RepairRule", dst="Intervention", dashed=True, end="open")
-    d.label(rp.cx + 12, 740, "evaluated to build", anchor="start")
+    d.label(rp.cx + 12, 740, "optional source", anchor="start")
     d.edge([fi.bottom(0.5), ev.top(0.5)], src="Finding", dst="EvidenceRecord", end="open")
     d.label(fi.cx - 12, 755, "supported by  *", anchor="end")
     d.edge([fi.bottom(0.82), (fi.x + w * 0.82, 748), (rv.cx, 748), rv.top()], "decided in  *", "Finding", "Review",
@@ -151,12 +150,12 @@ def domain_model() -> Sheet:
     # planned relationships
     d.edge([lh.left(0.3), (925, lh.y + lh.h * 0.3), (925, 670), (hy.x + w, 670)], src="LLMHypothesis", dst="Hypothesis",
            dashed=True, end="tri")
-    d.edge([er.left(0.3), bc.right(0.3)], "over *", "EvaluationResult", "BenchmarkCase", dashed=True, end="open", label_dy=-6)
+    d.edge([er.left(0.5), (312, er.cy), (312, fi.y + fi.h * 0.7), fi.left(0.7)], src="Investigation", dst="Finding", end="open")
+    d.label(306, 930, "works on", anchor="end")
+    d.edge([bc.left(0.5), (14, bc.cy), (14, wf.cy), wf.left(0.5)], src="Batch", dst="WorkflowDef", end="open")
+    d.label(22, 930, "runs many times", anchor="start")
     d.edge([rv.bottom(), rw.top()], src="Review", dst="Reviewer", dashed=True, end="open")
     d.label(rv.cx + 12, 930, "signed-in reviewer", anchor="start")
-    d.edge([kf.right(0.3), (1535, kf.y + kf.h * 0.3), (1535, 620), (iv.x + w, 620)], src="KnownFix", dst="Intervention",
-           dashed=True, end="open")
-    d.label(1531, 940, "reuses", anchor="end")
     d.note(c[4], 196, w, ["Ground truth, kept apart", "Recorded beside the trace for scoring.", "attribute() never receives it (a test",
                           "checks its signature)."], "warn", id="fault-note")
     d.legend(30, 560, [("workflow", "defined by a workflow"), ("core", "produced by granite_core"),
@@ -166,16 +165,16 @@ def domain_model() -> Sheet:
              col_w=262)
     return Sheet(
         d, "Structure", "Domain Model / Class Diagram",
-        "Read it left to right. A workflow definition (yellow) declares steps, the reads between them, checks and "
-        "repair rules. Running it produces a TraceV1 made of recorded Steps. Evaluating a CheckDef on a trace "
-        "yields a CheckResult; a failed outcome check opens a Finding. Attribution attaches up to five ranked "
-        "Hypotheses to the finding, each blaming one recorded step. An Experiment verifies one hypothesis: an "
-        "Intervention (built from a RepairRule) patches that step, N+M ReplayRecords each carry their own trace, "
-        "and the ExperimentSummary holds the VR-1 verdict. EvidenceRecords and Reviews hang off the finding. The "
-        "FaultRecord is deliberately off to the side: it exists only to score the analysis. The dashed classes are "
-        "planned: BenchmarkCase and EvaluationResult for the evaluation at FYP-1 Final, and for FYP-2 Mid the "
-        "LLMHypothesis (a second opinion that stays unverified until a replay tests it), the signed-in Reviewer, and "
-        "the KnownFix that stores a confirmed intervention for reuse.",
+        "Read it left to right. A workflow definition (yellow) declares steps, the reads between them and checks "
+        "(repair rules are still possible, but Refund Desk has none). Running it produces a TraceV1 made of recorded "
+        "Steps. Evaluating a CheckDef on a trace yields a CheckResult; a failed outcome check opens a Finding. "
+        "Attribution attaches up to five ranked Hypotheses to the finding, each blaming one recorded step. An Experiment "
+        "verifies one hypothesis: its Intervention patches that step with the value a failed check expects, or only runs "
+        "the step again, N+M ReplayRecords each carry their own trace, and the ExperimentSummary holds the verdict. "
+        "EvidenceRecords and Reviews hang off the finding. The FaultRecord is deliberately off to the side: it exists "
+        "only to score the analysis. An Investigation tests a finding's suspects in order, and a Batch starts many runs "
+        "of one workflow. The dashed classes are planned for FYP-2 Final: the LLMHypothesis, a second opinion that stays "
+        "unverified until a replay tests it, and the signed-in Reviewer.",
         ["packages/granite_core/granite_core/runner.py", "packages/granite_core/granite_core/trace.py",
          "packages/granite_core/granite_core/checks.py", "packages/granite_core/granite_core/attribution.py",
          "packages/granite_core/granite_core/verification.py", "packages/granite_core/granite_core/experiment.py",
@@ -187,7 +186,7 @@ def domain_model() -> Sheet:
 
 
 def structure_chart() -> Sheet:
-    d = Diagram("structure-chart", "Structure chart", 1490, 690,
+    d = Diagram("structure-chart", "Structure chart", 1490, 750,
                 "Functional decomposition of an investigation into modules, with the data passed down and up.")
     root = d.node("root", 545, 40, 400, 56, "Investigate a workflow run", ["granite_api.routes (HTTP entry points)"], "api")
     cols = [30, 320, 610, 900, 1190]
@@ -201,17 +200,17 @@ def structure_chart() -> Sheet:
     children = {
         "m-run": [("validate task", "registry.validate_task", "api"), ("choose model source", "llm_factory.build_provider", "api"),
                   ("run workflow", "runner.run_workflow", "core"), ("record steps and reads", "runner._execute_steps", "core"),
-                  ("ingest a trace", "planned · FYP-1 Final", "planned")],
+                  ("import a run", "connections.import_traces", "api")],
         "m-ana": [("evaluate checks", "checks.evaluate_checks → dsl", "core"), ("open findings", "checks.derive_findings", "core"),
                   ("rank origins", "attribution.attribute", "core"), ("hash evidence", "evidence.make_evidence", "core"),
-                  ("second opinion", "planned · FYP-2 Mid", "planned")],
-        "m-ver": [("build the fix", "verification.build_intervention", "core"), ("plan the replay", "verification.plan_replay", "core"),
+                  ("second opinion", "planned · FYP-2 Final", "planned")],
+        "m-ver": [("fix from a failed check", "interventions.derive_intervention", "core"), ("or run the step again", "experiment.plan_intervention", "core"),
                   ("replay and judge", "experiment.run_experiment", "core"), ("decide the verdict", "verification.decide (VR-1)", "core"),
-                  ("suggest a fix", "planned · FYP-1 Final", "planned")],
+                  ("test suspects in order", "investigation.investigate", "core")],
         "m-rev": [("check comment rule", "reviews.apply_review", "api"), ("change status", "lifecycle.transition", "core"),
-                  ("write audit and note", "common.audit · add_evidence", "api"),
-                  ("store a known fix", "planned · FYP-2 Mid", "planned")],
-        "m-rep": [("collect records", "models: Finding, Evidence", "api"), ("render", "report.finding_report", "api")],
+                  ("write audit and note", "common.audit · add_evidence", "api")],
+        "m-rep": [("collect records", "models: Finding, Evidence", "api"), ("render", "report.finding_report", "api"),
+                  ("export regression test", "regression.regression_zip", "api")],
     }
     bus_y = 130
     d.edge([root.bottom(), (root.cx, bus_y)], src="root", dst="bus", end="")
@@ -227,8 +226,8 @@ def structure_chart() -> Sheet:
             kid = d.node(f"{mid}-{i}", x + 44, ky, 226, 58, name, [fn], k, dashed=k == "planned")
             d.edge([(trunk_x, m.y + 60 if i == 0 else 290 + (i - 1) * 78 + 29), (trunk_x, kid.cy), kid.left()],
                    src=mid, dst=kid.id, end="", dashed=k == "planned")
-    d.legend(1190, 470, [("api", "application module"), ("core", "granite_core module"), ("planned", "planned module")], title="Module belongs to", col_w=200)
-    d.note(1190, 572, 270, ["Reading the chart", "Lines mean 'calls'. ↓ is data passed down,", "↑ is data returned. Order is left to right."],
+    d.legend(1190, 534, [("api", "application module"), ("core", "granite_core module"), ("planned", "planned module")], title="Module belongs to", col_w=200)
+    d.note(1190, 640, 270, ["Reading the chart", "Lines mean 'calls'. ↓ is data passed down,", "↑ is data returned. Order is left to right."],
            "plain", id="reading")
     return Sheet(
         d, "Structure", "Structure Chart",
@@ -236,8 +235,8 @@ def structure_chart() -> Sheet:
         "work themselves: they hand a run to module 1, whose result (a trace) is the only input module 2 needs. "
         "Verification (module 3) starts again from the stored trace, not from the run, which is what makes a "
         "replay possible days later. Modules 1 to 3 each end in a call into granite_core (blue): the application "
-        "modules only add validation, persistence and state changes around them. The dashed modules are planned: "
-        "ingesting a trace and suggesting a fix (FYP-1 Final), and the second opinion and storing a known fix (FYP-2 Mid).",
+        "modules only add validation, persistence and state changes around them. The dashed module, the second opinion, "
+        "is planned for FYP-2 Final.",
         ["apps/api/granite_api/services/runs.py", "apps/api/granite_api/services/analysis.py",
          "apps/api/granite_api/services/experiments.py", "apps/api/granite_api/services/reviews.py",
          "apps/api/granite_api/services/report.py"],

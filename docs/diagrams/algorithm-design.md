@@ -41,12 +41,12 @@ VR-1 is the answer to the panel's question about how a flaw is verified. The cha
 
 *Handbook Table 1a item: Data Structure and Algorithm Design.*
 
-Verification is a controlled experiment on a stored trace. The planner splits the steps at the suspected one: everything up to and including it is copied from the trace without calling a model, and only the later steps run again. In a replay with the fix the suspected step's output is patched with the value its repair rule computes; in a control it is left as it was. Different seeds are used so that a pass cannot be a lucky repetition. The outcome column is real: it is the result of running this experiment on the recorded example when the pack is built.
+Verification is a controlled experiment on a stored trace. The planner splits the steps at the suspected one: everything up to and including it is copied from the trace without calling a model, and only the later steps run again. In a replay with the fix the suspected step's output is patched with the value its failed check expects; in a control it is left as it was. When no check names a value, the suspected step runs again instead, and the controls keep its recorded output (rule VR-1/RX). Different seeds are used so that a pass cannot be a lucky repetition. The outcome column is real: it is the result of running this experiment on the recorded example when the pack is built.
 
 ![Replay plan: fix one step, keep everything before it](replay-plan.svg)
 
 - **Drawn from:** [`packages/granite_core/granite_core/verification.py`](../../packages/granite_core/granite_core/verification.py), [`packages/granite_core/granite_core/runner.py`](../../packages/granite_core/granite_core/runner.py), [`packages/granite_core/granite_core/experiment.py`](../../packages/granite_core/granite_core/experiment.py), [`workflows/refund_desk/refund_desk/definition.py`](../../workflows/refund_desk/refund_desk/definition.py), [`data/cassettes/refund_desk_v1.json`](../../data/cassettes/refund_desk_v1.json)
-- **Kept true by:** The frozen and re-executed steps come from plan_replay(), the patched field from the workflow's repair rule, and the counts and verdict from run_experiment() on the recorded run.
+- **Kept true by:** The frozen and re-executed steps come from plan_replay(), the patched field from the failed check, and the counts and verdict from run_experiment() on the recorded run.
 
 ## Data structures
 
@@ -103,24 +103,26 @@ Cost: one backward walk, linear in steps plus reads, and a sort of at most a few
 
 ```
 run_experiment(workflow, trace, step, N, M, target_checks):
-    fix  = build_intervention(trace, step, workflow.repairs[step])    # no rule: stop, "cannot be verified"
-    plan = plan_replay(trace, fix)                                    # frozen = steps up to `step`; replay = the rest
-    for i in 1..N:  replay with the fix applied,   seed = base + i
+    change = derive_intervention(failed checks of step)     # the value the check says the field should have
+             or re-execution of step                        # only for Granite's own runs; no value is patched
+             or stop, "cannot be verified"
+    plan = plan_replay(trace, change)                       # frozen = steps up to `step`; replay = the rest
+    for i in 1..N:  replay with the change, seed = base + i  # in a re-execution test the step itself runs again too
     for j in 1..M:  replay without it (control),    seed = base + 500 + j
     each replay: copy frozen steps from the trace, re-execute the rest, re-run all checks,
                  pass = every target check passes and no previously passing check now fails
-    return summarize(passes with fix, passes of controls, N, M)
+    return summarize(passes with the change, passes of controls, N, M)
 ```
 
 Cost: dominated by model calls, `(N + M) x (model steps after the suspected step)`; nothing before the suspected step is executed again.
 
-### 4. Deciding the verdict (VR-1)
+### 4. Deciding the verdict (VR-1 and VR-1/RX)
 
 ```
 decide(k, N, c, M):
     if a replay or control did not finish:   ERROR
     if k/N >= 0.8 and c/M <= 0.2:            CONFIRMED
-    if k/N <= 0.2:                           REFUTED
+    if k/N <= 0.2 and a value was patched:   REFUTED     # VR-1/RX never refutes: a repeating bug survives a re-run
     otherwise:                               INCONCLUSIVE
 ```
 

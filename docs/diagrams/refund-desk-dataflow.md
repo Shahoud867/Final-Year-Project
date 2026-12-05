@@ -8,9 +8,9 @@ The data-flow graph of the system under test. Its edges are the reads each step 
 
 *Handbook Table 1a item: Network Automata / Graphs or State Machine.*
 
-This is the data-lineage graph of the system under test, drawn from the reads each step declares in refund_desk/definition.py. The runner records these edges with every run, and attribution walks them backwards from the step where the symptom appeared. Under each step are the checks attached to it, and 'replay defined' marks the steps for which the workflow gives a repair rule, so a hypothesis blaming them can be verified by replay. The red step is where the built-in fault is injected.
+This is the data-lineage graph of the system under test, drawn from the reads each step declares in refund_desk/definition.py. The runner records these edges with every run, and attribution walks them backwards from the step where the symptom appeared. Under each step are the checks attached to it; when one of them fails, it also supplies the corrected value for a replay. The red step is where the stale-price fault is injected; dropped_item enters at s1, and handoff_drift changes the prices on their way into s4.
 
 ![Lineage graph of the Refund Desk](refund-desk-dataflow.svg)
 
 - **Drawn from:** [`workflows/refund_desk/refund_desk/definition.py`](../../workflows/refund_desk/refund_desk/definition.py), [`workflows/refund_desk/refund_desk/faults.py`](../../workflows/refund_desk/refund_desk/faults.py), [`packages/granite_core/granite_core/lineage.py`](../../packages/granite_core/granite_core/lineage.py)
-- **Kept true by:** Fully generated: steps, edges, field names, checks per step, repair rules and the fault target are read from the workflow definition when the pack is built.
+- **Kept true by:** Fully generated: steps, edges, field names, checks per step and the fault target are read from the workflow definition when the pack is built.

@@ -294,12 +294,13 @@ def replay_plan() -> Sheet:
         "Verification is a controlled experiment on a stored trace. The planner splits the steps at the suspected "
         "one: everything up to and including it is copied from the trace without calling a model, and only the "
         "later steps run again. In a replay with the fix the suspected step's output is patched with the value "
-        "its repair rule computes; in a control it is left as it was. Different seeds are used so that a pass "
+        "its failed check expects; in a control it is left as it was. When no check names a value, the suspected step "
+        "runs again instead, and the controls keep its recorded output (rule VR-1/RX). Different seeds are used so that a pass "
         "cannot be a lucky repetition. The outcome column is real: it is the result of running this experiment "
         "on the recorded example when the pack is built.",
         ["packages/granite_core/granite_core/verification.py", "packages/granite_core/granite_core/runner.py",
          "packages/granite_core/granite_core/experiment.py", "workflows/refund_desk/refund_desk/definition.py",
          "data/cassettes/refund_desk_v1.json"],
-        "The frozen and re-executed steps come from plan_replay(), the patched field from the workflow's repair "
-        "rule, and the counts and verdict from run_experiment() on the recorded run.",
+        "The frozen and re-executed steps come from plan_replay(), the patched field from the failed "
+        "check, and the counts and verdict from run_experiment() on the recorded run.",
     )

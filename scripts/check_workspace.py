@@ -42,6 +42,7 @@ MEETING = re.compile(r"^\d{4}-\d{2}-\d{2}_[a-z0-9-]+\.md$")
 EVIDENCE = re.compile(r"^\d{4}-\d{2}-\d{2}_[a-z0-9._-]+$")
 PAPER = re.compile(r"^\d{4}_[a-z-]+_[a-z0-9-]+\.pdf$")
 DELIVERABLE = re.compile(r"^granite_[a-z0-9-]+_[a-z0-9-]+_(v\d+\.\d+|draft)\.[a-z0-9]+$")
+PRESCRIBED = {"FYP1-FinalReport-F26-060-Granite.pdf"}  # file names fixed by the evaluation panel (guide section 4.4, item 6)
 BAD_CHARS = re.compile(r"[ ()]")
 
 
@@ -85,7 +86,7 @@ def violations():
                 continue
             if rel.startswith("research/spikes/") and (name.startswith("poc_spike") or name == "whowhen_data" or rel_dir.startswith("research/spikes/whowhen_data/")):
                 continue
-            if name in META_OK:
+            if name in META_OK or name in PRESCRIBED:
                 continue
             if rel_dir == "docs/adr/" and not is_dir and not ADR.match(name):
                 out.append((rel, "ADR files are named adr-NNN-slug.md"))

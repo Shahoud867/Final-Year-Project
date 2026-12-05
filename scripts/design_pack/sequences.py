@@ -112,22 +112,22 @@ def sequence_verify() -> Sheet:
         ("msg", "analyst", "ui", "Verify (N, M)"),
         ("msg", "ui", "api", "POST .../experiments"),
         ("msg", "api", "svc", "create_experiment()"),
-        ("msg", "svc", "core", "build_intervention()"),
-        ("frame", "alt", "no repair rule, or the state forbids it", "api", "svc", 1),
+        ("msg", "svc", "core", "plan_intervention()"),
+        ("frame", "alt", "the step cannot be tested, or the state forbids it", "api", "svc", 1),
         ("ret", "svc", "api", "422 cannot verify / 409 allowed actions"),
         ("msg", "svc", "db", "finding = verifying; experiment queued"),
         ("msg", "api", "jobs", "submit(experiment job)"),
         ("ret", "api", "ui", "202 experiment_id, job_id"),
         ("msg", "jobs", "svc", "experiment_job()"),
         ("msg", "svc", "core", "run_experiment(N, M)"),
-        ("frame", "loop", "N replays with the fix, then M controls", "db", "model", 6),
+        ("frame", "loop", "N replays with the change, then M controls", "db", "model", 6),
         ("self", "core", "execute_replay: copy frozen steps"),
         ("msg", "core", "model", "complete()"),
         ("ret", "model", "core", "Completion"),
         ("self", "core", "evaluate_checks, judge_replay"),
         ("ret", "core", "svc", "on_replay(record)"),
         ("msg", "svc", "db", "store replay, progress"),
-        ("self", "core", "decide (VR-1), Wilson interval"),
+        ("self", "core", "decide (VR-1 or VR-1/RX)"),
         ("ret", "core", "svc", "summary, replays"),
         ("msg", "svc", "db", "verdict, evidence, finding status"),
         ("msg", "ui", "api", "GET /api/findings/{id}"),
@@ -137,10 +137,10 @@ def sequence_verify() -> Sheet:
     d = _sequence("verification-sequence", "Sequence diagram: verify a hypothesis", "From pressing Verify to a verdict.", parts, steps)
     return Sheet(
         d, "Behaviour", "Call Graph or Sequence Diagram",
-        "Two refusals happen before any model call (message 5): a step with no repair rule cannot be replayed, and "
+        "Two refusals happen before any model call (message 5): a step that no check can correct cannot be tested on an imported run, and "
         "a finding in the wrong state cannot be verified. Inside the loop, message 12 is the reason replays are "
         "cheap and exact: steps up to the suspected one are copied from the stored trace, and only later steps "
-        "run again, each replay with its own seed. Every replay is stored as it finishes (message 17), so "
+        "run again, each replay with its own seed; in a re-execution test the suspected step runs again too. Every replay is stored as it finishes (message 17), so "
         "progress is visible and a failure half-way keeps the completed replays. The verdict (message 18) is "
         "computed once, by a fixed rule, after all replays.",
         ["apps/api/granite_api/services/experiments.py", "packages/granite_core/granite_core/experiment.py",

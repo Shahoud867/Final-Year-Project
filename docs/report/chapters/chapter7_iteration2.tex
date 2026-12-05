@@ -1,0 +1,212 @@
+\chapter{Iteration 2: Design and Implementation}
+\label{ch:iteration2}
+
+Iteration 2 runs from the Mid evaluation to the FYP-1 Final. Its purpose was not to add breadth for its own sake but to answer the main weakness of Iteration 1: the fault, the check that caught it and the rule that repaired it were all written by us, and nothing measured how much that mattered. This chapter describes what was built, the algorithms behind it, the two pre-registered benchmarks, and what the results do and do not show.
+
+\section{Iteration Objectives}
+
+\begin{enumerate}
+\item Remove the hand-written repair rules: take the corrected value for a replay from the check that failed.
+\item Test the method on more than one kind of silent failure, and generate many runs at once.
+\item Turn ranking and verification into one action that stops at the first confirmed suspect.
+\item Measure detection, attribution and verification against simple baselines, with checks removed on purpose, under a protocol fixed before any result existed.
+\item Let a confirmed finding live on as a regression test.
+\item (Stretch, C-07) Work with the observability tools teams already use: Arize Phoenix and Langfuse.
+\end{enumerate}
+
+\section{Selected Use Cases / Features}
+
+{\small
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.07\linewidth}>{\raggedright\arraybackslash}p{0.27\linewidth}>{\raggedright\arraybackslash}p{0.33\linewidth}>{\raggedright\arraybackslash}p{0.22\linewidth}}
+\caption{Iteration 2 features}\label{tab:it2-features}\\
+\toprule
+\textbf{ID} & \textbf{Feature} & \textbf{Where in the product} & \textbf{Requirements} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{ID} & \textbf{Feature} & \textbf{Where in the product} & \textbf{Requirements} \\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+F4 & Corrections derived from the failed check (changed) & Every experiment says ``patched from check \ldots'' & FR-VER-01, ADR-011 \\
+F4 & Re-execution test when no check names a value (new) & ``Re-run test'' on a suspect; rule VR-1/RX & FR-VER-06, ADR-013 \\
+F9 & Investigate: verify ranked suspects in order within a replay budget & Case page, \emph{Investigate} & FR-VER-01..06 \\
+F10 & Fault Lab: three fault types, batch generation & \emph{Fault Lab} & FR-RUN-02 \\
+F11 & Regression-test export & Case page, \emph{Export regression test} & FR-REP-02 \\
+F12 & Evaluation: benchmark results with intervals & \emph{Evaluation} & F20 v0 \\
+F13 & Connections: import from Phoenix and Langfuse, send runs, write the verdict back & \emph{Connections}; run and case pages & FR-INT-01..06, ADR-012 \\
+-- & Interface redesign (Inbox, case page, run tabs) & Every screen & Panel action A1 \\
+\end{longtable}
+}
+
+\section{Design}
+
+The architecture of Chapter~\ref{ch:design} did not change shape. One package was added beside the core, \texttt{granite\_connectors} (Phoenix and Langfuse clients, depending only on the core and the standard library), and the core gained three modules (\texttt{interventions.py}, \texttt{investigation.py}, \texttt{regression.py}). The API gained five tables (investigations, batches and their runs, connections and trace links); no existing table changed, so Mid-1 databases keep working. The core still imports no web, database or network code, which a CI check enforces; that is why the evaluation harness can call the same functions the product uses. All 21 design diagrams were regenerated from the code for this report (Appendix~\ref{app:diagrams}), and the decisions are recorded as ADR-011 (check-derived corrections), ADR-012 (connectors) and ADR-013 (re-execution test).
+
+\section{Implementation}
+
+\subsection{Corrections taken from the failed check}
+
+A step check such as \texttt{approx(s4.refund\_amount, sum(pluck(s3.items\_to\_refund, 'price')))} already contains the correct value of the field it tests: the right-hand side. When it fails, \texttt{derive\_intervention} recognises the forms \texttt{<path> == <expr>} and \texttt{approx(<path>, <expr>)}, either way round and as conjuncts of \texttt{and}; requires the path to be an output field of the step under test; evaluates the expression against the trace and the source of truth; and patches only the conjuncts that are false, so one patch changes one thing. The experiment records the source as \texttt{check} and names the check. Refund Desk no longer has any repair rule. Two step checks were rewritten so they compare a field with its expected value (CT-LOOKUP, CT-INTAKE), and an outcome check was added for a request that loses an item (CHK-OUT-3).
+
+\subsection{Three fault types and Fault Lab}
+
+Each fault enters the workflow in a different place and is deterministic, so a run can be reproduced: \emph{stale price} (the Order Lookup tool returns an outdated price), \emph{dropped item} (Intake keeps one of the items the customer named) and \emph{handoff drift} (the price list is changed between Policy and the Refund Calculator, so Policy's own output is correct and the damage is in transit). The runner gained input-stage faults for the last one. A fault's ground truth is stored apart from the trace and is never given to detection, attribution or verification. Fault Lab generates every chosen fault and a clean run for every chosen task in one request.
+
+\subsection{Investigate}
+
+\texttt{investigate} walks the ranked suspects from the top. For each it asks the caller to verify it; a suspect that cannot be tested is skipped at no cost; the walk stops at the first CONFIRMED verdict or when another experiment would exceed the replay budget (21 replays by default, three experiments of five replays and two controls). The API stores each attempt as an ordinary experiment, so an investigation leaves exactly the same evidence as verifications started by hand.
+
+\subsection{The re-execution test}
+\label{sec:it2-rx}
+
+Benchmark v0 (Section~\ref{sec:it2-results}) showed that check-derived corrections have a cost: a step with no failed check has no corrected value, so it cannot be tested, and when the origin's own check is missing Investigate skips the origin. We added a second way to test a suspect, used only when no patch exists and only for runs Granite executed itself:
+
+\begin{itemize}
+\item \textbf{Re-run arm (N replays):} the steps before the suspect are reused as recorded; the suspect and everything after it run again.
+\item \textbf{Control arm (M replays):} the steps up to and including the suspect are reused as recorded; only the later steps run again, exactly as for a patch.
+\end{itemize}
+
+The controls are what make this sound. An innocent step \emph{after} the origin reproduces the wrong outcome when re-run. An innocent step \emph{before} the origin re-runs the origin as well, but so do its controls, so both arms come out right and the verdict cannot be CONFIRMED. Only the step whose recorded output is the problem flips the outcome in the re-run arm and not in the controls. The decision uses VR-1's thresholds (at least 80\% of the re-run replays correct, at most 20\% of the controls), but a low pass rate gives INCONCLUSIVE, never REFUTED: a fault that repeats on every run, such as a bug in code or wrong data at the source, survives a re-run too, so a re-run cannot clear a step. We call this rule VR-1/RX. Imported traces are never re-executed, because re-running Granite's copy of a step would test a different program from the one that produced the trace.
+
+The test has a clear limit: it confirms \emph{transient} faults (a stale read, a sampling error, a value damaged in a hand-off). In our benchmark the injected faults are not injected again on a re-run, which is what makes them transient.
+
+\subsection{Regression export}
+
+A confirmed finding exports a zip with the case as JSON (task, seed, model, target checks, origin, the intervention and the failing trace), a pytest file and a README. The test re-checks the stored failing trace, which guards the checks themselves, and re-runs the workflow on the same task, which fails while the cause is present and passes once it is fixed. Model answers come from the recording, so it runs in CI without a model.
+
+\subsection{Connections with Arize Phoenix and Langfuse}
+
+A connection names a platform, a server, a project or trace name, and the Granite workflow whose checks apply. Granite reads traces, maps spans to steps, runs the workflow's checks and opens findings; sends its own runs as spans with stable ids, so sending twice changes nothing; and writes a verdict back onto the origin step's span as a Phoenix annotation or a Langfuse score. Keys stay in environment variables and are never stored or returned. Traces whose steps do not match the workflow are skipped with the missing steps named. Phoenix was checked against a real local server (eight live checks); Langfuse against a real Langfuse Cloud project on 25 November (PR \#13).
+
+\section{Completed Features / Module}
+\label{sec:it2-interface}
+
+All features in Table~\ref{tab:it2-features} work end to end in the deployed build. The interface was redesigned after studying leading observability tools: an Inbox lists findings by what they need (needs you, being verified, decided); each finding opens as one case page with a side panel that always shows the verdict with its counts, the next step and the exports; run pages have Trace, Checks and Data tabs; and every suspect says how it would be tested (``Verify'' with a patch or ``Re-run test''). Contrast is measured in a real browser in light and dark themes, and phones get stacked rows.
+
+\section{Technical Implementation Details}
+
+The new code follows the Iteration 1 conventions: typed Python (mypy strict), Pydantic models for every record that crosses a boundary, pure functions in the core with persistence in the API, and one test file per module. Notable details: the investigation's stop rule lives in the core and receives \texttt{verify} as a function, so the API and the harness share it; the re-execution change is confined to three functions (\texttt{plan\_intervention}, \texttt{execute\_replay}, \texttt{summarize}); the cassette writer is atomic and keeps the prompt fingerprint; and the evaluation harness pins every source file it depends on by SHA-256 in its results.
+
+\section{Algorithms and Technical Decisions}
+
+\textbf{Why take corrections from checks rather than ask a model?} A value derived from a check against the source of truth is exact and independent of the workflow's own model; a model's suggestion would put a second model inside the proof. Change C-05 removed the fix-suggestion agent; if one is added later, every suggestion would have to pass VR-1 like any other change.
+
+\textbf{Why a fallback and not a replacement?} A patch can confirm a persistent fault and gives the corrected value; a re-run cannot. The patch therefore stays first.
+
+\textbf{Why never refute on a re-run?} Because the honest answer for a step whose re-run does not help is ``not shown either way''. Refuting it would clear steps with persistent bugs.
+
+\section{Evaluation}
+\label{sec:it2-results}
+
+Both studies were pre-registered: questions, setup, metrics and predictions were written and hashed before the run (\texttt{research/\allowbreak{}eval/\allowbreak{}prereg-v2.md}, \texttt{prereg-v3.md}). Both files were drafted by the AI assistant at the team's request (AI usage log, sessions 26 and 32). The setup is the same in both: the 10 delivered-order example tasks, each run clean and with each of the three faults (40 runs), the local model llama3.2:3b, N = 5, M = 2 and a budget of 21 replays. To measure how much our own checks help, the step checks were thinned: all five kept (100\%), three kept (60\%) or two kept (40\%), with three seeded random subsets per run at 60\% and 40\%, so each level below 100\% has 90 cases built from the same 30 faulty runs. Rates carry Wilson 95\% intervals~\cite{wilson1927}, which treat the cases as independent and are therefore narrower than they should be at 60\% and 40\%. Benchmark v0 ran on 15 November; benchmark v1 on 1 and 2 December, re-using v0's runs byte for byte from the recording and adding the re-execution test and a larger judge.
+
+\subsection{Detection}
+
+All 30 faulty runs were detected (30/30, interval 89--100\%), 10/10 for each fault. One of the 10 clean runs was flagged; reading it shows a genuine model error that nobody injected (the Refund Calculator added the prices wrongly and the customer would have been told \$4{,}047.67), so it counts as a true finding rather than a false alarm, but we report it as a flag on a clean run.
+
+\subsection{Where did it begin? Top-1 accuracy}
+
+{\small
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.36\linewidth}>{\raggedright\arraybackslash}p{0.17\linewidth}>{\raggedright\arraybackslash}p{0.17\linewidth}>{\raggedright\arraybackslash}p{0.17\linewidth}}
+\caption{Top-1 attribution by step-check coverage (detected faulty runs; benchmark v1)}\label{tab:it2-top1}\\
+\toprule
+\textbf{Method} & \textbf{100\% (n = 30)} & \textbf{60\% (n = 90)} & \textbf{40\% (n = 90)} \\
+\midrule
+\endfirsthead
+\bottomrule
+\endlastfoot
+Last agent (where the error showed) & 0\% & 0\% & 0\% \\
+Earliest failing check & 100\% & 64\% (54--74) & 44\% (35--55) \\
+Granite ranking & 100\% & 90\% (82--95) & 82\% (73--89) \\
+Granite with verification, patch only (v0) & 100\% & 90\% (82--95) & 82\% (73--89) \\
+\textbf{Granite with verification and the re-run test} & \textbf{100\%} & \textbf{99\% (94--100)} & \textbf{96\% (89--98)} \\
+LLM judge, llama3.2:3b, whole trace & 33\% (19--51) & -- & -- \\
+LLM judge, qwen2.5:7b, whole trace & 0\% (0--11) & -- & -- \\
+LLM judge, qwen2.5:7b, trace and the kept checks (30 cases, first subset) & -- & -- & 40\% (25--58) \\
+\end{longtable}
+}
+
+With every check kept, the simple baseline ties Granite at 100\%: each fault is caught by its origin's own check, so there is nothing to rank. As checks are removed, the earliest failing check falls quickly while Granite's ranking falls slowly, and at 40\% the intervals no longer overlap. In v0, verification added nothing on top of the ranking: every ranking miss was a stale-price run with CT-LOOKUP removed, and with that check gone nothing could test Order Lookup. With the re-execution test, verification now recovers most of these cases: on stale-price runs at 40\%, top-1 rose from 47\% (14/30) to 87\% (26/30).
+
+\textbf{The judge baselines.} The larger judge did worse than the smaller one, against our prediction. Reading its answers shows why: given the trace alone, the 7B model blamed the Policy step (s3) in every run (once written as ``3'', which the parser counts as no answer), and no fault in this study is injected there. The 3B judge's 10 of 30 is also partly a habit: it blamed the Refund Calculator in 21 of 30 runs, and that happens to be the origin in all ten handoff-drift runs, which are its only right answers. Given the results of the kept checks as well, the 7B judge named the origin in 12 of 30 cases (40\%), against 24 of 30 (80\%) for Granite's ranking on the same cases. With one prompt, two small models and three fault positions, this shows that these judges are weak here, not that language-model judges are weak in general.
+
+\subsection{Can a confirmed verdict be trusted?}
+
+{\small
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.1\linewidth}>{\raggedright\arraybackslash}p{0.2\linewidth}>{\raggedright\arraybackslash}p{0.2\linewidth}>{\raggedright\arraybackslash}p{0.2\linewidth}>{\raggedright\arraybackslash}p{0.12\linewidth}}
+\caption{Precision and coverage of confirmed verdicts (benchmark v1)}\label{tab:it2-trust}\\
+\toprule
+\textbf{Checks kept} & \textbf{Verification} & \textbf{Confirmed answers that were right} & \textbf{Cases ending confirmed} & \textbf{Replays per case} \\
+\midrule
+\endfirsthead
+\bottomrule
+\endlastfoot
+100\% & patch only & 28/28 & 28/30 (93\%) & 7.0 \\
+100\% & patch or re-run & 28/28 & 28/30 (93\%) & 7.9 \\
+60\% & patch only & 55/55 & 55/90 (61\%) & 4.7 \\
+60\% & patch or re-run & 83/83 & 83/90 (92\%) & 8.9 \\
+40\% & patch only & 38/38 & 38/90 (42\%) & 3.3 \\
+40\% & patch or re-run & 80/80 & 80/90 (89\%) & 10.3 \\
+\end{longtable}
+}
+
+No investigation, with either kind of verification, confirmed a step other than the injected one: 121 of 121 confirmed answers were right with patches only, and 191 of 191 with the re-execution test as well (the lower end of the interval at 40\% with re-execution is 95\%). These counts repeat the same 30 faulty runs under different check subsets, so they are not independent, and the true uncertainty is wider than the intervals suggest; the number of separate failures behind them is 30. With verification by patch only, every ranking miss was left unconfirmed. In practice this means a reader can treat a CONFIRMED verdict as trustworthy and an unconfirmed ranking as a lead to check, and the re-execution test makes the trustworthy case much more common, at about three times the replays. The precision finding for patch-only verification was first noticed when re-reading v0 on 1 December, after its results were known; it is reported as exploratory there and as pre-registered (prediction E7) in v1.
+
+\subsection{The re-execution test on known steps}
+
+With every check kept, a re-execution test was also run on the injected step and on the innocent step it reads from. It confirmed the true origin in 27 of 30 runs (90\%, interval 74--97\%; 9/10 for each fault). The three that were not confirmed are the three faults of one task (\#W1326557), where both arms failed in every replay: something later in that run fails consistently for this order, so neither arm could pass, and the verdict was inconclusive rather than wrong. The innocent upstream step was confirmed in 0 of 20 runs (interval 0--16\%). In 18 of them every re-run and every control came out right (5/5 and 2/2): re-running the upstream step also re-ran the origin, and so did the controls, which is the case the design predicts. The other two, again on task \#W1326557, failed in both arms.
+
+\subsection{Why controls: confirmations by chance}
+
+Benchmark v0 also tested the controls directly. On each detected run, an innocent step was patched with its own unchanged value, so any confirmation is luck. A single replay with no control ``confirmed'' 9 of 30 such placebos (30\%); VR-1 confirmed none (0/30). All nine came from handoff-drift runs, where replaying from Policy re-sends clean data whatever the patch says; that is exactly the case controls exist for.
+
+\subsection{Results against the predictions}
+
+{\small
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.06\linewidth}>{\raggedright\arraybackslash}p{0.48\linewidth}>{\raggedright\arraybackslash}p{0.3\linewidth}>{\raggedright\arraybackslash}p{0.06\linewidth}}
+\caption{Pre-registered predictions and results}\label{tab:it2-pred}\\
+\toprule
+\textbf{ID} & \textbf{Prediction} & \textbf{Result} & \textbf{Held} \\
+\midrule
+\endfirsthead
+\bottomrule
+\endlastfoot
+E1 & Detection of at least 90\% & 30/30 & Yes \\
+E2 & At most 1 of 10 clean runs flagged & 1/10 (a genuine model error) & Yes \\
+E3 & At 100\%, ranking and earliest check tie near 100\% & both 30/30 & Yes \\
+E4 & At 40\%, ranking below 100\%; verification no lower & 82\% and 82\% (no gain) & Yes, no gain \\
+E5 & VR-1 confirms no more placebos than one replay & 0/30 against 9/30 & Yes \\
+E6 & With re-execution, at least 85\% at 40\% and above 90\% at 60\% & 96\% and 99\% & Yes \\
+E7 & No confirmation of a wrong step; precision at least 95\% & 0 wrong; 191/191 & Yes \\
+E8 & Upstream re-execution confirms none & 0/20 & Yes \\
+E9 & Origin re-execution confirms at least 80\% & 27/30 (90\%) & Yes \\
+E10 & More cases end confirmed, at a higher replay cost & 89\% against 42\% at 40\%; 10.3 against 3.3 replays & Yes \\
+E11 & The 7B judge beats the 3B judge but stays below Granite's ranking & 0/30 against 10/30 for the 3B judge; with checks 12/30 against 24/30 for the ranking on the same cases & \textbf{In part} \\
+\multicolumn{4}{p{0.94\linewidth}}{\footnotesize E11: the first half was wrong (the larger judge did worse than the smaller one); the second half held.} \\
+\end{longtable}
+}
+
+\subsection{What the results do not show}
+
+\begin{itemize}
+\item \textbf{The faults and the checks are ours.} The coverage levels measure how much that helps, but a system whose failures we did not write is still needed; it is the first item of FYP-2 (Section~\ref{sec:fyp2-evaluation}).
+\item \textbf{The re-execution test confirms transient faults only}, and in this study the injected faults are transient by construction. A real persistent bug would leave it inconclusive.
+\item \textbf{Ten tasks, one workflow, one small model.} The intervals are wide, and the results say nothing yet about other workflows or larger models.
+\item \textbf{The judge baselines are open models on a laptop CPU}, not frontier models. A stronger judge may do much better; that comparison belongs in FYP-2.
+\item \textbf{The pre-registrations are pinned by hash, not by an earlier commit.} Each results file stores the SHA-256 of its protocol, but neither protocol was committed to Git before its run, so the order rests on the hash and the dated usage log.
+\item \textbf{Repeat runs were served from the recording.} v1 re-used v0's runs exactly, so it is not an independent replication of detection and ranking, only of the new verification parts.
+\end{itemize}
+
+\section{Tools, Frameworks and Technologies}
+
+No new runtime dependency was added for the product; the connectors use the Python standard library for HTTP. Development and test tools added in this iteration: Playwright for the browser test and the demonstration recording, and the \texttt{qwen2.5:7b} model (Apache-2.0) through Ollama as an evaluation baseline. Licences are recorded in the dependency register.
+
+\section{Demonstration Evidence}
+
+The deployed build at \url{https://granite-demo.onrender.com} serves every Iteration 2 feature except the re-execution test, which is still to be merged; CD deployed it after CI passed on 25 November 2026. Screenshots of the new screens are in \texttt{evidence/\allowbreak{}demos/\allowbreak{}2026-11-15\_ui-*.png}; the benchmark result files, with per-run tables, are in \texttt{research/\allowbreak{}eval/\allowbreak{}results/}; and a recording of the full demonstration journey, made by driving the real interface, accompanies this report.
+
+\section{Iteration Outcome}
+
+Iteration 2 delivered the five committed items, the integration stretch item and one improvement that came out of the evaluation itself. The headline is not a single accuracy number but a property we can defend: in these benchmarks every confirmed verdict was right, and the re-execution test made confirmed verdicts the common case even when the origin had no check. The weakest point is unchanged and stated: the faults and the system are still ours.

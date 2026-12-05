@@ -406,3 +406,40 @@ Confirmed Python 3.13.7 + networkx 3.5 + scikit-learn 1.8.0 available locally (`
   - The CI job: added, but it has not run on GitHub.
 - **Not done.** A manual screen-reader pass and 200% zoom check; the usability check with three people; the P2 items (import page, run comparison, timeline, command palette). Nothing was committed or pushed.
 
+
+## Thirty-first session, 2026-11-22: one-page progress summary (Shahoud)
+
+- **Tool.** Claude Code (Claude Opus 5.5).
+- **Asked for.** A one-page, plain-language PDF of what was done for the FYP-1 Final and what is left; revised the same day to drop the items Shahoud reported done (scope approval, work pushed, poster submitted) and all names.
+- **Produced.** `docs/plan/fyp1-final-summary.html` and `deliverables/stage-2-fyp1-final/granite_progress-summary_fyp1-final_draft.pdf`.
+- **Not checked.** The team has not reviewed the wording.
+
+## Thirty-second session, 2026-12-01 to 2026-12-02: FYP-1 Final preparation (Shahoud)
+
+- **Tool.** Claude Code (Claude Opus 5.5), with four research agents that failed on a usage limit before producing anything.
+- **Asked for.** Everything for the FYP-1 Final: audit, improvements, evaluation, report, slides, poster check, demo script, backup video, question bank, Forms 10 and 13.
+- **Facts supplied by Shahoud, not checked by the assistant.** No specific feedback was given at Mid-1; the supervisor approved C-05 and C-07 around 22 November.
+- **Produced.**
+  - The re-execution test (ADR-013, change C-08, requirement FR-VER-06): core (`verification.py`, `runner.py`, `experiment.py`), API (`can_reexecute`, `verify_method`), interface (Re-run test button, replay plan, rule VR-1/RX); tests at every level; two tests rewritten because the behaviour they fixed changed (SYS-ERR-05 and one API test).
+  - Pre-registration v3, written and hashed (`5a5be44b…`) before the code existed; `research/eval/benchmark_v1.py`; benchmark v1 run live (llama3.2:3b; qwen2.5:7b as a judge baseline).
+  - The Evaluation page extended for v1; the video recording script `apps/web/e2e/demo.video.ts`.
+  - Registers: change log (C-05 and C-07 recorded as approved as reported; C-08), Form 10 v3.0, Form 13 rows for sessions 25 to 32, master plan FR-VER-06, regenerated traceability, test catalogue and design pack.
+  - The Final report (`docs/report/`): new chapter "Iteration 2", appendices for Forms 10 and 13 and a user manual, rewritten abstract, executive summary, Chapters 3 and 10 and the conclusion, updates to Chapters 1, 4, 8 and 9, five verified references added.
+  - The slide deck (claude.ai Slides artifact), the demo runbook v2.0, the question bank, the backup video.
+- **Checked by running.** All Python suites, the system suite, type checks, lint, security scan, architecture and generated-file checks; the web suite file by file; the browser recording of the real journey; the report build.
+- **What went wrong and was fixed.** A PowerShell file write emptied `docs/report/main.tex` (restored from git); the first video stalled because a confirmed finding refuses further verification (the steps were reordered); a chapter claimed all 20 upstream tests had both arms fixed, when 2 had both arms failing (corrected).
+- **Corrected on 2 December, after the judge finished.** Earlier drafts of the report, Form 13, the slides and the question bank credited the team with the pre-registered predictions and the evaluation design, which the assistant had drafted; described commits under a member's name as that member's contribution; marked Form 10 A6 Done; said all eleven predictions held (E11 held only in part); called v0 and v1 two studies of 40 runs, although they share the same runs; and said the re-execution test was already merged. All were rewritten.
+- **Also on 2 December.** The design pack was found to show the scope from before C-05 (an SDK, a GSM8K workflow and fix suggestions as planned, Fault Lab and evaluation as not built); its generators, Chapter 5, the requirements appendix, the traceability table and the code walkthrough were brought up to date, and `scripts/build_report_figures.py` was added. A layout bug that split the verdict sentence on the case page was fixed, and the video was recorded again.
+- **Judgements the team must check, not accept.** The re-execution design and rule VR-1/RX; the wording of every report chapter (each author must rewrite theirs); the owner-of-record table in Chapter 3; the slide wording; the classification in Form 13.
+- **Not done.** Commits, the v0.2.0 tag, usability sessions, the code walkthroughs, signatures.
+
+## Thirty-third session, 2026-12-02: visual redesign of the Final slides (Shahoud)
+
+- **Tool.** Claude Code (Claude Opus 5.5).
+- **Asked for.** A professional, mostly visual slide deck for the FYP-1 Final with meaningful SVG and PowerPoint animation, speaker notes, a compliance matrix and a quality report.
+- **Produced.** `scripts/build_slides.py` and `scripts/slides/` (one scene description rendered as native PowerPoint shapes with a timeline, as animated SVG and as an offline HTML deck), `scripts/export_slides.ps1`, `docs/slides/` (sources, SVGs, speaker script, compliance matrix, quality report), and in `deliverables/stage-2-fyp1-final/` the deck as `.pptx`, `.pdf`, `.html` and `.mp4`.
+- **Who wrote what.** The assistant chose the story, the layout and the wording, and wrote the speaker script. The numbers come from the repository's results files and from a run of the product made in this session.
+- **Checked by running.** The demo case was run on the local build to read its real values; 593 tests were re-run and passed; the deck was opened, stepped through and exported in PowerPoint 16; the HTML deck was played through in Chrome.
+- **Corrected while writing.** The shop data is tau-bench data, not "real shop data"; the Refund Calculator also rounds in the demo run, so the slides do not say that every other step was right; the in-app guide lists 8 features, not 13.
+- **Judgements the team must check, not accept.** Which poster file was submitted; the split of the talk between members; every sentence of the speaker script, which each speaker should say in their own words; the wording of the Form 13 slide.
+- **Not done.** A timed rehearsal by the three speakers; a check on the projector and laptop of the evaluation room.

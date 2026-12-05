@@ -85,6 +85,9 @@ We no longer claim to be "first" or that "nobody verifies fixes": DoVer and seve
 
 The main challenges are: making replays reproducible enough that a verdict means something when the model is non-deterministic (solved with recorded answers, pinned seeds and control replays); evaluating user-written check expressions safely without allowing code execution (solved with our own evaluator over a whitelist of syntax nodes); attributing a failure without leaking the injected fault's ground truth into the analysis (enforced by a test); keeping upstream outputs fixed while re-running only the downstream steps; handling small local models that are slow (5--35 seconds per call on a CPU) and make arithmetic errors; and keeping design documents consistent with fast-changing code (solved by generating diagrams from the code and checking them in CI).
 
+\section{Recent Work, Checked for the Final}
+
+Failure attribution moved quickly during 2026, so the literature was checked again before the Final (sources verified on 2 December 2026). Three directions matter for Granite. First, \textbf{causal and counterfactual methods}: CHIEF builds a hierarchical causal graph from agent logs and uses counterfactual attribution to separate root causes from downstream symptoms~\cite{chief}, and EMFA models how errors spread through a failed run and checks candidates by counterfactual verification~\cite{emfa}; both are evaluated offline on Who\&When~\cite{whowhen}. They support our view that a cause should be tested, not only ranked, and they are the published results FYP-2 will compare against (Section~\ref{sec:fyp2-evaluation}). The difference that remains is where the test happens: Granite re-runs the live workflow with controls and a fixed verdict rule, and a person decides. Second, \textbf{the single-cause assumption is being questioned}: MP-Bench argues that many failures have more than one defensible cause and that low attribution scores partly reflect that assumption~\cite{mpbench}; FYP-2 therefore records every cause a labeller accepts. Third, \textbf{failure taxonomies}: MAST classifies why multi-agent systems fail into 14 modes in three groups~\cite{mast}; two of our injected faults resemble modes it describes (part of the request lost, information damaged between agents), while the stale tool read is a data fault outside its focus on agent behaviour. All three are injected, not observed, which is why FYP-2 needs a system with natural failures.
 \section{Research Findings and Design Decisions}
 
 {\small
@@ -108,6 +111,7 @@ TraceElephant: incomplete traces limit diagnosis & Every step records its full i
 Fault injection gives exact ground truth (AgenTracer; Spike 3b) & Faults are rule-based and their ground truth is stored but hidden from attribution \\
 A preventive classifier gave near-random signal (Spike 7) & Dropped from scope and reported as a negative result \\
 DoVer and commercial tools already re-execute or diagnose & Novelty re-baselined to checks + provenance + controls + self-hosting \\
+CHIEF and EMFA (2026) verify attribution counterfactually, offline on logs & Granite's contribution stated as controlled replay on the live workflow with a fixed rule and a person deciding; FYP-2 compares on Who\&When \\
 Cost estimate from measured token counts & Zero-cost design: local Ollama model and recorded answers (ADR-008) \\
 \end{longtable}
 }

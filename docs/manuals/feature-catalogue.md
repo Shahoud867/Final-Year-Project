@@ -97,16 +97,18 @@ Screenshots of the redesigned interface (2026-10-14): [command center](../../evi
 
 | Input | Type and rule |
 |---|---|
-| Hypothesis | One of the ranked steps that a replay can test: one of its own checks failed and says what its output should be (ADR-011) |
+| Hypothesis | One of the ranked steps. If one of its own checks failed, that check says what its output should be (ADR-011). Otherwise, on a run Granite executed itself, the step is tested by running it again (ADR-013) |
 | Fix replays N | 1 to 10, default 5 |
 | Control replays M | 0 to 5, default 2 |
 | Model | `recorded`, `live` or `auto` |
 
 **The correction.** The value patched into the fix replays is taken from the failed check itself, for example the catalogue items CT-LOOKUP expected; no repair rule is written by hand ([ADR-011](../adr/adr-011-check-derived-interventions.md)).
 
+**The re-run test.** When no check names a corrected value, the replays run the suspect step again, fresh, and the controls keep its recorded output. The rule is then VR-1/RX: the same thresholds for **confirmed**, but a low pass rate is **inconclusive**, never refuted, because a fault that repeats on every run survives a re-run. It can therefore confirm only faults that do not repeat ([ADR-013](../adr/adr-013-reexecution-test.md)). Imported runs are never re-run.
+
 **Output.** A verdict under the fixed rule VR-1 ([ADR-006](../adr/adr-006-vr1-verdict-rule.md)): **confirmed** when at least 80% of the fix replays are correct and at most 20% of the controls are; **refuted** when at most 20% of the fix replays are correct; otherwise **inconclusive**. Also the counts, a 95% Wilson interval, every replay's output, and a diff of the original and fixed answers. Confirmed moves the finding to V2.
 
-**Edge and failure cases that work.** A step whose own checks pass is refused ("no automatic replay"): nothing says what its corrected output would be, so nothing is guessed. N or M out of range is refused with 422. If replays cannot run (for example recorded mode has no saved answer for a control), the result is "error, no verdict", the reason is stated, and the finding stays open for another attempt. A fix that repairs the target check but breaks another check does not count as a pass (regression guard).
+**Edge and failure cases that work.** On an imported run, a step that no check can correct is refused with the reason: nothing says what its output should be, so nothing is guessed. N or M out of range is refused with 422. If replays cannot run (for example recorded mode has no saved answer for a control), the result is "error, no verdict", the reason is stated, and the finding stays open for another attempt. A fix that repairs the target check but breaks another check does not count as a pass (regression guard).
 
 **Where.** UI `components/Verify.tsx`, `Outcome.tsx` · API `POST /api/hypotheses/{id}/experiments`, `GET /api/experiments/{id}` · code `granite_core/verification.py`, `experiment.py`, `services/experiments.py` · tests `test_verification.py`, `test_experiment.py`, `test_faults_and_verification.py`.
 

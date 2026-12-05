@@ -63,7 +63,7 @@ Scope: the web interface only. No feature was added or removed, no API endpoint 
 | g | The interface carries its own copy of rule VR-1's thresholds and of the lifecycle table, used only to explain a verdict and to draw the rules | A verdict must be explained next to its numbers; fetching the rule at run time would add an endpoint | Two server tests fail if the copies differ from `verification.py` and `lifecycle.py` (`apps/api/tests/test_platform.py`). Verdicts and allowed actions still come only from the server |
 | h | The form validates a task before sending it, with the server's own wording | Faster feedback; the server remains the authority and refuses the same input | Defect D-12 closed for the replay counts as well |
 
-## C-05 (proposed on 2026-11-14, not approved): committed scope for the FYP-1 Final and the FYP-2 baseline
+## C-05 (proposed on 2026-11-14; approved by the supervisor around 22 Nov 2026, as reported by the team): committed scope for the FYP-1 Final and the FYP-2 baseline
 
 Drafted by the AI assistant for the team to take to the supervisor (handbook C.5.3: a change to scope is recorded and approved before it is acted on). The full table is in the [completion plan](../plan/fyp1-completion-plan.md), section 3. Nothing in this entry is in force until it is signed.
 
@@ -75,11 +75,11 @@ Drafted by the AI assistant for the team to take to the supervisor (handbook C.5
 | Evidence that prompted it | [Execution status](../plan/execution-status.md), update of 2026-11-14; [feasibility notes](../../research/eval/results/2026-10-07_refund-desk-feasibility-notes.md); the vendor and paper check in the [product strategy](../plan/product-strategy.md), section 2 |
 | What it affects | Master plan sections 12, 31 and 32; the FYP-2 milestone register; the report's requirements and FYP-2 plan chapters. The registered title is unchanged; the report states that repair means a corrected value verified by replay and applied only by a person |
 | Made before results? | Yes. No evaluation beyond the feasibility run of 2026-10-07 exists |
-| Approved by / date | Dr. Adil Majeed / **not yet signed** |
-| Status | Proposed. The team has not yet discussed it |
+| Approved by / date | Dr. Adil Majeed / around 22 November 2026, reported by Shahoud Shahid on 2026-11-22 and 2026-12-01. **No signed copy or minutes are in the repository yet**: attach them here |
+| Status | Approved (reported); in force. Merged to `main` on 2026-11-22 |
 
 
-## C-06 (recorded on 2026-11-15, not approved): how the C-05 scope was implemented
+## C-06 (recorded on 2026-11-15; covered by the C-05 approval): how the C-05 scope was implemented
 
 Made by the AI assistant at Shahoud Shahid's request, on branch `feat/fyp1-final-scope`, uncommitted. **Acted on before C-05 was approved**, which the handbook (C.5.3) asks teams not to do; the branch should be merged only after the supervisor signs C-05 and this entry.
 
@@ -98,9 +98,9 @@ Made by the AI assistant at Shahoud Shahid's request, on branch `feat/fyp1-final
 | Field | Content |
 |---|---|
 | Made before results? | Items a to d were built and tested before the benchmark ran; the benchmark protocol was hashed before the run |
-| Approved by / date | Dr. Adil Majeed / **not yet signed** |
+| Approved by / date | Covered by the C-05 approval (around 22 November 2026, reported by the team); no signed copy yet |
 
-## C-07 (proposed on 2026-11-15, not approved): integrations with Langfuse and Arize Phoenix
+## C-07 (proposed on 2026-11-15; approved by the supervisor around 22 Nov 2026, as reported by the team): integrations with Langfuse and Arize Phoenix
 
 Drafted by the AI assistant for the team to take to the supervisor. Design and evidence: [integrations strategy](../plan/integrations-strategy.md).
 
@@ -110,6 +110,18 @@ Drafted by the AI assistant for the team to take to the supervisor. Design and e
 | What does not change | The five committed FYP-1 items (C-05); the core's contract (Granite Trace v1); rule VR-1 |
 | Why | Teams already capture traces in these tools; reading them makes Granite usable on real applications without re-instrumenting, and writing verdicts back puts them where teams already look |
 | Limits stated up front | Imported traces carry no declared data flow (it is inferred, with lower confidence) and cannot be replayed without a hook, so imported findings stop at V1 unless the application offers replay |
-| Approved by / date | Dr. Adil Majeed / **not yet signed** |
-| Status | Proposed; **implemented on branch `feat/fyp1-final-scope` on 2026-11-15** at Shahoud's request, with supervisor matters treated as already handled by the team (his instruction). The approval fields above are left for the team to complete; nothing is merged |
+| Approved by / date | Dr. Adil Majeed / around 22 November 2026, reported by Shahoud Shahid. **No signed copy yet** |
+| Status | Approved (reported). Langfuse was verified against a real Langfuse Cloud project on 2026-11-25 (PR #13, `evidence/demos/2026-11-25_langfuse-live-check.json`). History: proposed; **implemented on branch `feat/fyp1-final-scope` on 2026-11-15** at Shahoud's request, with supervisor matters treated as already handled by the team (his instruction). The approval fields above are left for the team to complete; nothing is merged |
 | Implemented as | Phoenix and Langfuse connectors (FR-INT-01 to 06 added to master plan section 15.2), [ADR-012](../adr/adr-012-observability-connectors.md). Departures from the strategy: Phoenix was brought forward from FYP-2 and is the platform verified live (a local Phoenix server needs no account); keys are kept in environment variables instead of encrypted in the database; HTTP uses the standard library instead of `httpx`; Langfuse reads use the v1 observations endpoint, which also works on self-hosted v3. Langfuse has only been tested against an in-memory server |
+
+## C-08 (recorded on 2026-12-01, for the supervisor to note): re-execution test when no check names a corrected value
+
+Made by the AI assistant at Shahoud Shahid's request on branch `feat/fyp1-final-delivery`. It improves committed item 12 (Investigate) and does not add scope.
+
+| Field | Content |
+|---|---|
+| What changes | A suspect that no failed check gives a corrected value for can be tested by running it again: the replays re-run the suspect, the controls reuse its recorded output. Rule VR-1/RX uses VR-1's thresholds but never refutes. Only for runs Granite executed; imported runs keep patch-only verification. The API reports `verify_method` per suspect and the interface labels the test ([ADR-013](../adr/adr-013-reexecution-test.md)) |
+| Why | Benchmark v0 showed that verification never raised accuracy above the ranking: with the origin's own check removed, the origin could not be tested at all |
+| Made before results? | Yes. Pre-registration v3 (`research/eval/prereg-v3.md`, SHA-256 `5a5be44bcaaf3a03`) was written and hashed before the code and before benchmark v1 ran |
+| Tests changed | SYS-ERR-05 and one API test now check the method each suspect would use; the refusal is tested on an imported run (`apps/api/tests/test_integrations.py`); new core and web tests for the rule, the replay arms and the labels |
+| Approved by / date | To be noted by Dr. Adil Majeed |

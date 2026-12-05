@@ -153,6 +153,7 @@ Examples: `granite_report_fyp1-mid_v1.0.pdf`, `granite_slides_fyp1-final_v1.0.pp
 3. **`archive/` and `data/raw/` are exempt** (their names are historical or third-party).
 4. **`research/spikes/` keeps its existing `poc_spike*` names**; the PoC console and documents reference them.
 5. **`docs/report/` keeps the prescribed template's own file names** (`fast-nuces-bs.cls`, `ThesisFigs/FASTLogo.jpg`, `chapters/chapter1_introduction.tex`); the rubric grades template adherence.
+6. **Files whose name the evaluation panel prescribes keep that name** (`FYP1-FinalReport-F26-060-Granite.pdf`). They are listed as `PRESCRIBED` in `scripts/check_workspace.py`.
 
 `python scripts/check_workspace.py` enforces sections 4.1-4.3 outside the exempt areas. Code folders (`apps/`, `packages/`, `workflows/`, `tests/`, `scripts/`) follow their language's naming norms and are only checked for spaces and parentheses.
 

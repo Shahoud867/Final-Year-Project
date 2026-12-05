@@ -1,6 +1,6 @@
 # Quality report: FYP-1 Final slides
 
-Checked on 2 December 2026 on one Windows 11 laptop with PowerPoint 16.0 (build 20625) and Chrome. The checks were run by the AI assistant that built the deck; the team has not reviewed it yet.
+Checked on 2 December 2026 and again, for the revised slides 4 to 12, on 5 December 2026 on one Windows 11 laptop with PowerPoint 16.0 (build 20625) and Chrome. The checks were run by the AI assistant that built the deck; the team has not reviewed it yet.
 
 ## Academic
 
@@ -8,17 +8,17 @@ Checked on 2 December 2026 on one Windows 11 laptop with PowerPoint 16.0 (build 
 |---|---|
 | Every requirement has a slide | Yes: [compliance matrix](compliance-matrix.md) |
 | Forms 10 and 13 read in the handbook before being shown | Yes. Slides 7 and 11 use the forms' own status and category words |
-| Statuses equal Form 10 version 3.0 | Yes: A2, A3, A4, A5, A7 Done; A1, A6 Partly |
-| Length | 6:30 at about 130 words a minute. **Not yet spoken aloud by the team** |
+| Statuses equal Form 10 | Yes: A1 to A5 and A7 Done; A6 Partly |
+| Length | 6:30 at 133 words a minute (867 words). **Not yet spoken aloud by the team** |
 
 ## Technical accuracy
 
 | Check | Result |
 |---|---|
 | Values of the demo case | Read from a run made on the local build that day, including each of the seven replay outputs |
-| Benchmark numbers | Compared with the results files of benchmarks v0 and v1 |
-| 593 tests | All suites re-run and passed that day |
-| CI, CD, live site | Last runs on `main` succeeded (25 November); the site answered `/api/health` |
+| Benchmark numbers | Compared with the results files of benchmarks v0, v1 and v2 |
+| 668 tests | All suites run and passed on 5 December 2026, on branch `feat/fyp1-planned-scope` |
+| CI, CD, live site | Last runs on `main` succeeded (5 December, commit `96258e5`); the site answered `/api/health`. The branch has not been through CI yet |
 | Component names and flows | Compared with `docs/diagrams/architecture.md` and the code |
 | Screenshots | Taken from the running product. The September console is the team's own record in `evidence/demos/` |
 

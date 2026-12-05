@@ -2,7 +2,7 @@
 
 Generated 2026-12-05 by `python scripts/build_index.py`. **Do not edit by hand.** One line per file (path and title); `data/raw/` is summarised per dataset. Layout and naming rules: [`workspace-guide.md`](workspace-guide.md). Old paths: [`archive/migration-map_2026-10-06.tsv`](../archive/migration-map_2026-10-06.tsv).
 
-Entries: 1012
+Entries: 1014
 
 ## (repository root)
 
@@ -10,6 +10,7 @@ Entries: 1012
 |---|---|
 | `.dockerignore` |  |
 | `.env.example` |  |
+| `.git` |  |
 | `.gitattributes` |  |
 | `.gitignore` |  |
 | `CLAUDE.md` | Orientation for AI sessions |
@@ -36,6 +37,9 @@ Entries: 1012
 | `docs/adr/adr-011-check-derived-interventions.md` | ADR-011: Take the corrected value for a replay from the failed check, not from a hand-written repair rule |
 | `docs/adr/adr-012-observability-connectors.md` | ADR-012: Connect to Phoenix and Langfuse through a separate, dependency-free connectors package |
 | `docs/adr/adr-013-reexecution-test.md` | ADR-013: Test a suspect with no corrected value by running it again (re-execution test, rule VR-1/RX) |
+| `docs/adr/adr-014-redaction-vault.md` | ADR-014: Store personal data as tokens, keep the originals in a separate vault |
+| `docs/adr/adr-015-versioned-checks.md` | ADR-015: Checks are edited as append-only versions; the newest version applies to new work |
+| `docs/adr/adr-016-langgraph-adapter.md` | ADR-016: Run LangGraph nodes under Granite's runner for replay; use LangGraph's own checkpoints only as a cross-check |
 | `docs/adr/README.md` | docs/adr: architecture decision records |
 | `docs/brand/granite-favicon-concept.svg` |  |
 | `docs/brand/granite-logo-brief.md` | Granite logo: analysis, concepts and master design prompt |
@@ -118,6 +122,7 @@ Entries: 1012
 | `docs/registers/README.md` | docs/registers |
 | `docs/registers/risk-register.md` | Granite — RAID Register (Risks, Assumptions, Issues, Dependencies) |
 | `docs/report/.gitignore` |  |
+| `docs/report/build.log` |  |
 | `docs/report/chapters/01_students_submission.tex` |  |
 | `docs/report/chapters/02_anti_plagiarism.tex` |  |
 | `docs/report/chapters/03_authors_declaration.tex` |  |
@@ -179,8 +184,6 @@ Entries: 1012
 | `docs/report/main.aux` |  |
 | `docs/report/main.bbl` |  |
 | `docs/report/main.blg` |  |
-| `docs/report/main.fdb_latexmk` |  |
-| `docs/report/main.fls` |  |
 | `docs/report/main.lof` |  |
 | `docs/report/main.log` |  |
 | `docs/report/main.lot` |  |
@@ -225,9 +228,13 @@ Entries: 1012
 |---|---|
 | `research/eval/benchmark_v0.py` | Benchmark v0 on Refund Desk: three fault types, four baselines, a coverage ablation and a nondeterminism ablat |
 | `research/eval/benchmark_v1.py` | Benchmark v1 on Refund Desk: the re-execution test (ADR-013), verification as a trust label, a 7B judge. |
+| `research/eval/benchmark_v2.py` | Benchmark v2 (pre-registration v4): two workflows, two runtimes, 128 runs, recorded answers only. |
+| `research/eval/measure_fcp.mjs` |  |
+| `research/eval/measure_nfr.py` | Measure the performance requirements NFR-01 and NFR-02 (master plan section 31, week 13) on this machine. |
 | `research/eval/prereg-v1.md` | Pre-registration v1: Refund Desk feasibility validation |
 | `research/eval/prereg-v2.md` | Pre-registration v2: benchmark v0 on Refund Desk (three fault types, baselines, two ablations) |
 | `research/eval/prereg-v3.md` | Pre-registration v3: benchmark v1 on Refund Desk (re-execution test, verification as a trust label, a stronger judge) |
+| `research/eval/prereg-v4.md` | Pre-registration v4: benchmark v2 (two workflows, two runtimes, at least 120 runs) |
 | `research/eval/README.md` | research/eval |
 | `research/eval/results/2026-10-07_refund-desk-feasibility-notes.md` | Refund Desk feasibility validation: results and how to read them |
 | `research/eval/results/2026-10-07_refund-desk-feasibility.json` |  |
@@ -238,6 +245,13 @@ Entries: 1012
 | `research/eval/results/2026-12-01_benchmark-v1-notes.md` | Benchmark v1, 2026-12-01: how to read the results |
 | `research/eval/results/2026-12-01_benchmark-v1.json` |  |
 | `research/eval/results/2026-12-01_benchmark-v1.md` | Benchmark v1, Refund Desk (2026-12-01) |
+| `research/eval/results/2026-12-05_benchmark-v2-notes.md` | Benchmark v2, 2026-12-05: how to read the results |
+| `research/eval/results/2026-12-05_benchmark-v2-run1.json` |  |
+| `research/eval/results/2026-12-05_benchmark-v2-run1.md` | Benchmark v2 (2026-12-05) |
+| `research/eval/results/2026-12-05_benchmark-v2-run2.json` |  |
+| `research/eval/results/2026-12-05_benchmark-v2-run2.md` | Benchmark v2 (2026-12-05) |
+| `research/eval/results/2026-12-05_nfr-measurements.json` |  |
+| `research/eval/results/2026-12-05_nfr-measurements.md` | Performance measurements (2026-12-05) |
 | `research/eval/results/run.log` |  |
 | `research/eval/summarize_v1.py` | Recompute benchmark v1's metrics and Markdown summary from the stored per-run rows (no model call, no re-run). |
 | `research/eval/validate_refund_desk.py` | Mid-1 feasibility validation of Granite on Refund Desk. Protocol: research/eval/prereg-v1.md (read it first). |
@@ -292,11 +306,12 @@ Entries: 1012
 
 | Path | Title / description |
 |---|---|
+| `data/cassettes/math_crew_v1.json` |  |
 | `data/cassettes/record.log` |  |
 | `data/cassettes/refund_desk_v1.json` |  |
 | `data/datasets.md` | Granite — Datasets |
 | `data/DOWNLOAD.md` | Datasets — provenance, licensing, and retrieval |
-| `data/raw/agentracer_full/` | third-party dataset: 904 files, 18.5 MB (not listed per file) |
+| `data/raw/agentracer_full/` | third-party dataset: 871 files, 18.4 MB (not listed per file) |
 | `data/raw/gaia_official/` | third-party dataset: 7 files, 0.3 MB (not listed per file) |
 | `data/raw/gsm8k/` | third-party dataset: 2 files, 2.7 MB (not listed per file) |
 | `data/raw/math/` | third-party dataset: 2 files, 4.8 MB (not listed per file) |
@@ -304,6 +319,8 @@ Entries: 1012
 | `data/raw/taubench_retail/` | third-party dataset: 33 files, 3.3 MB (not listed per file) |
 | `data/raw/whowhen_full/` | third-party dataset: 200 files, 10.9 MB (not listed per file) |
 | `data/README.md` | data |
+| `data/seed/gsm8k_v1/problems.json` |  |
+| `data/seed/gsm8k_v1/README.md` | gsm8k_v1 (truth snapshot) |
 | `data/seed/taubench_retail_v1/LICENSE.txt` |  |
 | `data/seed/taubench_retail_v1/orders.json` |  |
 | `data/seed/taubench_retail_v1/products.json` |  |
@@ -338,17 +355,11 @@ Entries: 1012
 | `apps/api/.pytest_cache/.gitignore` |  |
 | `apps/api/.pytest_cache/CACHEDIR.TAG` |  |
 | `apps/api/.pytest_cache/README.md` | pytest cache directory # |
-| `apps/api/.pytest_cache/v/cache/lastfailed` |  |
 | `apps/api/.pytest_cache/v/cache/nodeids` |  |
 | `apps/api/.ruff_cache/.gitignore` |  |
-| `apps/api/.ruff_cache/0.16.10/15968063783077848150` |  |
-| `apps/api/.ruff_cache/0.16.10/5024141415621706587` |  |
+| `apps/api/.ruff_cache/0.16.10/4454759487768224878` |  |
+| `apps/api/.ruff_cache/0.16.10/6919667203854013867` |  |
 | `apps/api/.ruff_cache/CACHEDIR.TAG` |  |
-| `apps/api/granite_api.egg-info/dependency_links.txt` |  |
-| `apps/api/granite_api.egg-info/PKG-INFO` |  |
-| `apps/api/granite_api.egg-info/requires.txt` |  |
-| `apps/api/granite_api.egg-info/SOURCES.txt` |  |
-| `apps/api/granite_api.egg-info/top_level.txt` |  |
 | `apps/api/granite_api/__init__.py` | Granite application layer: HTTP API, persistence and background jobs around granite_core. |
 | `apps/api/granite_api/config.py` | Runtime configuration, read once from environment variables (twelve-factor). No secrets have defaults. |
 | `apps/api/granite_api/db.py` | Engine and session factory. SQLite by default; any SQLAlchemy URL (e.g. PostgreSQL) works. |
@@ -364,13 +375,19 @@ Entries: 1012
 | `apps/api/granite_api/services/__init__.py` | Use cases of the application layer: runs, analysis, experiments, reviews and reports. |
 | `apps/api/granite_api/services/analysis.py` | After a run: persist the trace, run the checks, open findings, rank origin hypotheses, record evidence. |
 | `apps/api/granite_api/services/batches.py` | Fault Lab: generate many runs (chosen faults and clean runs on chosen example tasks) in one action (F12). |
+| `apps/api/granite_api/services/checks.py` | Check editor (F3): write a check, try it on a stored run, save it as a new version, switch it off. |
 | `apps/api/granite_api/services/common.py` | Shared persistence helpers: evidence, audit log, finding transitions. |
 | `apps/api/granite_api/services/connections.py` | Connections to Arize Phoenix and Langfuse: import traces, send runs, write verdicts back (F13, ADR-012). |
+| `apps/api/granite_api/services/definitions.py` | The workflow definition that applies to a run: the code's checks, the check editor's versions, the run's own c |
 | `apps/api/granite_api/services/evaluations.py` | Evaluation results: the benchmark harness's result files, served read-only to the Evaluation page (F20 v0). |
 | `apps/api/granite_api/services/experiments.py` | Verification experiments: replay from a hypothesised step with and without the fix, decide with VR-1. |
+| `apps/api/granite_api/services/imports.py` | Trace import from a file (F10): a Granite Trace v1 document, or a Who&When failure log converted on the way in |
 | `apps/api/granite_api/services/investigations.py` | Investigate: verify a finding's ranked suspects in order until one is confirmed or the budget is spent. |
+| `apps/api/granite_api/services/privacy.py` | Redaction before storage (FR-SEC-01, defect D-07): what is stored is tokenised; originals sit in a separate va |
+| `apps/api/granite_api/services/recovery.py` | Fix suggestion (F15) and recovered run (F16). |
 | `apps/api/granite_api/services/regression.py` | Regression export: a confirmed finding becomes a case file and a pytest module, downloaded as one zip (F17). |
 | `apps/api/granite_api/services/report.py` | A plain-text investigation report for one finding (Markdown), built only from stored records. |
+| `apps/api/granite_api/services/report_pdf.py` | The finding report as PDF (F8). Same content as the Markdown report, laid out for printing and attaching. |
 | `apps/api/granite_api/services/reviews.py` | Human review: the analyst accepts or rejects a finding and closes it. Every decision is recorded. |
 | `apps/api/granite_api/services/runs.py` | Create runs and execute them in the background. |
 | `apps/api/granite_api/views.py` | Turn database rows into API response objects (derived fields live here, not in the tables). |
@@ -378,11 +395,15 @@ Entries: 1012
 | `apps/api/README.md` | granite_api |
 | `apps/api/tests/__init__.py` |  |
 | `apps/api/tests/conftest.py` | API test fixtures. Tests run in recorded mode on the committed cassette: deterministic, no model needed. |
+| `apps/api/tests/test_check_editor.py` | Check editor (F3): versioned checks, validation, dry runs, and that saved versions apply to new runs. |
 | `apps/api/tests/test_fyp1_final_features.py` | FYP-1 Final features through the HTTP API: Investigate, regression export, Fault Lab batches, evaluation resul |
+| `apps/api/tests/test_imports.py` | Trace import from a file (F10): Granite Trace v1 and Who&When logs. |
 | `apps/api/tests/test_integrations.py` | Phoenix and Langfuse integration through the HTTP API (F13): connect, send, import, verify, write back. |
 | `apps/api/tests/test_journeys.py` | End-to-end journeys through the HTTP API (SYS-CORE J1/J2): run, detect, trace, verify, review, report. |
 | `apps/api/tests/test_platform.py` | Validation, errors, security, resilience (SYS-ERR, NFR-SEC, NFR-REL). |
 | `apps/api/tests/test_providers.py` | Live model providers against a local stub server (no real model needed). |
+| `apps/api/tests/test_recovery.py` | Fix suggestion (F15) and recovered run (F16). |
+| `apps/api/tests/test_redaction.py` | Redaction before storage (FR-SEC-01, defect D-07): stored copies carry tokens, replays still use the originals |
 | `apps/api/tests/test_requirements.py` | Acceptance criteria of the Mid-1 functional requirements (master plan section 15), one test per requirement. |
 | `apps/README.md` | apps |
 | `apps/web/.gitignore` |  |
@@ -401,7 +422,9 @@ Entries: 1012
 | `apps/web/src/components/CheckDetail.tsx` |  |
 | `apps/web/src/components/EvidenceLedger.tsx` |  |
 | `apps/web/src/components/Filters.tsx` |  |
+| `apps/web/src/components/FixTools.tsx` |  |
 | `apps/web/src/components/Graph.tsx` |  |
+| `apps/web/src/components/ImportFile.tsx` |  |
 | `apps/web/src/components/Outcome.tsx` |  |
 | `apps/web/src/components/Platforms.tsx` |  |
 | `apps/web/src/components/QuickLook.tsx` |  |
@@ -417,6 +440,7 @@ Entries: 1012
 | `apps/web/src/lib/lifecycle.ts` |  |
 | `apps/web/src/lib/vr1.ts` |  |
 | `apps/web/src/main.tsx` |  |
+| `apps/web/src/pages/Checks.tsx` |  |
 | `apps/web/src/pages/Connections.tsx` |  |
 | `apps/web/src/pages/Evaluation.tsx` |  |
 | `apps/web/src/pages/Evidence.tsx` |  |
@@ -443,8 +467,7 @@ Entries: 1012
 | `apps/web/src/styles/shell.css` |  |
 | `apps/web/src/styles/tokens.css` |  |
 | `apps/web/src/types.ts` |  |
-| `apps/web/test-results/.last-run.json` |  |
-| `apps/web/test-results/demo.video.ts-Granite-FYP-1-Final-demonstration/video.webm` |  |
+| `apps/web/test-results/.playwright-artifacts-0/page@d004d6a763c43ad2d35fd808c57f9cc9.webm` |  |
 | `apps/web/tests/a11y.test.tsx` |  |
 | `apps/web/tests/connections.test.tsx` |  |
 | `apps/web/tests/evidence.test.tsx` |  |
@@ -456,6 +479,7 @@ Entries: 1012
 | `apps/web/tests/home.test.tsx` |  |
 | `apps/web/tests/lib.test.ts` |  |
 | `apps/web/tests/pages.test.tsx` |  |
+| `apps/web/tests/planned-scope.test.tsx` |  |
 | `apps/web/tests/presentation.test.tsx` |  |
 | `apps/web/tests/requirements.test.tsx` |  |
 | `apps/web/tests/run.test.tsx` |  |
@@ -492,8 +516,8 @@ Entries: 1012
 | `packages/granite_connectors/.mypy_cache/3.11/cache.9.db` |  |
 | `packages/granite_connectors/.mypy_cache/CACHEDIR.TAG` |  |
 | `packages/granite_connectors/.ruff_cache/.gitignore` |  |
-| `packages/granite_connectors/.ruff_cache/0.16.10/14052920617289476040` |  |
-| `packages/granite_connectors/.ruff_cache/0.16.10/17825870444918505147` |  |
+| `packages/granite_connectors/.ruff_cache/0.16.10/16457039708808965269` |  |
+| `packages/granite_connectors/.ruff_cache/0.16.10/6310075006053080587` |  |
 | `packages/granite_connectors/.ruff_cache/CACHEDIR.TAG` |  |
 | `packages/granite_connectors/granite_connectors/__init__.py` | Granite connectors: bring traces in from observability platforms and send verdicts back. |
 | `packages/granite_connectors/granite_connectors/export.py` | Turn a Granite trace into neutral spans, so a run can be sent to an observability platform and read back exact |
@@ -504,141 +528,40 @@ Entries: 1012
 | `packages/granite_connectors/granite_connectors/py.typed` |  |
 | `packages/granite_connectors/granite_connectors/spans.py` | The neutral span record every source produces, and the profile that names a team's steps. |
 | `packages/granite_connectors/granite_connectors/testing.py` | In-memory stand-ins for the Phoenix and Langfuse REST endpoints the connectors use. |
+| `packages/granite_connectors/granite_connectors/whowhen.py` | Who&When converter: a failure log of the Who&When benchmark (ICML 2025, MIT licence) -> Granite Trace v1 (F10) |
 | `packages/granite_connectors/pyproject.toml` |  |
 | `packages/granite_connectors/README.md` | granite_connectors |
 | `packages/granite_connectors/tests/__init__.py` |  |
+| `packages/granite_connectors/tests/data/README.md` | Test data |
+| `packages/granite_connectors/tests/data/whowhen_algorithm_1.json` |  |
 | `packages/granite_connectors/tests/test_connectors.py` |  |
+| `packages/granite_connectors/tests/test_whowhen.py` | Who&When converter (F10): logs become Granite traces; the human labels stay apart from the analysis. |
 | `packages/granite_core/.coverage` |  |
 | `packages/granite_core/.gitignore` |  |
 | `packages/granite_core/.hypothesis/.gitignore` |  |
-| `packages/granite_core/.hypothesis/constants/020e895fd6a059b4` |  |
-| `packages/granite_core/.hypothesis/constants/0bbbdc3240b67114` |  |
-| `packages/granite_core/.hypothesis/constants/0c1d2c1e474e9c0a` |  |
-| `packages/granite_core/.hypothesis/constants/0ef890823c425a7c` |  |
+| `packages/granite_core/.hypothesis/constants/118001cc0b9a60b4` |  |
+| `packages/granite_core/.hypothesis/constants/182702740da3969b` |  |
 | `packages/granite_core/.hypothesis/constants/255267f11b6a5371` |  |
-| `packages/granite_core/.hypothesis/constants/287c9005e8775b74` |  |
-| `packages/granite_core/.hypothesis/constants/2a910b6c34d606bf` |  |
 | `packages/granite_core/.hypothesis/constants/2d8bf7b9223e9a1a` |  |
+| `packages/granite_core/.hypothesis/constants/31d3249d00e2a95f` |  |
 | `packages/granite_core/.hypothesis/constants/3329e75fc0dd4421` |  |
-| `packages/granite_core/.hypothesis/constants/3663731d667d476b` |  |
-| `packages/granite_core/.hypothesis/constants/3a76c03500cf6ef4` |  |
-| `packages/granite_core/.hypothesis/constants/3ba374c8c2a95358` |  |
-| `packages/granite_core/.hypothesis/constants/3bc56cf83cd82956` |  |
-| `packages/granite_core/.hypothesis/constants/3d49abf751a4aeef` |  |
-| `packages/granite_core/.hypothesis/constants/3f95b6cd9cc047e7` |  |
-| `packages/granite_core/.hypothesis/constants/4492b90790a254bf` |  |
-| `packages/granite_core/.hypothesis/constants/45f0634bf80f7b3a` |  |
-| `packages/granite_core/.hypothesis/constants/4c212f67d834a2cd` |  |
-| `packages/granite_core/.hypothesis/constants/50af84d21bc8018e` |  |
-| `packages/granite_core/.hypothesis/constants/52b10e8994eec85e` |  |
-| `packages/granite_core/.hypothesis/constants/5402e99dccf2941a` |  |
-| `packages/granite_core/.hypothesis/constants/5d3c6a64ac91e867` |  |
-| `packages/granite_core/.hypothesis/constants/5fa806864b561dcf` |  |
-| `packages/granite_core/.hypothesis/constants/62d0f744afb38256` |  |
-| `packages/granite_core/.hypothesis/constants/6388c1642fcc15cf` |  |
-| `packages/granite_core/.hypothesis/constants/63a4acdfbd5e8e3e` |  |
-| `packages/granite_core/.hypothesis/constants/6485567c1222d2c4` |  |
-| `packages/granite_core/.hypothesis/constants/66193284ddc06407` |  |
-| `packages/granite_core/.hypothesis/constants/6793a01facf17843` |  |
-| `packages/granite_core/.hypothesis/constants/7a35ee7ede7d1ced` |  |
-| `packages/granite_core/.hypothesis/constants/7ba9f0d97ebf4e10` |  |
-| `packages/granite_core/.hypothesis/constants/7c7c0c8174dd4fcc` |  |
-| `packages/granite_core/.hypothesis/constants/7e3c026441916e54` |  |
-| `packages/granite_core/.hypothesis/constants/7feeb76f8151fc89` |  |
-| `packages/granite_core/.hypothesis/constants/8acb7798546ec761` |  |
-| `packages/granite_core/.hypothesis/constants/8bf5f64806a4bdf5` |  |
-| `packages/granite_core/.hypothesis/constants/945bfc0e454b9541` |  |
-| `packages/granite_core/.hypothesis/constants/97c3fe1be73ed427` |  |
-| `packages/granite_core/.hypothesis/constants/a1ce94c4075112e5` |  |
-| `packages/granite_core/.hypothesis/constants/a400ccb562c8f527` |  |
-| `packages/granite_core/.hypothesis/constants/a6a3b430575dea54` |  |
-| `packages/granite_core/.hypothesis/constants/af5f99b2160918e9` |  |
-| `packages/granite_core/.hypothesis/constants/b1a103582fbe5438` |  |
-| `packages/granite_core/.hypothesis/constants/b1bbb412c682c344` |  |
-| `packages/granite_core/.hypothesis/constants/b7f605f97bb2c987` |  |
+| `packages/granite_core/.hypothesis/constants/4b6aca770ba36aa4` |  |
+| `packages/granite_core/.hypothesis/constants/6ad6fbaad4e2a5f1` |  |
+| `packages/granite_core/.hypothesis/constants/6e79c0a8c941e890` |  |
 | `packages/granite_core/.hypothesis/constants/b92ff452507940eb` |  |
-| `packages/granite_core/.hypothesis/constants/b930c3b22c299141` |  |
-| `packages/granite_core/.hypothesis/constants/ba01687f0adc9f39` |  |
-| `packages/granite_core/.hypothesis/constants/bb97c445387f61f2` |  |
-| `packages/granite_core/.hypothesis/constants/bc3da858fe3b650a` |  |
-| `packages/granite_core/.hypothesis/constants/bcd704d19fa66c84` |  |
-| `packages/granite_core/.hypothesis/constants/bfb3523c69904364` |  |
 | `packages/granite_core/.hypothesis/constants/c0c939932efa9a43` |  |
 | `packages/granite_core/.hypothesis/constants/c26163d45006b466` |  |
-| `packages/granite_core/.hypothesis/constants/c568580b452a98ed` |  |
-| `packages/granite_core/.hypothesis/constants/ca0c5a85814efbd1` |  |
-| `packages/granite_core/.hypothesis/constants/ceb13b2f3daa8d03` |  |
-| `packages/granite_core/.hypothesis/constants/d37e5a8e268e283e` |  |
-| `packages/granite_core/.hypothesis/constants/d67c149f915bd4a6` |  |
-| `packages/granite_core/.hypothesis/constants/de0c498d4ef1db93` |  |
+| `packages/granite_core/.hypothesis/constants/c6fa58a2ef2b27ec` |  |
+| `packages/granite_core/.hypothesis/constants/c924b46751bda124` |  |
+| `packages/granite_core/.hypothesis/constants/e541ec1935302e69` |  |
 | `packages/granite_core/.hypothesis/constants/e953a9b4016e5ff1` |  |
-| `packages/granite_core/.hypothesis/constants/e9f9eb24bf363cba` |  |
-| `packages/granite_core/.hypothesis/constants/ebc9612c9cd9fbb1` |  |
-| `packages/granite_core/.hypothesis/constants/ec851c84d5c7621b` |  |
-| `packages/granite_core/.hypothesis/constants/f2223ac708804293` |  |
 | `packages/granite_core/.hypothesis/constants/f3fcee98dbf7914d` |  |
-| `packages/granite_core/.hypothesis/constants/f3ff697dee19318c` |  |
-| `packages/granite_core/.hypothesis/constants/f9429e97b0d8c4d2` |  |
-| `packages/granite_core/.hypothesis/examples/04e6b3400353b141/7d0909f09d2bf1f5` |  |
-| `packages/granite_core/.hypothesis/examples/04e6b3400353b141/df1b93c879a85422` |  |
-| `packages/granite_core/.hypothesis/examples/7d0909f09d2bf1f5/1e8564ab213306ac` |  |
-| `packages/granite_core/.hypothesis/examples/7d0909f09d2bf1f5/31584c90d73628a6` |  |
-| `packages/granite_core/.hypothesis/examples/7d0909f09d2bf1f5/37470933fe877979` |  |
-| `packages/granite_core/.hypothesis/examples/7d0909f09d2bf1f5/4451befc68619979` |  |
-| `packages/granite_core/.hypothesis/examples/7d0909f09d2bf1f5/5180fde11d286015` |  |
-| `packages/granite_core/.hypothesis/examples/7d0909f09d2bf1f5/653dd7da6c7619e3` |  |
-| `packages/granite_core/.hypothesis/examples/7d0909f09d2bf1f5/6a9ff06428ccaafe` |  |
-| `packages/granite_core/.hypothesis/examples/7d0909f09d2bf1f5/71676817b0fb0fd3` |  |
-| `packages/granite_core/.hypothesis/examples/7d0909f09d2bf1f5/758dccf0a726be53` |  |
-| `packages/granite_core/.hypothesis/examples/7d0909f09d2bf1f5/78998a20755b54b2` |  |
-| `packages/granite_core/.hypothesis/examples/7d0909f09d2bf1f5/95f64473a0d9cce7` |  |
-| `packages/granite_core/.hypothesis/examples/7d0909f09d2bf1f5/9745ea156c486e08` |  |
-| `packages/granite_core/.hypothesis/examples/7d0909f09d2bf1f5/a0d5fc81a17d2719` |  |
-| `packages/granite_core/.hypothesis/examples/7d0909f09d2bf1f5/cfe82c844ca15cac` |  |
-| `packages/granite_core/.hypothesis/examples/7d0909f09d2bf1f5/d576c25b55e4d880` |  |
-| `packages/granite_core/.hypothesis/examples/7d0909f09d2bf1f5/f212013e75285397` |  |
-| `packages/granite_core/.hypothesis/examples/7d0909f09d2bf1f5/fce8fadca7e8e755` |  |
-| `packages/granite_core/.hypothesis/examples/7d0909f09d2bf1f5/ff0ce391d22bdbdf` |  |
-| `packages/granite_core/.hypothesis/examples/df1b93c879a85422/fe9bf3fc01789212` |  |
-| `packages/granite_core/.hypothesis/tmp/tmp0jeles37` |  |
-| `packages/granite_core/.hypothesis/tmp/tmp2063nnfj` |  |
-| `packages/granite_core/.hypothesis/tmp/tmp2w5xc2ec` |  |
-| `packages/granite_core/.hypothesis/tmp/tmp5f6drd3w` |  |
-| `packages/granite_core/.hypothesis/tmp/tmp6eukmwtj` |  |
-| `packages/granite_core/.hypothesis/tmp/tmp9kxitmpj` |  |
-| `packages/granite_core/.hypothesis/tmp/tmpa29v7cpx` |  |
-| `packages/granite_core/.hypothesis/tmp/tmpalc_r39q` |  |
-| `packages/granite_core/.hypothesis/tmp/tmpb8wsgxwa` |  |
-| `packages/granite_core/.hypothesis/tmp/tmpbgixarfu` |  |
-| `packages/granite_core/.hypothesis/tmp/tmpbl3xty3d` |  |
-| `packages/granite_core/.hypothesis/tmp/tmpcdioq8lv` |  |
-| `packages/granite_core/.hypothesis/tmp/tmpcl2yse0b` |  |
-| `packages/granite_core/.hypothesis/tmp/tmpfpjmdxav` |  |
-| `packages/granite_core/.hypothesis/tmp/tmpfywdfl1u` |  |
-| `packages/granite_core/.hypothesis/tmp/tmpi4bc57em` |  |
-| `packages/granite_core/.hypothesis/tmp/tmpihphwa9u` |  |
-| `packages/granite_core/.hypothesis/tmp/tmpjgmz8m71` |  |
-| `packages/granite_core/.hypothesis/tmp/tmplmcx_slk` |  |
-| `packages/granite_core/.hypothesis/tmp/tmpmmayxqll` |  |
-| `packages/granite_core/.hypothesis/tmp/tmpnukno1to` |  |
-| `packages/granite_core/.hypothesis/tmp/tmppfymygsh` |  |
-| `packages/granite_core/.hypothesis/tmp/tmppxfclsup` |  |
-| `packages/granite_core/.hypothesis/tmp/tmpqi1o6gdm` |  |
-| `packages/granite_core/.hypothesis/tmp/tmprdzjc177` |  |
-| `packages/granite_core/.hypothesis/tmp/tmprwwod5xx` |  |
-| `packages/granite_core/.hypothesis/tmp/tmpry8unrs5` |  |
-| `packages/granite_core/.hypothesis/tmp/tmpsi9t9dw9` |  |
-| `packages/granite_core/.hypothesis/tmp/tmpt1flvw8a` |  |
-| `packages/granite_core/.hypothesis/tmp/tmpt5l4x68p` |  |
-| `packages/granite_core/.hypothesis/tmp/tmptrnyhus5` |  |
-| `packages/granite_core/.hypothesis/tmp/tmpu6uq97_r` |  |
-| `packages/granite_core/.hypothesis/tmp/tmpuis590_b` |  |
-| `packages/granite_core/.hypothesis/tmp/tmpusaa32c7` |  |
-| `packages/granite_core/.hypothesis/tmp/tmpuxtemasb` |  |
-| `packages/granite_core/.hypothesis/tmp/tmpvucsphdi` |  |
-| `packages/granite_core/.hypothesis/tmp/tmpvz_oskhf` |  |
-| `packages/granite_core/.hypothesis/tmp/tmpyhohe3ni` |  |
-| `packages/granite_core/.hypothesis/tmp/tmpyt1osovu` |  |
+| `packages/granite_core/.hypothesis/constants/f715df143dff050c` |  |
+| `packages/granite_core/.hypothesis/tmp/tmp7ltjewsy` |  |
+| `packages/granite_core/.hypothesis/tmp/tmp7zh4f6ki` |  |
+| `packages/granite_core/.hypothesis/tmp/tmpn6x9nzs0` |  |
+| `packages/granite_core/.hypothesis/tmp/tmpxe_xu5jy` |  |
+| `packages/granite_core/.hypothesis/tmp/tmpzrjyph2s` |  |
 | `packages/granite_core/.hypothesis/unicode_data/14.0.0/charmap.json.gz` |  |
 | `packages/granite_core/.hypothesis/unicode_data/14.0.0/codec-v2-utf-8.json.gz` |  |
 | `packages/granite_core/.mypy_cache/.gitignore` |  |
@@ -659,20 +582,10 @@ Entries: 1012
 | `packages/granite_core/.mypy_cache/3.11/cache.8.db` |  |
 | `packages/granite_core/.mypy_cache/3.11/cache.9.db` |  |
 | `packages/granite_core/.mypy_cache/CACHEDIR.TAG` |  |
-| `packages/granite_core/.pytest_cache/.gitignore` |  |
-| `packages/granite_core/.pytest_cache/CACHEDIR.TAG` |  |
-| `packages/granite_core/.pytest_cache/README.md` | pytest cache directory # |
-| `packages/granite_core/.pytest_cache/v/cache/lastfailed` |  |
-| `packages/granite_core/.pytest_cache/v/cache/nodeids` |  |
 | `packages/granite_core/.ruff_cache/.gitignore` |  |
-| `packages/granite_core/.ruff_cache/0.16.10/1591826907476895436` |  |
-| `packages/granite_core/.ruff_cache/0.16.10/8678718570740420154` |  |
+| `packages/granite_core/.ruff_cache/0.16.10/12051097136152001714` |  |
+| `packages/granite_core/.ruff_cache/0.16.10/17763198311706969435` |  |
 | `packages/granite_core/.ruff_cache/CACHEDIR.TAG` |  |
-| `packages/granite_core/granite_core.egg-info/dependency_links.txt` |  |
-| `packages/granite_core/granite_core.egg-info/PKG-INFO` |  |
-| `packages/granite_core/granite_core.egg-info/requires.txt` |  |
-| `packages/granite_core/granite_core.egg-info/SOURCES.txt` |  |
-| `packages/granite_core/granite_core.egg-info/top_level.txt` |  |
 | `packages/granite_core/granite_core/__init__.py` | Granite core: pure-Python library (no web, no database, no network). |
 | `packages/granite_core/granite_core/attribution.py` | Deterministic value-provenance attribution (master plan 21.4; FR-ATT-01/02). |
 | `packages/granite_core/granite_core/checks.py` | Checks engine: executable rules over a trace (FR-CHK-01..06). |
@@ -685,8 +598,9 @@ Entries: 1012
 | `packages/granite_core/granite_core/lineage.py` | Lineage graph over a trace: who read what from whom (derived from each step's ``reads``). |
 | `packages/granite_core/granite_core/llm.py` | LLM provider interface and the offline record/replay providers (master plan 21.2; FR-RUN-03/04). |
 | `packages/granite_core/granite_core/py.typed` |  |
-| `packages/granite_core/granite_core/redaction.py` | PII redaction before anything is stored (FR-SEC-01, NFR-08). Idempotent. |
+| `packages/granite_core/granite_core/redaction.py` | PII redaction before anything is stored (FR-SEC-01, NFR-08, defect D-07). Idempotent. |
 | `packages/granite_core/granite_core/regression.py` | Regression export: turn a confirmed finding into a test that fails until its cause is fixed (FR-EXP-01, F17). |
+| `packages/granite_core/granite_core/repair.py` | Fix suggestion (F15): a language model proposes a correction for a suspect step; VR-1 decides whether it works |
 | `packages/granite_core/granite_core/runner.py` | Workflow runner: executes a workflow definition and records a Granite trace; re-executes for replay. |
 | `packages/granite_core/granite_core/trace.py` | Granite Trace v1: the input contract for runs, imports and the SDK (master plan 22.4). |
 | `packages/granite_core/granite_core/verification.py` | Controlled-replay verification, protocol VR-1 (master plan 14.4 and 21.5; FR-VER-01..04). |
@@ -704,12 +618,78 @@ Entries: 1012
 | `packages/granite_core/tests/test_schema.py` | The published Granite Trace v1 schema must match the model; example traces must validate against it. |
 | `packages/granite_core/tests/test_trace_and_checks.py` | Trace contract (TC-IMP) and checks engine (TC-CHK-01..06). |
 | `packages/granite_core/tests/test_verification.py` | Verification protocol VR-1 (TC-VER-01..06): verdict decision table, CI, regression guard, replay planning. |
+| `packages/granite_sdk/.coverage` |  |
+| `packages/granite_sdk/.mypy_cache/.gitignore` |  |
+| `packages/granite_sdk/.mypy_cache/3.11/cache.0.db` |  |
+| `packages/granite_sdk/.mypy_cache/3.11/cache.1.db` |  |
+| `packages/granite_sdk/.mypy_cache/3.11/cache.10.db` |  |
+| `packages/granite_sdk/.mypy_cache/3.11/cache.11.db` |  |
+| `packages/granite_sdk/.mypy_cache/3.11/cache.12.db` |  |
+| `packages/granite_sdk/.mypy_cache/3.11/cache.13.db` |  |
+| `packages/granite_sdk/.mypy_cache/3.11/cache.14.db` |  |
+| `packages/granite_sdk/.mypy_cache/3.11/cache.15.db` |  |
+| `packages/granite_sdk/.mypy_cache/3.11/cache.2.db` |  |
+| `packages/granite_sdk/.mypy_cache/3.11/cache.3.db` |  |
+| `packages/granite_sdk/.mypy_cache/3.11/cache.4.db` |  |
+| `packages/granite_sdk/.mypy_cache/3.11/cache.5.db` |  |
+| `packages/granite_sdk/.mypy_cache/3.11/cache.6.db` |  |
+| `packages/granite_sdk/.mypy_cache/3.11/cache.7.db` |  |
+| `packages/granite_sdk/.mypy_cache/3.11/cache.8.db` |  |
+| `packages/granite_sdk/.mypy_cache/3.11/cache.9.db` |  |
+| `packages/granite_sdk/.mypy_cache/CACHEDIR.TAG` |  |
+| `packages/granite_sdk/.ruff_cache/.gitignore` |  |
+| `packages/granite_sdk/.ruff_cache/0.16.10/12923461787023680839` |  |
+| `packages/granite_sdk/.ruff_cache/0.16.10/9972751361388888002` |  |
+| `packages/granite_sdk/.ruff_cache/CACHEDIR.TAG` |  |
+| `packages/granite_sdk/granite_sdk/__init__.py` | Granite SDK: record traces from your own agents, and run LangGraph workflows under Granite (master plan F13). |
+| `packages/granite_sdk/granite_sdk/langgraph.py` | LangGraph adapter (F13): trace a LangGraph run, run its nodes under Granite for replay, and fork a checkpoint. |
+| `packages/granite_sdk/granite_sdk/py.typed` |  |
+| `packages/granite_sdk/granite_sdk/tracer.py` | Record a Granite Trace v1 from your own agents, and send it to a Granite server (F13). |
+| `packages/granite_sdk/pyproject.toml` |  |
+| `packages/granite_sdk/tests/__init__.py` |  |
+| `packages/granite_sdk/tests/test_sdk.py` | SDK tracer and LangGraph adapter (F13). |
 | `packages/README.md` | packages |
 
 ## workflows  (active (code))
 
 | Path | Title / description |
 |---|---|
+| `workflows/math_crew/.coverage` |  |
+| `workflows/math_crew/.mypy_cache/.gitignore` |  |
+| `workflows/math_crew/.mypy_cache/3.11/cache.0.db` |  |
+| `workflows/math_crew/.mypy_cache/3.11/cache.1.db` |  |
+| `workflows/math_crew/.mypy_cache/3.11/cache.10.db` |  |
+| `workflows/math_crew/.mypy_cache/3.11/cache.11.db` |  |
+| `workflows/math_crew/.mypy_cache/3.11/cache.12.db` |  |
+| `workflows/math_crew/.mypy_cache/3.11/cache.13.db` |  |
+| `workflows/math_crew/.mypy_cache/3.11/cache.14.db` |  |
+| `workflows/math_crew/.mypy_cache/3.11/cache.15.db` |  |
+| `workflows/math_crew/.mypy_cache/3.11/cache.2.db` |  |
+| `workflows/math_crew/.mypy_cache/3.11/cache.3.db` |  |
+| `workflows/math_crew/.mypy_cache/3.11/cache.4.db` |  |
+| `workflows/math_crew/.mypy_cache/3.11/cache.5.db` |  |
+| `workflows/math_crew/.mypy_cache/3.11/cache.6.db` |  |
+| `workflows/math_crew/.mypy_cache/3.11/cache.7.db` |  |
+| `workflows/math_crew/.mypy_cache/3.11/cache.8.db` |  |
+| `workflows/math_crew/.mypy_cache/3.11/cache.9.db` |  |
+| `workflows/math_crew/.mypy_cache/CACHEDIR.TAG` |  |
+| `workflows/math_crew/.ruff_cache/.gitignore` |  |
+| `workflows/math_crew/.ruff_cache/0.16.10/10877041830763405876` |  |
+| `workflows/math_crew/.ruff_cache/0.16.10/3541383890222101340` |  |
+| `workflows/math_crew/.ruff_cache/CACHEDIR.TAG` |  |
+| `workflows/math_crew/math_crew/__init__.py` | Math Crew: Granite's second system under test, on GSM8K word problems (master plan F11). |
+| `workflows/math_crew/math_crew/definition.py` | Math Crew workflow definition: steps with their reads, and the checks against the GSM8K reference answer. |
+| `workflows/math_crew/math_crew/faults.py` | Fault operators for Math Crew: deterministic, no model involved, each in a different place. |
+| `workflows/math_crew/math_crew/prompts/planner_v1.md` | You plan the calculation for a grade-school maths word problem. |
+| `workflows/math_crew/math_crew/prompts/reader_v1.md` | You read a grade-school maths word problem and list every quantity it gives. |
+| `workflows/math_crew/math_crew/prompts/writer_v1.md` | You write the final answer to a grade-school maths word problem in one short sentence. |
+| `workflows/math_crew/math_crew/py.typed` |  |
+| `workflows/math_crew/math_crew/steps.py` | The four Math Crew steps. Each takes a :class:`StepContext` and returns the step's outputs. |
+| `workflows/math_crew/math_crew/store.py` | GSM8K problems and the Math Crew's source of truth: the reference answer of each problem, and safe arithmetic. |
+| `workflows/math_crew/pyproject.toml` |  |
+| `workflows/math_crew/README.md` | Math Crew |
+| `workflows/math_crew/tests/__init__.py` |  |
+| `workflows/math_crew/tests/test_math_crew.py` | Math Crew: safe calculator, source of truth, faults and the checks that catch them (scripted model, no network |
 | `workflows/README.md` | workflows |
 | `workflows/refund_desk/.coverage` |  |
 | `workflows/refund_desk/.gitignore` |  |
@@ -731,20 +711,10 @@ Entries: 1012
 | `workflows/refund_desk/.mypy_cache/3.11/cache.8.db` |  |
 | `workflows/refund_desk/.mypy_cache/3.11/cache.9.db` |  |
 | `workflows/refund_desk/.mypy_cache/CACHEDIR.TAG` |  |
-| `workflows/refund_desk/.pytest_cache/.gitignore` |  |
-| `workflows/refund_desk/.pytest_cache/CACHEDIR.TAG` |  |
-| `workflows/refund_desk/.pytest_cache/README.md` | pytest cache directory # |
-| `workflows/refund_desk/.pytest_cache/v/cache/lastfailed` |  |
-| `workflows/refund_desk/.pytest_cache/v/cache/nodeids` |  |
 | `workflows/refund_desk/.ruff_cache/.gitignore` |  |
-| `workflows/refund_desk/.ruff_cache/0.16.10/522290885705756486` |  |
-| `workflows/refund_desk/.ruff_cache/0.16.10/8217500986177348845` |  |
+| `workflows/refund_desk/.ruff_cache/0.16.10/10408770099978198541` |  |
+| `workflows/refund_desk/.ruff_cache/0.16.10/5660473883103362713` |  |
 | `workflows/refund_desk/.ruff_cache/CACHEDIR.TAG` |  |
-| `workflows/refund_desk/granite_refund_desk.egg-info/dependency_links.txt` |  |
-| `workflows/refund_desk/granite_refund_desk.egg-info/PKG-INFO` |  |
-| `workflows/refund_desk/granite_refund_desk.egg-info/requires.txt` |  |
-| `workflows/refund_desk/granite_refund_desk.egg-info/SOURCES.txt` |  |
-| `workflows/refund_desk/granite_refund_desk.egg-info/top_level.txt` |  |
 | `workflows/refund_desk/pyproject.toml` |  |
 | `workflows/refund_desk/README.md` | refund_desk |
 | `workflows/refund_desk/refund_desk/__init__.py` | Refund Desk: Granite's first system under test (master plan 21.3). |
@@ -753,6 +723,7 @@ Entries: 1012
 | `workflows/refund_desk/refund_desk/prompts/calculator_v1.md` | You are a refund calculator. You are given the items to refund with their prices. |
 | `workflows/refund_desk/refund_desk/prompts/intake_v1.md` | You extract a refund request from a customer's message. |
 | `workflows/refund_desk/refund_desk/prompts/writer_v1.md` | You write a short, polite customer-service message of at most two sentences. |
+| `workflows/refund_desk/refund_desk/py.typed` |  |
 | `workflows/refund_desk/refund_desk/steps.py` | The five Refund Desk steps. Each takes a :class:`StepContext` and returns the step's outputs. |
 | `workflows/refund_desk/refund_desk/store.py` | Retail data: the Refund Desk's customers/orders and, independently, Granite's source of truth. |
 | `workflows/refund_desk/tests/__init__.py` |  |
@@ -760,6 +731,37 @@ Entries: 1012
 | `workflows/refund_desk/tests/test_faults_and_verification.py` | Fault injection, detection, attribution and verification on the real workflow definition (TC-FLT, TC-VER). |
 | `workflows/refund_desk/tests/test_regression_export.py` | Regression export on the real workflow: the exported test fails while the cause is present (TC-EXP). |
 | `workflows/refund_desk/tests/test_store_and_steps.py` | Source of truth, policy rules and step parsing (TC-WF-*). |
+| `workflows/refund_desk_langgraph/.coverage` |  |
+| `workflows/refund_desk_langgraph/.mypy_cache/.gitignore` |  |
+| `workflows/refund_desk_langgraph/.mypy_cache/3.11/cache.0.db` |  |
+| `workflows/refund_desk_langgraph/.mypy_cache/3.11/cache.1.db` |  |
+| `workflows/refund_desk_langgraph/.mypy_cache/3.11/cache.10.db` |  |
+| `workflows/refund_desk_langgraph/.mypy_cache/3.11/cache.11.db` |  |
+| `workflows/refund_desk_langgraph/.mypy_cache/3.11/cache.12.db` |  |
+| `workflows/refund_desk_langgraph/.mypy_cache/3.11/cache.13.db` |  |
+| `workflows/refund_desk_langgraph/.mypy_cache/3.11/cache.14.db` |  |
+| `workflows/refund_desk_langgraph/.mypy_cache/3.11/cache.15.db` |  |
+| `workflows/refund_desk_langgraph/.mypy_cache/3.11/cache.2.db` |  |
+| `workflows/refund_desk_langgraph/.mypy_cache/3.11/cache.3.db` |  |
+| `workflows/refund_desk_langgraph/.mypy_cache/3.11/cache.4.db` |  |
+| `workflows/refund_desk_langgraph/.mypy_cache/3.11/cache.5.db` |  |
+| `workflows/refund_desk_langgraph/.mypy_cache/3.11/cache.6.db` |  |
+| `workflows/refund_desk_langgraph/.mypy_cache/3.11/cache.7.db` |  |
+| `workflows/refund_desk_langgraph/.mypy_cache/3.11/cache.8.db` |  |
+| `workflows/refund_desk_langgraph/.mypy_cache/3.11/cache.9.db` |  |
+| `workflows/refund_desk_langgraph/.mypy_cache/CACHEDIR.TAG` |  |
+| `workflows/refund_desk_langgraph/.mypy_cache/missing_stubs` |  |
+| `workflows/refund_desk_langgraph/.ruff_cache/.gitignore` |  |
+| `workflows/refund_desk_langgraph/.ruff_cache/0.16.10/17358339403220741906` |  |
+| `workflows/refund_desk_langgraph/.ruff_cache/0.16.10/4920996390914122510` |  |
+| `workflows/refund_desk_langgraph/.ruff_cache/CACHEDIR.TAG` |  |
+| `workflows/refund_desk_langgraph/pyproject.toml` |  |
+| `workflows/refund_desk_langgraph/README.md` | Refund Desk on LangGraph |
+| `workflows/refund_desk_langgraph/refund_desk_langgraph/__init__.py` | Refund Desk on LangGraph: the five Refund Desk agents wired as a LangGraph graph (master plan F13). |
+| `workflows/refund_desk_langgraph/refund_desk_langgraph/graph.py` | Refund Desk built as a LangGraph graph (F13): the same five agents, wired by LangGraph instead of Granite's ru |
+| `workflows/refund_desk_langgraph/refund_desk_langgraph/py.typed` |  |
+| `workflows/refund_desk_langgraph/tests/__init__.py` |  |
+| `workflows/refund_desk_langgraph/tests/test_refund_desk_graph.py` | Refund Desk on LangGraph: same answers as the native workflow, and Granite verifies its faults by replay. |
 
 ## tests  (active (code))
 
@@ -768,10 +770,9 @@ Entries: 1012
 | `tests/.pytest_cache/.gitignore` |  |
 | `tests/.pytest_cache/CACHEDIR.TAG` |  |
 | `tests/.pytest_cache/README.md` | pytest cache directory # |
-| `tests/.pytest_cache/v/cache/lastfailed` |  |
 | `tests/.pytest_cache/v/cache/nodeids` |  |
 | `tests/.ruff_cache/.gitignore` |  |
-| `tests/.ruff_cache/0.16.10/1399752670135013274` |  |
+| `tests/.ruff_cache/0.16.10/5031886401516842275` |  |
 | `tests/.ruff_cache/CACHEDIR.TAG` |  |
 | `tests/pyproject.toml` |  |
 | `tests/README.md` | tests |
@@ -784,13 +785,14 @@ Entries: 1012
 | Path | Title / description |
 |---|---|
 | `scripts/.ruff_cache/.gitignore` |  |
-| `scripts/.ruff_cache/0.16.10/15579513046367014733` |  |
-| `scripts/.ruff_cache/0.16.10/4295180072569034657` |  |
-| `scripts/.ruff_cache/0.16.10/7006256987119764914` |  |
+| `scripts/.ruff_cache/0.16.10/11303052924055272101` |  |
+| `scripts/.ruff_cache/0.16.10/4450657219531951901` |  |
+| `scripts/.ruff_cache/0.16.10/5112286793758689209` |  |
 | `scripts/.ruff_cache/CACHEDIR.TAG` |  |
 | `scripts/apply_workspace_migration.py` | Apply the 2026-10-06 workspace migration. Idempotent and non-destructive. |
 | `scripts/build_design_pack.py` | Build the design pack: SVG diagrams, Markdown pages, the data dictionary and one interactive HTML file. |
 | `scripts/build_evidence_sheet.py` | Build the one-page assessment evidence sheet (PDF) for the FYP-1 mid evaluation. |
+| `scripts/build_gsm8k_snapshot.py` | Build data/seed/gsm8k_v1: the pinned GSM8K problems the Math Crew workflow uses as its source of truth (F11). |
 | `scripts/build_index.py` | Regenerate docs/workspace-index.md: one line per file (path and title), grouped by top-level folder. |
 | `scripts/build_poster.py` | Build the FYP poster (22.5 x 34.5 in, portrait) from docs/poster/granite-poster.html. |
 | `scripts/build_report_figures.py` | Convert the generated design diagrams (docs/diagrams/*.svg) to vector PDF for the LaTeX report. |
@@ -803,6 +805,7 @@ Entries: 1012
 | `scripts/check_links.py` | Check that relative links in Markdown (and plain href/src in HTML) point at files that exist. |
 | `scripts/check_traceability.py` | Requirements traceability: requirement (master plan) -> implementation -> tests, checked against the repositor |
 | `scripts/check_workspace.py` | Check the workspace against docs/workspace-guide.md. |
+| `scripts/convert_whowhen.py` | Convert the Who&When benchmark into Granite Trace v1 files and a separate label file (F10, FYP-2 study E3). |
 | `scripts/design_pack/__init__.py` | Design pack: SVG design artefacts generated from the code (see scripts/build_design_pack.py). |
 | `scripts/design_pack/activity.py` | Behaviour design: activity diagram with swimlanes, deployment diagram, use-case diagram. |
 | `scripts/design_pack/algorithms.py` | Data structure and algorithm design: check pipeline, attribution, the VR-1 verdict rule and the replay plan. |
@@ -821,6 +824,7 @@ Entries: 1012
 | `scripts/linkcheck-allowlist.txt` |  |
 | `scripts/README.md` | scripts |
 | `scripts/record_cassettes.py` | Record real model responses so the demo and the tests can run offline (Granite 'recorded mode'). |
+| `scripts/record_math_crew.py` | Record real model answers for the Math Crew (F11) into data/cassettes/math_crew_v1.json. |
 | `scripts/ruff.toml` |  |
 | `scripts/score_usability.py` | Score a usability check (docs/manuals/usability-check-protocol.md) and print a Markdown summary. |
 | `scripts/slides/__init__.py` |  |
@@ -1021,6 +1025,13 @@ Entries: 1012
 | `evidence/demos/2026-11-15_ui-run-trace-tab.png` |  |
 | `evidence/demos/2026-11-15_ui-style-guide.png` |  |
 | `evidence/demos/2026-11-25_langfuse-live-check.json` |  |
+| `evidence/demos/2026-12-05_check-editor.png` |  |
+| `evidence/demos/2026-12-05_fault-lab-math-crew.png` |  |
+| `evidence/demos/2026-12-05_import-whowhen.png` |  |
+| `evidence/demos/2026-12-05_math-crew-case-confirmed.png` |  |
+| `evidence/demos/2026-12-05_math-crew-new-run.png` |  |
+| `evidence/demos/2026-12-05_recovered-run.png` |  |
+| `evidence/demos/2026-12-05_whowhen-finding.png` |  |
 | `evidence/README.md` | evidence |
 | `evidence/repo/2026-10-09_ci-run-37924480165.md` | CI run 37924480165 (GitHub Actions), 2026-10-09 |
 | `evidence/repo/2026-10-11_render-app-home.png` |  |
@@ -1031,7 +1042,7 @@ Entries: 1012
 | `evidence/reports/2026-10-07_accessibility-audit.md` | Accessibility audit, 2026-10-07 |
 | `evidence/reports/2026-10-11_test-results.md` | Test results, 2026-10-11 |
 | `evidence/uat/2026-12-05_usability-check-results.csv` |  |
-| `evidence/uat/2026-12-05_usability-check-summary.md` | ��#   U s a b i l i t y   c h e c k   s u m m a r y  |
+| `evidence/uat/2026-12-05_usability-check-summary.md` | Usability check summary |
 | `evidence/uat/2026-12-05_usability-test-tool.html` | GRANITE Usability Test |
 
 ## archive  (history)
@@ -1084,14 +1095,5 @@ Entries: 1012
 | Path | Title / description |
 |---|---|
 | `.ruff_cache/.gitignore` |  |
-| `.ruff_cache/0.16.10/100586391094123807` |  |
-| `.ruff_cache/0.16.10/10589972521745352778` |  |
-| `.ruff_cache/0.16.10/14343649000513721823` |  |
-| `.ruff_cache/0.16.10/14636582140176922405` |  |
-| `.ruff_cache/0.16.10/1485019838327792367` |  |
-| `.ruff_cache/0.16.10/15211682172464530225` |  |
-| `.ruff_cache/0.16.10/1540150935320825103` |  |
-| `.ruff_cache/0.16.10/3778949818342209485` |  |
-| `.ruff_cache/0.16.10/4460093553141118029` |  |
-| `.ruff_cache/0.16.10/5562363889923278664` |  |
+| `.ruff_cache/0.16.10/14022038763753365026` |  |
 | `.ruff_cache/CACHEDIR.TAG` |  |

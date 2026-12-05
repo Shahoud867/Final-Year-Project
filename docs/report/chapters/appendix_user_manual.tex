@@ -13,7 +13,7 @@ From the repository root:
 
 \begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true]
 python -m venv .venv
-pip install -e "packages/granite_core[dev]" -e "packages/granite_connectors[dev]" -e "workflows/refund_desk[dev]" -e "apps/api[dev]"
+pip install -e "packages/granite_core[dev]" -e "packages/granite_connectors[dev]" \n  -e "packages/granite_sdk[langgraph]" -e "workflows/refund_desk[dev]" \n  -e "workflows/math_crew[dev]" -e workflows/refund_desk_langgraph -e "apps/api[dev]"
 cd apps/web && npm ci && npm run build && cd ../..
 cd apps/api
 GRANITE_LLM_MODE=recorded GRANITE_STATIC_DIR=../web/dist uvicorn granite_api.main:app_from_env --factory --port 8000
@@ -24,20 +24,20 @@ Open \url{http://127.0.0.1:8000}. Recorded mode replays saved real model answers
 \section{Investigating a silent failure}
 
 \begin{enumerate}
-\item \textbf{Start a run.} Press \emph{New run}, choose an example task and a fault (for example ``stale price''), and keep \emph{Recorded}. The run completes with no error; its outcome check fails and Granite opens a finding, which appears in the Inbox under \emph{Needs you}.
-\item \textbf{Read the case.} Open the finding. The causal map shows the data-flow path from the symptom back to each suspect; the suspects are ranked, and each says how it would be tested: \emph{Verify} (a failed check gives its correct value) or \emph{Re-run test} (no check does, so Granite runs the step again).
+\item \textbf{Start a run.} Press \emph{New run}, choose the workflow (Refund Desk, Math Crew or Refund Desk on LangGraph), an example task and a fault (for example ``stale price''), and keep \emph{Recorded}. The run completes with no error; its outcome check fails and Granite opens a finding, which appears in the Inbox under \emph{Needs you}.
+\item \textbf{Read the case.} Open the finding. The causal map shows the data-flow path from the symptom back to each suspect; the suspects are ranked, and each says how it would be tested: \emph{Verify} (a failed check gives its correct value) or \emph{Re-run test} (no check does, so Granite runs the step again). \emph{Suggest a fix} asks the model for a corrected value, which is tested by the same replays before it counts.
 \item \textbf{Investigate.} Press \emph{Investigate}. Granite tests the suspects in order, five replays with the change and two controls without it each, until one is confirmed or the replay budget (21 by default) is spent. Each attempt is listed with its verdict.
 \item \textbf{Decide.} Read the verdict, its counts and the rule that produced it, then \emph{Accept} or \emph{Reject} (a reason is required to reject). A person always closes a finding.
-\item \textbf{Keep the result.} Export the report (Markdown or JSON), export the regression test (a zip with the case, a pytest file and instructions), or send the verdict to Phoenix or Langfuse from the case page.
+\item \textbf{Keep the result.} \emph{Apply the verified fix} keeps the corrected run beside the original. Export the report (Markdown, JSON or PDF), export the regression test (a zip with the case, a pytest file and instructions), or send the verdict to Phoenix or Langfuse from the case page.
 \end{enumerate}
 
-Other screens: \emph{Runs} lists every run with filters; \emph{Fault Lab} generates batches of runs with chosen faults; \emph{Evaluation} shows the benchmark results with their intervals; \emph{Connections} links a Phoenix project or a Langfuse project, imports traces and shows what was skipped and why.
+Other screens: \emph{Runs} lists every run with filters; \emph{Fault Lab} generates batches of runs with chosen faults; \emph{Evaluation} shows the benchmark results with their intervals; \emph{Connections} links a Phoenix project or a Langfuse project, imports traces and shows what was skipped and why, and also accepts a trace file (Granite Trace v1 or a Who\&When log); \emph{Checks} lets you write a check, try it on a stored run and save it as a new version. Personal data such as e-mail addresses is shown as tokens like \texttt{<EMAIL\_1>}, because it is redacted before it is stored (set \texttt{GRANITE\_REDACT=0} to turn this off).
 
 \section{Troubleshooting}
 
 \begin{itemize}
 \item \emph{``needs model answers that are not in the recording''}: the task or replay has no saved answer. Use one of the example tasks, or switch to live mode with Ollama running.
-\item \emph{``Cannot be verified automatically''}: the run was imported from another platform, so Granite cannot run its steps again, and no failed check names a correct value for that suspect.
+\item \emph{``Cannot be verified automatically''}: the run was imported, so Granite cannot run its steps again, and no failed check names a correct value for that suspect. A Who\&When log has no step checks, so its findings stop at the ranking.
 \item \emph{The hosted demo is slow to answer}: the free instance sleeps; wait about a minute after the first request.
 \end{itemize}
 

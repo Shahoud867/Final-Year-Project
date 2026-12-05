@@ -18,6 +18,8 @@ Only direct dependencies are listed; their own dependencies carry compatible per
 | fastapi | 0.142.2 | MIT | HTTP API |
 | uvicorn | 0.54.0 | BSD-3-Clause | ASGI server |
 | SQLAlchemy | 2.1.3 | MIT | Persistence (SQLite or PostgreSQL) |
+| reportlab | 5.0.1 | BSD-3-Clause | Finding report as PDF (F8); added 2026-12-05 |
+| langgraph (with langchain-core and the LangGraph checkpoint packages it pulls in) | 1.2.25 (langchain-core 1.9.1) | MIT | LangGraph adapter and Refund Desk on LangGraph (F13); added 2026-12-05 |
 
 ## Python (development and test, not distributed)
 
@@ -30,6 +32,7 @@ Only direct dependencies are listed; their own dependencies carry compatible per
 | mypy | 2.4.0 | MIT | Strict type checks |
 | bandit | 1.9.4 | Apache-2.0 | Static security scan |
 | pip-audit | 2.10.1 | Apache-2.0 | Known-vulnerability scan |
+| pypdf | installed version | BSD-3-Clause | Reads the PDF report back in a test; added 2026-12-05 |
 
 ## Web (distributed: react, react-dom, the icons that are imported and the two fonts; everything else is build or test only)
 

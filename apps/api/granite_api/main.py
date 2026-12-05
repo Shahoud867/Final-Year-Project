@@ -20,6 +20,8 @@ from .errors import install_handlers, problem
 from .jobs import JobRunner, recover_interrupted
 from .routes import public, router
 
+import utils.transport
+import utils.session
 MUTATING = {"POST", "PUT", "PATCH", "DELETE"}
 MAX_BODY_BYTES = 256_000  # a task is a few hundred bytes; refuse anything absurd before parsing it
 MAX_IMPORT_BYTES = 4_000_000  # an imported trace file (the largest Who&When log is about 0.35 MB)

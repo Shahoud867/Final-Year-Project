@@ -125,3 +125,18 @@ Made by the AI assistant at Shahoud Shahid's request on branch `feat/fyp1-final-
 | Made before results? | Yes. Pre-registration v3 (`research/eval/prereg-v3.md`, SHA-256 `5a5be44bcaaf3a03`) was written and hashed before the code and before benchmark v1 ran |
 | Tests changed | SYS-ERR-05 and one API test now check the method each suspect would use; the refusal is tested on an imported run (`apps/api/tests/test_integrations.py`); new core and web tests for the rule, the replay arms and the labels |
 | Approved by / date | To be noted by Dr. Adil Majeed |
+
+
+## C-09 (recorded on 2026-12-05, for the supervisor to decide): the items C-05 moved out of FYP-1, built before the Final
+
+Made by the AI assistant at Shahoud Shahid's request ("do all the work that was planned in the pre-change master plan"), on branch `feat/fyp1-planned-scope`, before the FYP-1 Final evaluation. It brings forward work C-05 had moved to FYP-2 or removed, so the FYP-1 Final presents the original Iteration 2 plan of master plan section 31; the report, slides and demonstration were revised to match on 2026-12-05 (AI usage log, session 35).
+
+| Field | Content |
+|---|---|
+| What changes | Built, tested, not yet merged: redaction before storage with a vault for replays (F18, FR-SEC-01, D-07; ADR-014); file import of Granite Trace v1 and a Who&When converter (F10); a check editor with versioned checks and dry runs (F3; ADR-015); the finding report as PDF (F8); a second workflow, Math Crew on GSM8K (F11; replaces nothing, the Retail Agent stays the FYP-2 natural-failure system); an LLM fix suggestion verified by VR-1 (F15) and the recovered run (F16); a Python SDK, a LangGraph adapter with checkpoint-fork replay and Refund Desk on LangGraph (F13; ADR-016); benchmark v2 of 128 runs on two workflows and two runtimes (pre-registration v4) |
+| What it reverses | C-05 removed PDF export, the fix-suggestion agent and the SDK and moved trace import, redaction and LangGraph to FYP-2. The check editor and the recovered run were not named in C-05's removed list; this entry closes that gap by building them |
+| What stays as it was | The hosted database with migrations (D-08), reviewer login, the Retail Agent and the Who&When boundary study remain FYP-2 work. The capability count of C-05 (21) is not re-counted here: the supervisor decides whether these items count towards it |
+| Why | The team asked for the original FYP-1 plan in full |
+| Risks | Ownership: all of this was written by the AI assistant in one session (AI usage log, session 34); each owner must be able to explain and change it before it is claimed. The fix suggestion puts a language model in the loop again; its suggestions are only trusted once VR-1 confirms them, and detection, ranking and verdicts still call no model |
+| Tests | New tests in every package (core, connectors, SDK, Math Crew, API, web); see the AI usage log, session 34 |
+| Approved by / date | To be decided by Dr. Adil Majeed |

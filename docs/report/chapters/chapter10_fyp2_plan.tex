@@ -1,36 +1,38 @@
 \chapter{Remaining FYP Plan}
 \label{ch:fyp2-plan}
 
-The handbook calls the FYP-1 Final report ``the contract for FYP-2''. This chapter states what FYP-2 will add, how each addition will be evaluated, and when. Scope follows change C-05; anything outside it would need a bounded change request (handbook Form 12).
+The handbook calls the FYP-1 Final report ``the contract for FYP-2''. This chapter states what FYP-2 will add, how each addition will be evaluated, and when. Anything outside it would need a bounded change request (handbook Form 12).
 
 \section{Remaining Scope}
 
-Fourteen of the 21 capabilities in C-05 are built. The seven that remain all widen Granite from our own test system to systems we did not write:
+FYP-1 built the whole investigation loop and the master plan's Iteration 2 list. What remains is mostly about evidence: showing that Granite still works when the system and its failures are not ours, and making the product fit for people other than the team.
 
 \begin{enumerate}
-\item \textbf{Trace import and a Who\&When converter.} JSON import of external traces and a converter for the Who\&When failure logs~\cite{whowhen}. The Phoenix and Langfuse connectors built for the Final already import traces from those two platforms; this item adds file import and the benchmark format.
-\item \textbf{A system with natural failures.} A Retail Agent on the tau-bench retail domain~\cite{taubench}, replacing the ``Math Crew'' of the proposal. Its failures come from the model, not from faults we inject. A five-task spike decides feasibility in the first week.
-\item \textbf{A LangGraph adapter with checkpoint-fork replay}, so that any LangGraph workflow can be run, checked and replayed, including the re-execution test.
-\item \textbf{Redaction before storage} of personal data (requirement FR-SEC-01, defect D-07).
+\item \textbf{A system with natural failures.} A Retail Agent on the tau-bench retail domain~\cite{taubench}, whose failures come from the model, not from faults we inject. A five-task spike decides feasibility in the first week. Math Crew already gives natural failures (the small model failed 11 of 12 problems), and these are labelled first.
+\item \textbf{Labels for natural failures.} Two team members label the failing step of at least 50 natural failures independently, blind to Granite's answer, and report their agreement (Cohen's kappa). This item and the stakeholder interviews below were planned for FYP-1 and were not done.
+\item \textbf{Stakeholder interviews.} Four to six interviews with developers who build agent systems, to test whether the problem and the workflow match their practice before the user study.
+\item \textbf{The Who\&When boundary study with a language-model second opinion.} The converter built in FYP-1 imports the 184 failure logs~\cite{whowhen}. These logs have no step checks and cannot be replayed, so the study measures what ranking alone can do there, with a model's opinion offered beside it and labelled as unverified.
+\item \textbf{A LangGraph workflow we did not write.} The adapter and checkpoint fork are built and tested on our own graph. FYP-2 applies them to an open-source LangGraph application.
 \item \textbf{A durable hosted database with migrations}, replacing the demo's database that resets on every deploy.
-\item \textbf{Reviewer login and API keys.}
-\item \textbf{A language-model second opinion and the Who\&When boundary study}: what Granite's ranking can and cannot do on logs with no checks and no replay.
+\item \textbf{Reviewer login and API keys}, so reviews record who decided and the SDK can send traces to a hosted instance.
 \end{enumerate}
+
+\noindent If time allows, the master plan's CrewAI adapter and known-fix library follow. They are cut first.
 
 \section{Remaining Modules and Features}
 
-The modules are the ones the architecture already has places for (Chapter~\ref{ch:design}): the import converters and the LangGraph adapter go in a new adapters package next to \texttt{granite\_connectors}; redaction runs in the API before a trace is stored; login and keys sit in the API; the Retail Agent is a second workflow package beside \texttt{refund\_desk}. The core library keeps its rule that it imports no web, database or network code, so the evaluation harness can keep calling it directly.
+The modules are the ones the architecture already has places for (Chapter~\ref{ch:design}). The Retail Agent is a third workflow package beside \texttt{refund\_desk} and \texttt{math\_crew}. The second opinion is a new hypothesis method in the API that calls a model and never feeds the verdict. The ranking gets one change before any FYP-2 study is pre-registered: a failed step check will rank above every unchecked step, whatever the distance, so long workflows are ranked correctly. Login and keys sit in the API, and migrations replace the current table creation. The core library keeps its rule that it imports no web, database or network code, so the evaluation harness can keep calling it directly.
 
 \section{Remaining Iterations}
 
 \begin{description}
-\item[Iteration 3 (FYP-2 weeks 1 to 7, ends at the FYP-2 Mid):] hosted database with migrations, redaction, file import and the Who\&When converter, the Retail Agent spike and then the Retail Agent, and the LangGraph adapter. Release v0.3.0.
-\item[Iteration 4 (weeks 9 to 14):] login and API keys, the second opinion, the full evaluation below, and the user study. Release v1.0.0.
+\item[Iteration 3 (FYP-2 weeks 1 to 7, ends at the FYP-2 Mid):] interviews, the hosted database with migrations, the Retail Agent spike and then the Retail Agent, natural-failure labelling, the Who\&When study with the second opinion, and the LangGraph application. Release v0.3.0.
+\item[Iteration 4 (weeks 9 to 14):] login and API keys, the full evaluation below, and the user study. Release v1.0.0.
 \end{description}
 
 \section{Implementation Plan}
 
-Each item has one owner and a reviewer, is developed on a branch and merged through a pull request with CI passing. Ownership continues Table~\ref{tab:chapter3_iteration_plan-2}: Shahoud owns import, the Retail Agent and the user study; Noor owns the evaluation and the second opinion; Saif owns the database, login and the LangGraph adapter. Redaction is shared between Noor (rules) and Saif (where it runs).
+Each item has one owner and a reviewer, is developed on a branch and merged through a pull request with CI passing. Ownership continues Table~\ref{tab:chapter3_iteration_plan-2}: Shahoud owns the Retail Agent, the interviews and the user study; Noor owns the labelling, the evaluation and the second opinion; Saif owns the database, login and keys, and the LangGraph application study.
 
 \section{Testing and Validation Plan}
 \label{sec:fyp2-evaluation}
@@ -50,20 +52,20 @@ Every study is pre-registered (questions, setup, metrics and predictions hashed 
 \endhead
 \bottomrule
 \endlastfoot
-E1 Natural failures & Retail Agent on at least 100 tau-bench retail tasks; failures labelled (failing step) by two team members independently, blind to Granite's answer, disagreements resolved and the agreement reported & Detection precision and recall against the labels; top-1 and top-3 attribution; precision and coverage of confirmed verdicts; replays and model calls per confirmed origin & Last agent; earliest failing check; an open-weight model as judge (the 7B judge of benchmark v1 and the largest model the hardware allows); Granite with re-execution turned off \\
+E1 Natural failures & Retail Agent on at least 100 tau-bench retail tasks, and the natural Math Crew failures; the failing step labelled by two team members independently, blind to Granite's answer, disagreements resolved and the agreement reported & Detection precision and recall against the labels; top-1 and top-3 attribution; precision and coverage of confirmed verdicts; replays and model calls per confirmed origin & Last agent; earliest failing check; an open-weight model as judge (the 7B judge of benchmark v1 and the largest model the hardware allows); Granite with re-execution turned off \\
 E2 Coverage ablation & E1 runs with step checks removed at 100\%, 60\% and 40\% as in benchmarks v0 and v1 & Top-1 by method and coverage & As E1 \\
-E3 External logs (boundary study) & Who\&When (184 failure logs)~\cite{whowhen} through the converter; no checks and no replay are possible & Agent-level and step-level accuracy & The numbers published for recent methods on the same benchmark (for example CHIEF~\cite{chief} and EMFA~\cite{emfa}), stating where Granite cannot compete because it needs checks or replay \\
-E4 Generality & One LangGraph workflow not written for Granite, with checkpoint-fork replay & Whether the full loop (detect, rank, verify, review) runs; verdict precision on injected and natural failures & Refund Desk results \\
-E5 Usability & At least five people outside the team, following the five-task protocol already prepared (\texttt{docs/\allowbreak{}manuals/\allowbreak{}usability-\allowbreak{}check-\allowbreak{}protocol.md}), with consent & SUS (target at least 68); task success (target at least 80\%); time to first verified finding & The Mid-1 and Final interfaces (before and after) \\
+E3 External logs (boundary study) & Who\&When (184 failure logs)~\cite{whowhen} through the converter; no step checks and no replay are possible & Agent-level and step-level accuracy, with and without the second opinion & The numbers published for recent methods on the same benchmark (for example CHIEF~\cite{chief} and EMFA~\cite{emfa}), stating where Granite cannot compete because it needs checks or replay \\
+E4 Generality & One open-source LangGraph application not written for Granite, through the adapter & Whether the full loop (detect, rank, verify, review) runs; verdict precision on injected and natural failures & Refund Desk on LangGraph (benchmark v2) \\
+E5 Usability & At least five people outside the team, including developers who build agent systems, following the five-task protocol of the FYP-1 pilot, with written consent & SUS (target at least 68); task success (target at least 80\%); time to first verified finding & The FYP-1 pilot (mean SUS 72.5) \\
 E6 Cost & All studies & Replays, model calls and wall time per finding & Patch-only verification against patch-or-re-execution \\
 \end{longtable}
 }
 
-The FYP-1 benchmarks fix the baselines and the coverage protocol that E1 and E2 reuse, so FYP-2 results are comparable with Chapter~\ref{ch:iteration2}. MP-Bench argues that many failures have more than one defensible cause~\cite{mpbench}; E1 therefore records every step a labeller considers a cause, and reports top-1 against the first one and top-3 against any.
+The FYP-1 benchmarks fix the baselines and the coverage protocol that E1 and E2 reuse, so FYP-2 results are comparable with Chapter~\ref{ch:iteration2}. MP-Bench argues that many failures have more than one defensible cause~\cite{mpbench}, so E1 records every step a labeller considers a cause, and reports top-1 against the first one and top-3 against any.
 
 \section{Deployment Plan}
 
-The public demonstration stays on Render's free tier, deployed by CD after CI passes. Iteration 3 moves its data to a hosted PostgreSQL database with schema migrations, so that findings survive a restart; Iteration 4 adds login. A Docker image is published for self-hosting, which is the expected setting for teams whose traces are sensitive.
+The public demonstration stays on Render's free tier, deployed by CD after CI passes. Iteration 3 moves its data to a hosted PostgreSQL database with schema migrations, so that findings survive a restart; Iteration 4 adds login. A Docker image is published for self-hosting, which is the expected setting for teams whose traces are sensitive. Redaction is on by default in both.
 
 \section{Tentative Timeline}
 
@@ -76,18 +78,18 @@ The public demonstration stays on Render's free tier, deployed by CD after CI pa
 \endfirsthead
 \bottomrule
 \endlastfoot
-1 & Retail Agent spike (go or no-go); hosted database; pre-registration of E1 to E3 \\
-2--4 & Redaction; file import and Who\&When converter; Retail Agent; E3 run \\
-5--7 & LangGraph adapter and checkpoint-fork replay; E1 data collection and labelling \\
+1 & Retail Agent spike (go or no-go); hosted database; interviews begin; pre-registration of E1 to E3 \\
+2--4 & Retail Agent; labelling of natural failures; second opinion; E3 run \\
+5--7 & The LangGraph application study (E4); E1 data collection; interviews completed \\
 8 & FYP-2 Mid (job fair gate): integrated system, E1 preliminary results \\
-9--12 & Login and keys; second opinion; E1, E2, E4 and E6 runs \\
+9--12 & Login and keys; E1, E2, E4 and E6 runs \\
 13--14 & User study (E5); report \\
 15 & FYP-2 Final \\
 \end{longtable}
 }
 
-\textbf{If time runs short}, cut in this order: the second opinion, reviewer login, then the LangGraph adapter (keeping file import). The Retail Agent and E1 are not cut, because they answer the main objection to FYP-1: that we wrote both the faults and the checks.
+\textbf{If time runs short}, cut in this order: the CrewAI adapter and known-fix library, reviewer login, then the second opinion. The Retail Agent, the labelling and E1 are not cut, because they answer the main objection to FYP-1: that we wrote both the faults and the checks.
 
 \section{Expected Final Deliverables}
 
-Release v1.0.0 deployed and self-hostable; the Retail Agent and the LangGraph adapter; the evaluation results E1 to E6 with their pre-registrations; the user-study record; the FYP-2 report, slides, poster and demonstration video; and updated Forms 10 and 13.
+Release v1.0.0 deployed and self-hostable; the Retail Agent; the evaluation results E1 to E6 with their pre-registrations; the interview and user-study records; the FYP-2 report, slides, poster and demonstration video; and updated Forms 10 and 13.

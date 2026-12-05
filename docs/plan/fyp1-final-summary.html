@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Granite FYP-1 Final summary</title>
+<style>
+  @page { size: A4; margin: 0; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 210mm; height: 297mm; }
+  body { font-family: "Segoe UI", Arial, sans-serif; color: #1b2433; background: #fff; font-size: 8.3pt; line-height: 1.32; padding: 10mm 12mm 9mm; position: relative; }
+  header { border-bottom: 2.2pt solid #1f4e8c; padding-bottom: 2.4mm; margin-bottom: 2.8mm; }
+  .eyebrow { font-size: 8pt; letter-spacing: .08em; text-transform: uppercase; color: #1f4e8c; font-weight: 600; }
+  h1 { font-size: 16.5pt; line-height: 1.15; margin: .8mm 0 1.2mm; }
+  .what { font-size: 9pt; color: #33415a; }
+  h2 { font-size: 11pt; margin: 0 0 2mm; display: flex; align-items: center; gap: 2mm; }
+  h2 .dot { width: 3mm; height: 3mm; border-radius: 50%; display: inline-block; background: #1e7a46; }
+  h2.todo .dot { background: #b8620b; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2.4mm; }
+  .card { border: .6pt solid #d9e0ea; border-radius: 1.6mm; padding: 1.8mm 2.8mm 1.6mm; }
+  .card h3 { font-size: 9.6pt; color: #1f4e8c; margin-bottom: 1.2mm; }
+  .card h3 small { font-weight: 400; color: #5b6880; font-size: 7.8pt; }
+  .card ul { list-style: none; }
+  .card li { padding: .3mm 0 .3mm 4.2mm; position: relative; }
+  .card li::before { content: "\2713"; position: absolute; left: 0; color: #1e7a46; font-weight: 700; }
+  .card li.warn::before { content: "!"; color: #b8620b; left: .8mm; }
+  li b { color: #12233d; }
+  .wide { grid-column: 1 / -1; }
+  .stats { display: flex; gap: 3mm; margin-top: .6mm; }
+  .stat { flex: 1; background: #f2f5fa; border-radius: 1.2mm; padding: .9mm 2mm; }
+  .stat strong { font-size: 10pt; color: #1f4e8c; line-height: 1.1; }
+  .left { margin-top: 2.6mm; border-top: 1pt solid #eee3d6; padding-top: 3mm; }
+  .left ul { list-style: none; columns: 2; column-gap: 7mm; }
+  .left li { break-inside: avoid; padding: .6mm 0 .6mm 5mm; position: relative; border-bottom: .5pt solid #f1e8dd; }
+  .left li::before { content: ""; position: absolute; left: .2mm; top: 1.4mm; width: 2.4mm; height: 2.4mm; border: 1pt solid #b8620b; border-radius: .5mm; }
+  .note { margin-top: 2.6mm; background: #f2f5fa; border-left: 2pt solid #1f4e8c; padding: 1.8mm 2.6mm; font-size: 8.3pt; color: #33415a; }
+  footer { position: absolute; left: 12mm; right: 12mm; bottom: 7mm; font-size: 7pt; color: #7a8599; display: flex; justify-content: space-between; }
+</style>
+</head>
+<body>
+<header>
+  <div class="eyebrow">FYP-1 Final &middot; progress summary &middot; F26-060</div>
+  <h1>Granite: what we finished, and what is left</h1>
+  <p class="what">Granite watches a team of AI helpers carry out a task. When the end result is wrong, it finds which helper caused the mistake and proves it by running the task again with that one mistake corrected. Scope approved by the supervisor, work saved on GitHub, poster submitted.</p>
+</header>
+
+<h2><span class="dot"></span>Finished and working</h2>
+<div class="grid">
+  <section class="card">
+    <h3>What Granite can now do</h3>
+    <ul>
+      <li><b>Practice system:</b> a small "refund desk" where four AI helpers handle refund requests, using public sample shop orders.</li>
+      <li><b>Spots wrong results</b> by comparing answers with the shop's real records.</li>
+      <li><b>Names the likely culprit</b>, most likely first.</li>
+      <li><b>Proves it:</b> re-run with the correction fixed it 5 of 5 times; without it, 0 of 2. The correction now comes from the failed check, not a hand-written rule.</li>
+      <li><b>One-click investigation:</b> tries suspects one by one until one is proven, within a set limit.</li>
+      <li><b>Three kinds of planted mistakes</b>, made in batches.</li>
+      <li><b>A test to keep:</b> a proven problem downloads as a test that fails on the broken run and passes on the fixed one.</li>
+    </ul>
+  </section>
+
+  <section class="card">
+    <h3>Behind the scenes <small>(server side)</small></h3>
+    <ul>
+      <li><b>Investigation job</b> that runs the suspects in order and saves every attempt, so nothing is lost or hidden.</li>
+      <li><b>Batch maker</b> for planted mistakes. The true answer is stored apart, so Granite cannot peek at it.</li>
+      <li><b>Scoring program:</b> test plan written down before running; 40 real cases; Granite compared with three simpler methods and an AI judge, with honest margins of error, including where it did not win.</li>
+      <li><b>Test download</b> as one zip: the case, a ready-to-run test file and instructions.</li>
+      <li><b>Faster lists:</b> each problem in a list now carries its main suspect and result, so screens load in one go.</li>
+    </ul>
+  </section>
+
+  <section class="card">
+    <h3>Screens <small>(redesigned, modelled on leading tools)</small></h3>
+    <ul>
+      <li><b>Inbox</b> of problems with tabs: needs you, being checked, decided.</li>
+      <li><b>One page per problem</b>, with a side panel that always shows the verdict, the next step and the downloads.</li>
+      <li><b>Runs page</b> with filters and a quick preview; each run page split into steps, checks and raw data.</li>
+      <li><b>New screens</b> for planting mistakes, scores and connections.</li>
+      <li><b>Cleaner look</b> with our logo; works on phones; light and dark; colours checked for readability.</li>
+    </ul>
+  </section>
+
+  <section class="card">
+    <h3>Connection with Arize Phoenix and Langfuse</h3>
+    <ul>
+      <li>These are popular tools teams already use to watch their AI apps. Granite now works <b>alongside</b> them.</li>
+      <li><b>Reads runs</b> from them, checks them and opens problems.</li>
+      <li><b>Sends</b> Granite's own runs to them.</li>
+      <li><b>Writes its verdict back</b> onto the exact step that caused the problem.</li>
+      <li><b>Safe and tidy:</b> passwords and keys are never saved; importing twice adds nothing; runs that do not fit are skipped with the reason; a clear message if the server cannot be reached.</li>
+      <li><b>Phoenix tried for real.</b> Langfuse is built and tested against a stand-in only.</li>
+      <li class="warn">Runs brought in from these tools can be checked and ranked, but not re-run to prove the cause.</li>
+    </ul>
+  </section>
+
+  <section class="card wide">
+    <h3>Checked properly</h3>
+    <div class="stats">
+      <div class="stat"><strong>559</strong> automatic tests, all passing</div>
+      <div class="stat"><strong>Full click-through</strong> in a real browser, computer and phone size</div>
+      <div class="stat"><strong>Diagrams &amp; documents</strong> updated to match the new work</div>
+    </div>
+  </section>
+</div>
+
+<section class="left">
+  <h2 class="todo"><span class="dot"></span>Left to do before the Final</h2>
+  <ul>
+    <li><b>Merge into the main version</b> on GitHub and mark it as version 0.2.</li>
+    <li><b>Confirm the automatic checks pass on GitHub</b>, including the new browser test.</li>
+    <li><b>Update the online demo.</b> It still shows the October version.</li>
+    <li><b>Try Langfuse with a real account</b> to match what was done for Phoenix.</li>
+    <li><b>Each member explains their own part of the code</b> to the others; the panel may ask anyone.</li>
+    <li><b>Try the app with three people outside the team</b> and note what they found hard.</li>
+    <li><b>Write the final report</b> (version 2.0) in the university template.</li>
+    <li><b>Small trial of a second practice system</b> (5 tasks) to decide on it for FYP-2.</li>
+    <li><b>Update the AI-use disclosure form</b> with the latest work.</li>
+    <li><b>Rehearse the 15-minute demo</b> with an offline backup; check the screens with a screen reader and at 200% zoom.</li>
+  </ul>
+  <p class="note"><b>After the Final (FYP-2):</b> a second system whose mistakes happen naturally, support for workflows other than ours, hiding private data before saving, a permanent online database, and sign-in for reviewers.</p>
+</section>
+
+<footer><span>Granite &middot; FAST-NUCES Final Year Project F26-060</span><span>Status on 22 November 2026</span></footer>
+</body>
+</html>

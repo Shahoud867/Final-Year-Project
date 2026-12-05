@@ -90,12 +90,13 @@
     "status": "partial",
     "impl": [
       "research/eval/benchmark_v0.py::metrics",
+      "research/eval/benchmark_v1.py::metrics",
       "apps/api/granite_api/services/evaluations.py::list_evaluations"
     ],
     "tests": [
       "apps/api/tests/test_fyp1_final_features.py::test_lists_and_serves_result_files_only"
     ],
-    "note": "v0: Wilson intervals instead of bootstrap; baselines last-agent, earliest failing check and an all-at-once LLM judge; top-3 accuracy, verdict precision and recovery rate are not computed."
+    "note": "v0 and v1: Wilson intervals instead of bootstrap; baselines last agent, earliest failing check and LLM judges; v1 adds the precision of confirmed verdicts. Top-3 accuracy and recovery rate are not computed."
   },
   "FR-HIS-01": {
     "status": "partial",
@@ -204,7 +205,7 @@
     "tests": [
       "apps/api/tests/test_requirements.py::test_fr_rep_01_report_is_available_as_markdown_and_json_with_evidence_hashes"
     ],
-    "note": "Markdown and JSON exist; PDF is planned for Final-1."
+    "note": "Markdown and JSON exist; PDF export was removed from the scope by change C-05."
   },
   "FR-REP-02": {
     "status": "partial",
@@ -339,5 +340,32 @@
       "packages/granite_core/tests/test_verification.py::test_replay_that_fixes_target_but_breaks_another_check_does_not_pass"
     ],
     "note": ""
+  },
+  "FR-VER-04": {
+    "status": "partial",
+    "impl": [
+      "apps/api/granite_api/services/experiments.py::can_reexecute"
+    ],
+    "tests": [
+      "apps/api/tests/test_integrations.py::test_an_imported_run_is_never_re_executed_so_unpatchable_suspects_are_refused"
+    ],
+    "note": "Narrower than planned: an imported run of a workflow Granite knows can be verified by patch; only a suspect no check can correct is refused, with a message."
+  },
+  "FR-VER-06": {
+    "status": "done",
+    "impl": [
+      "packages/granite_core/granite_core/verification.py::reexecution_test",
+      "packages/granite_core/granite_core/runner.py::execute_replay",
+      "packages/granite_core/granite_core/experiment.py::plan_intervention",
+      "apps/api/granite_api/services/experiments.py::can_reexecute"
+    ],
+    "tests": [
+      "packages/granite_core/tests/test_experiment.py::test_reexecuting_the_poisoned_step_confirms_it_without_any_patch",
+      "packages/granite_core/tests/test_experiment.py::test_reexecuting_an_innocent_later_step_is_inconclusive_never_refuted",
+      "packages/granite_core/tests/test_verification.py::test_vr1_rx_never_refutes_and_otherwise_agrees_with_vr1",
+      "apps/api/tests/test_integrations.py::test_an_imported_run_is_never_re_executed_so_unpatchable_suspects_are_refused",
+      "tests/system/test_system.py::test_sys_err_05_each_suspect_states_how_it_would_be_tested"
+    ],
+    "note": "Added by C-08 (ADR-013). Measured in benchmark v1 (pre-registration v3). Confirms transient faults only; a low pass rate is inconclusive, never refuted."
   }
 }

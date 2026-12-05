@@ -1,0 +1,29 @@
+\chapter{Form 10: Panel Action Register}
+\label{app:form10}
+
+This register uses the columns of handbook Form 10. It carries the comments of the proposal defense, the faculty requirement issued for the FYP-1 Mid evaluation and the Mid evaluation itself. The full register, with evidence links, is \texttt{docs/\allowbreak{}registers/\allowbreak{}form-10-panel-actions.md} (version 3.0, 2 December 2026). The last column is for the panel.
+
+\begin{landscape}
+{\small
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.03\linewidth}>{\raggedright\arraybackslash}p{0.09\linewidth}>{\raggedright\arraybackslash}p{0.15\linewidth}>{\raggedright\arraybackslash}p{0.08\linewidth}>{\raggedright\arraybackslash}p{0.05\linewidth}>{\raggedright\arraybackslash}p{0.06\linewidth}>{\raggedright\arraybackslash}p{0.33\linewidth}>{\raggedright\arraybackslash}p{0.07\linewidth}}
+\caption{Form 10, Panel Action Register (FYP-1 Final)}\label{tab:form10}\\
+\toprule
+\textbf{Action ID} & \textbf{Raised at} & \textbf{Required action / criticism} & \textbf{Owner(s)} & \textbf{Due by} & \textbf{Status} & \textbf{Evidence link / note} & \textbf{Panel status} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Action ID} & \textbf{Raised at} & \textbf{Required action / criticism} & \textbf{Owner(s)} & \textbf{Due by} & \textbf{Status} & \textbf{Evidence link / note} & \textbf{Panel status} \\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+A1 & Proposal defense, 11 Sep 2026 & ``UI/UX needs improvement.'' & Shahoud; all for their screens & Mid-1 & Partly & Two redesigns: the Mid-1 workbench and, for the Final, an Inbox of findings, one case page with a side panel and tabbed run pages (Section~\ref{sec:it2-interface}). Colour contrast measured in a real browser; a browser test of the whole journey at desktop and phone width runs in CI and passed on 25 Nov 2026. \textbf{Open:} usability sessions with three people outside the team (protocol and moderator tool ready). & Accepted / Carry forward \\
+A2 & Proposal defense & ``Features are not sufficiently clear.'' & Noor; Shahoud & Mid-1 & Done & Feature catalogue (now F1 to F13) and the in-app ``How it works'' page. & Accepted / Carry forward \\
+A3 & Proposal defense & ``It is unclear what inputs each feature will accept.'' & Noor; Saif & Mid-1 & Done & Every input has a type, a limit and a refusal message, enforced by the server; a test keeps the guide equal to the server's limits; connector inputs added for the Final. & Accepted / Carry forward \\
+A4 & Proposal defense & ``It is unclear how identified flaws will be verified and how results will be captured.'' & Saif; Noor & Mid-1 & Done & Rule VR-1 with controls, now also the re-execution test VR-1/RX (ADR-013); hashed evidence; benchmark v0 and v1 measure the method against baselines (Chapter~\ref{ch:iteration2}). & Accepted / Carry forward \\
+A5 & Proposal defense & ``The overall project workflow must be redefined.'' & Shahoud; Saif & Mid-1 & Done & One workflow enforced by the finding state machine and shown in the interface; change record C-01. & Accepted / Carry forward \\
+A6 & Faculty requirement for Mid-1 & Core module with CI/CD on the live interface; meaningful use of GitHub & Saif; all & Mid-1 & Partly & CI and CD succeeded on the last three pushes to \texttt{main} (latest 25 Nov 2026), including the browser test; CD deployed that build to \url{https://granite-demo.onrender.com}; nine pull requests merged (all from Noor's account); commits under all three members' names. \textbf{Open:} pull requests from every member; tag v0.2.0. & Accepted / Carry forward \\
+A7 & FYP-1 Mid evaluation (supervisor) & No specific comments were raised at the evaluation; the supervisor's seven comments on the draft Mid report, in October, were handled in its revision. The scope change C-05 and the integrations C-07 that followed were approved by the supervisor around 22 Nov 2026 & Shahoud & Final & Done & Change log, C-05 and C-07 (approval as reported by the team; the signed copy is to be attached). & Accepted / Carry forward \\
+\end{longtable}
+}
+\end{landscape}

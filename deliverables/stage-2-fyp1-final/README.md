@@ -6,7 +6,7 @@ FYP-1 Final evaluation (panel presentation and demo, Form 4; report review, Form
 
 | File | What it is | State |
 |---|---|---|
-| `FYP1-FinalReport-F26-060-Granite.pdf` | The Final report, built from [`docs/report/`](../../docs/report/). The file name is the one the panel prescribed, so it does not follow the workspace pattern | Draft, 159 pages, exported 5 December: each author must rewrite their chapters (AI-assisted draft, see Form 13) |
+| `FYP1-FinalReport-F26-060-Granite.pdf` (local only) | The Final report, built from [`docs/report/`](../../docs/report/). The local file keeps the panel-prescribed name | Draft, 145 pages; PDF retained locally and omitted from GitHub. Each author must rewrite their chapters (AI-assisted draft, see Form 13) |
 | `granite_poster_fyp1-final_draft.pdf`, `.jpg` | The poster (22.5 × 34.5 in, portrait); source [`docs/poster/`](../../docs/poster/), built by `scripts/build_poster.py` | Reported submitted |
 | `granite_demo-video_fyp1-final_draft.mp4` | Backup demonstration video: the real interface and API in recorded mode, driven by `apps/web/e2e/demo.video.ts`, with captions in a strip below the interface, so they cover nothing on screen (3 min 7 s): the core case, a model fix suggestion refuted by replay, the PDF report, the recovered run, Math Crew, the check editor and file import | Re-recorded 2026-12-05 from `main` at `984ae91`, after the captions were moved off the page headers; the fix suggestion was recorded once from the local model and added to the Refund Desk cassette |
 | `granite_design-pack_fyp1-final_draft.html` | The 21 design diagrams, generated from the code | Current |

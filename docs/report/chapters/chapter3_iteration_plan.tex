@@ -1,15 +1,15 @@
 \chapter{Feedback and Iteration Plan}
 \label{ch:feedback}
 
-This chapter summarises the feedback received at the proposal defense and the FYP-1 Mid evaluation, records how each comment was addressed, and describes the iterative plan: what each iteration delivered, who is responsible for what, and how progress compares with the plan, including the delays and how we recovered from them.
+This chapter covers the feedback we got at the proposal defence and the FYP-1 Mid evaluation, what we did about each comment, and our iteration plan. It lays out what each iteration delivered, who was responsible for what, how progress compared to the plan, where we fell behind, and what we did to catch up.
 
 \section{Feedback Summary}
 
-\textbf{Proposal defense (11 September 2026).} The proposal was approved with five comments from the panel: (1) ``UI/UX needs improvement''; (2) ``Features are not sufficiently clear''; (3) ``It is unclear what inputs each feature will accept''; (4) ``It is unclear how identified flaws/issues will be verified and how verification results will be captured''; and (5) ``The overall project workflow must be redefined.'' A faculty requirement for the Mid evaluation added a sixth item: the core module had to run on the live interface with a CI/CD pipeline and meaningful use of GitHub.
+\textbf{Proposal defence (11 September 2026).} The proposal was approved, but the panel gave us five comments: (1) ``UI/UX needs improvement''; (2) ``Features are not sufficiently clear''; (3) ``It is unclear what inputs each feature will accept''; (4) ``It is unclear how identified flaws/issues will be verified and how verification results will be captured''; and (5) ``The overall project workflow must be redefined.'' On top of that, a faculty requirement for the Mid evaluation added a sixth item: our core module had to run on a live interface with a CI/CD pipeline and meaningful use of GitHub.
 
-We concluded that the five panel comments shared one root cause: we had designed mechanisms, not a user workflow. Our response was to redefine the product around one workflow and one unit of value, the verified finding.
+Looking at all five panel comments together, we realised they shared one root cause: we had designed mechanisms, not a user workflow. So our response was to redefine the entire product around one workflow and one unit of value---the verified finding.
 
-\textbf{FYP-1 Mid evaluation.} The Mid evaluation was a supervisor-only checkpoint, and no specific comments were raised. The team agreed the plan for the rest of FYP-1 with the supervisor afterwards, including the integrations with Arize Phoenix and Langfuse.
+\textbf{FYP-1 Mid evaluation.} The Mid evaluation was a supervisor-only checkpoint. No specific comments came up. Afterwards we sat down with the supervisor and agreed on the plan for the rest of FYP-1, including integrations with Arize Phoenix and Langfuse.
 
 \section{Action Register}
 
@@ -40,17 +40,17 @@ A7 & Mid-1: no specific comments at the evaluation. (The supervisor's seven comm
 
 \section{Iteration Strategy}
 
-We follow an iterative, incremental strategy in which every iteration ends with a working, demonstrable product rather than documents. Iteration 1 built one complete vertical slice: a single workflow and fault taken through every stage from run to report. Iteration 2 widens the slice where it was weakest and then to a second workflow and a second runtime. Each iteration has a release tag, scope is prioritised with MoSCoW, and changes to scope or design are recorded in the change log before results are known.
+Our strategy is iterative and incremental. Every iteration ends with something working and demonstrable---not just documents. Iteration 1 built one complete vertical slice: a single workflow and fault taken through every stage from run all the way to report. Iteration 2 widens that slice in the areas where it was weakest, and then extends to a second workflow and a second runtime. Each iteration gets a release tag, scope is prioritised using MoSCoW, and any changes to scope or design are recorded in the change log before we know the results.
 
 \section{Iteration 1 Plan}
 
-\textbf{Objective:} a working core investigation slice for Mid-1 (release v0.1.0-mid1). \textbf{Delivered:} the core library (trace, runner, check language, checks, attribution, verification, lifecycle, evidence), the Refund Desk workflow on real data with a real local model, the API with database and background jobs, the web interface, CI/CD, a pre-registered feasibility run, the design artefacts of handbook Table 1a, system tests and manuals (Chapter~\ref{ch:iteration1}).
+\textbf{Objective:} get a working core investigation slice ready for Mid-1 (release v0.1.0-mid1). \textbf{What we delivered:} the core library (trace, runner, check language, checks, attribution, verification, lifecycle, evidence), the Refund Desk workflow running on real data with a real local model, the API with database and background jobs, the web interface, CI/CD, a pre-registered feasibility run, the design artefacts required by handbook Table 1a, system tests and manuals (Chapter~\ref{ch:iteration1}).
 
 \section{Iteration 2 Plan}
 
-The master plan's Iteration 2 list (Section 31) asked for trace import, a second ``Math Crew'' workflow, a check editor, redaction, fix suggestions with a recovered run, PDF reports, a Python SDK with a LangGraph adapter, three fault types with batch generation, regression-test export, and a benchmark of at least 120 runs on two workflows and two runtimes. The feasibility run had also shown a weakness the list did not address: the fault, the check that caught it and the rule that repaired it were all written by us.
+The master plan's Iteration 2 list (Section 31) called for trace import, a second ``Math Crew'' workflow, a check editor, redaction, fix suggestions with a recovered run, PDF reports, a Python SDK with a LangGraph adapter, three fault types with batch generation, regression-test export, and a benchmark of at least 120 runs on two workflows and two runtimes. But the feasibility run had also exposed a weakness the list did not cover: the fault, the check that caught it, and the rule that repaired it were all things we wrote ourselves.
 
-Because no product code changed between 14 October and 11 November, we built Iteration 2 in two halves. The first half took the five items that answer that weakness:
+No product code changed between 14 October and 11 November, so we built Iteration 2 in two halves. The first half tackled the five items that address that weakness:
 
 \begin{enumerate}
 \item corrections derived from the failed check instead of hand-written repair rules;
@@ -83,15 +83,15 @@ Saif Shahzad & Verification and platform & Verification rule, lifecycle, API, da
 \end{longtable}
 }
 
-The owner of record follows the master plan's weekly table and must be able to explain and change the item; the code walkthrough (\texttt{docs/\allowbreak{}manuals/\allowbreak{}code-walkthrough.md}) is how each member shows this. How the code was actually written, including the share done with an AI coding assistant, is recorded in Section~\ref{sec:tools-ai} and Form 13.
+Who owns what comes from the master plan's weekly table. The owner has to be able to explain their item and change it on the spot; the code walkthrough (\texttt{docs/\allowbreak{}manuals/\allowbreak{}code-walkthrough.md}) is where each of us demonstrates that. How the code was actually written---including which parts an AI coding assistant helped with---is recorded in Section~\ref{sec:tools-ai} and Form 13.
 
 \section{Progress Against Plan}
 
-Every item of the master plan's Iteration 2 list is implemented and tested. The first half was merged to \texttt{main} and deployed by CD, and the public build serves it. The second half was merged on 5 December 2026; CI and CD passed, and the public build, tagged \texttt{v0.2.0}, serves all twenty features. Three benchmarks were run against pre-registered predictions: v0 on 15 November, v1 on 1 and 2 December, and v2 on 5 December. The automated test count rose from 381 at Mid-1 to the figure in Chapter~\ref{ch:testing}, and the usability pilot was run on 5 December. Behind the plan: the four to six stakeholder interviews, and the labelling of 50 natural failures.
+We finished every item on the master plan's Iteration 2 list. The first half went into \texttt{main}, CD deployed it, and the public build has been serving it since. The second half was merged on 5 December 2026---CI and CD both passed, and the public build, tagged \texttt{v0.2.0}, now serves all twenty features. We ran three benchmarks against pre-registered predictions: v0 on 15 November, v1 on 1 and 2 December, v2 on 5 December. The automated test count climbed from 381 at Mid-1 to the figure in Chapter~\ref{ch:testing}, and we ran the usability pilot on 5 December as well. Two things fell behind the plan: the four to six stakeholder interviews, and the labelling of 50 natural failures.
 
 \section{Delays, Deviations and Recovery Plan}
 \label{sec:delays}
 
-\textbf{Delays.} Between 14 October and 11 November no product code changed while the team prepared the Mid evaluation and its report, and the build on \texttt{main} failed from 11 November on a dependency audit. We recovered by building the items that answer our weakest point first and the rest of the list after them. CI was green again from 22 November.
+\textbf{Delays.} Between 14 October and 11 November we wrote zero product code. The whole team was busy preparing the Mid evaluation and its report. On top of that, the build on \texttt{main} broke on 11 November because of a dependency audit failure. We recovered by tackling the items that address our weakest point first and leaving the rest for after. CI was green again from 22 November.
 
-\textbf{Deviations.} Each is recorded in the change log with its reason, before results were known. The main ones are corrections taken from checks rather than repair rules (ADR-011), the re-execution test added after benchmark v0 (ADR-013), and the Phoenix and Langfuse integrations, which the master plan did not list (ADR-012). The stakeholder interviews and natural-failure labelling move to the start of FYP-2, where the Retail Agent provides failures we did not write.
+\textbf{Deviations.} Every deviation is recorded in the change log with its reason, written down before we knew the results. The big ones: corrections now come from checks instead of repair rules (ADR-011); the re-execution test was added after benchmark v0 showed we needed it (ADR-013); and we integrated Phoenix and Langfuse, which the master plan had not listed at all (ADR-012). The stakeholder interviews and the natural-failure labelling move to the start of FYP-2, where the Retail Agent will give us failures we did not write.

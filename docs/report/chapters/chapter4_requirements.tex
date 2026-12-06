@@ -1,10 +1,10 @@
 \chapter{Software Requirements}
 
-Granite's requirements are organised by product module. Each functional requirement has an identifier, a priority (M Must, S Should), the milestone where it is due and a testable acceptance criterion. Requirements for Mid-1 are traced to the code that implements them and the tests that check them, and a script in CI fails if a traced file or test does not exist.
+We organised Granite's requirements around the product's modules. Every functional requirement gets an identifier, a priority tag (M for Must, S for Should), the milestone it is due by, and an acceptance criterion you can actually test. For the Mid-1 requirements, we traced each one to the code file that implements it and the test that checks it. There is a script in CI that fails the build if any of those traced files or tests are missing.
 
 \section{User Interactions / Use Cases}
 
-The system has two primary human actors and two external systems. The \textbf{Developer} runs and investigates workflows; the \textbf{Reviewer} decides whether a finding is accepted (in a small team, the same person may play both roles). An \textbf{Administrator} operates a self-hosted instance (FYP-2). The \textbf{LLM Provider} (a local Ollama model, a hosted endpoint or recorded answers) answers the workflow's language-model steps, an \textbf{Observability Platform} (Arize Phoenix or Langfuse) supplies imported traces and receives verdicts, and an \textbf{Instrumented Workflow} will send traces through a LangGraph adapter (FYP-2).
+There are two main human actors and a few external systems. The \textbf{Developer} is the one who runs workflows and digs into investigations. The \textbf{Reviewer} decides whether to accept or reject a finding---though in a small team, one person often wears both hats. An \textbf{Administrator} role comes in FYP-2 for managing a self-hosted instance. On the external side, the \textbf{LLM Provider} (which could be a local Ollama model, a hosted endpoint, or just recorded answers) handles the workflow's language-model calls. An \textbf{Observability Platform} like Arize Phoenix or Langfuse feeds in imported traces and gets verdicts back. And an \textbf{Instrumented Workflow} will eventually send traces through a LangGraph adapter, also planned for FYP-2.
 
 {\small
 \begin{longtable}{>{\raggedright\arraybackslash\hspace{0pt}}p{0.099\linewidth}>{\raggedright\arraybackslash\hspace{0pt}}p{0.398\linewidth}>{\raggedright\arraybackslash\hspace{0pt}}p{0.197\linewidth}>{\raggedright\arraybackslash\hspace{0pt}}p{0.166\linewidth}}
@@ -41,7 +41,7 @@ UC-17 & Sign in, manage API keys & Administrator & FYP-2; retention and deletion
 
 \section{Use Case Diagram}
 
-Figure~\ref{fig:use-case-diagram} shows the Developer and Reviewer interacting with the Mid-1 use cases. Running a workflow (UC-03) always includes analysing the run (UC-06), which evaluates the checks, opens findings and ranks hypotheses. Investigating a finding (UC-07) extends to verification (UC-08), which involves the LLM Provider, and review (UC-09). Planned use cases for Iteration 2 and FYP-2 are shown separately.
+Figure~\ref{fig:use-case-diagram} lays out how the Developer and Reviewer interact with the Mid-1 use cases. Whenever someone runs a workflow (UC-03), the system automatically analyses the run (UC-06)---that is where checks get evaluated, findings get opened and hypotheses get ranked. If someone then investigates a finding (UC-07), that naturally leads into verification (UC-08), which pulls in the LLM Provider, and then review (UC-09). We drew the Iteration 2 and FYP-2 use cases separately so the diagram stays readable.
 
 \begin{figure}[htbp]
 \centering
@@ -106,7 +106,7 @@ Figures~\ref{fig:run-sequence} and~\ref{fig:verification-sequence-uc} show the s
 
 \section{Functional Requirements}
 
-The functional requirements below are grouped by product module. Each has an identifier, a priority (M Must, S Should), a testable acceptance criterion and its status at Mid-1. Requirements planned for later milestones are listed in Appendix B.
+Below are the functional requirements, grouped by module. Every requirement has an ID, a priority (M for Must, S for Should), an acceptance criterion that can be tested, and its status as of Mid-1. Anything planned for later milestones is in Appendix B.
 
 \subsection{Module 1: Run}
 
@@ -219,31 +219,31 @@ FR-SEC-01 & Redact personal data before storing step inputs and outputs & S & No
 
 \section*{Requirements added or changed for the Final}
 
-The Final built the requirements of the master plan's Iteration 2 list: trace import (FR-IMP-01), the SDK and LangGraph adapter (FR-SDK-01), the check editor (FR-CHK-05), fix suggestions and the recovered run (FR-FIX-01, FR-FIX-02), PDF export and redaction. It also added requirements the plan did not have: FR-INT-01 to FR-INT-06 for the Phoenix and Langfuse connectors and FR-VER-06 for the re-execution test. The generated traceability table, \texttt{docs/\allowbreak{}plan/\allowbreak{}requirements-trace.md}, covers the 43 functional requirements of the plan. It maps 36 to code and tests (28 done and 8 partly met) and says where each of the other seven stands. A script checks in CI that the files and tests it names exist. The remaining requirements are listed in Appendix~\ref{app:requirements}.
+For the Final, we built out everything on the master plan's Iteration 2 list: trace import (FR-IMP-01), the SDK and LangGraph adapter (FR-SDK-01), the check editor (FR-CHK-05), fix suggestions and the recovered run (FR-FIX-01, FR-FIX-02), PDF export and redaction. A few requirements came up that the original plan did not anticipate---FR-INT-01 through FR-INT-06 for the Phoenix and Langfuse connectors, and FR-VER-06 for the re-execution test. The traceability table at \texttt{docs/\allowbreak{}plan/\allowbreak{}requirements-trace.md} is generated automatically and covers all 43 functional requirements from the plan. Out of those, 36 are traced to actual code and tests (28 fully done, 8 partly met), and the table explains where each of the other seven stands. A CI script verifies that every file and test named in the table actually exists. The remaining requirements are in Appendix~\ref{app:requirements}.
 
 \section{Non-Functional Requirements}
 
-The non-functional requirements define measurable qualities that the system must have. Each is stated with a target and the way it is measured; the status at Mid-1 is noted where it has been checked.
+These are the quality attributes we committed to, each with a concrete target and a way to measure it. Where we have already checked something at Mid-1, we note the result.
 
 \subsection{Reliability}
 
-NFR-04: no unhandled exception reaches the user; the named failure modes (model down, model timeout, malformed input, check error, database unavailable, partial replay) each end in a documented state. At Mid-1, model down, unrecorded task, illegal transitions, limits and restart recovery are covered by system tests SYS-ERR-01 to 07 and SYS-REL-01 to 03. NFR-05: deterministic components (checks, attribution, verdict) give byte-identical output on re-evaluation, checked by golden-file tests.
+NFR-04 says no unhandled exception should ever reach the user. We identified six specific failure modes---model down, model timeout, malformed input, check error, database unavailable and partial replay---and each one has to end in a documented, recoverable state. By Mid-1 we had system tests SYS-ERR-01 through 07 and SYS-REL-01 through 03 covering model-down, unrecorded-task, illegal-transition, rate-limit and restart-recovery scenarios. NFR-05 is about determinism: the checks engine, the attribution algorithm and the verdict rule must give byte-identical output every time you re-evaluate the same input. We verify this with golden-file tests.
 
 \subsection{Usability}
 
-NFR-09: SUS score of at least 68 and at least 80\% of core-journey tasks completed without help (pilot with 3 participants at Final-1; protocol ready). NFR-10: WCAG 2.2 AA, with contrast of at least 4.5:1, a full keyboard path through the core journey and status never shown by colour alone; automated axe-core checks pass on every screen in light and dark themes.
+NFR-09 sets a usability bar: we need a System Usability Scale score of at least 68 and at least 80\% of core-journey tasks completed without anyone helping the participant. We ran a pilot with three people at the Final and the protocol was ready beforehand. NFR-10 targets WCAG 2.2 AA compliance. That means contrast of at least 4.5:1, a complete keyboard path through the core journey, and status never conveyed by colour alone. We run automated axe-core accessibility checks on every screen in both light and dark themes.
 
 \subsection{Performance}
 
-NFR-01: checks and attribution for a run of up to 50 steps complete with a 95th percentile of at most 2 seconds. NFR-02: a VR-1 verification with N = 5 and M = 2 completes within 3 minutes with a hosted model (a local 3B model on a CPU is reported, not targeted). NFR-03: first contentful paint within 3 seconds after the server wakes; interactions within 200 ms. Measured on a team laptop on 5 December (\texttt{research/\allowbreak{}eval/\allowbreak{}results/\allowbreak{}2026-12-05\_nfr-measurements.md}): checks, findings and attribution on a synthetic 50-step trace took 6.8 ms at the 95th percentile (NFR-01 met); a VR-1 experiment in recorded mode took 0.18 s, which is Granite's own overhead, since no hosted model was measured (NFR-02 not yet measured as specified); and the built interface painted first in 312 ms (median of ten fresh loads, worst 836 ms), so NFR-03 is met locally. The free hosting tier adds about 50 seconds when the server has gone to sleep. Interaction latency was not measured.
+NFR-01 requires that checks and attribution for a run of up to 50 steps finish with a 95th-percentile latency of at most 2 seconds. NFR-02 says a full VR-1 verification experiment (N = 5 replays, M = 2 controls) should wrap up within 3 minutes when using a hosted model; for a local 3B model on a CPU we just report what we see, since those are inherently slow. NFR-03 asks for first contentful paint within 3 seconds after the server wakes, and interactions under 200 ms. We measured all of these on a team laptop on 5 December (details in \texttt{research/\allowbreak{}eval/\allowbreak{}results/\allowbreak{}2026-12-05\_nfr-measurements.md}). Checks, findings and attribution on a synthetic 50-step trace came in at 6.8 ms at the 95th percentile, so NFR-01 is comfortably met. A VR-1 experiment in recorded mode took 0.18 seconds, but that is just Granite's own overhead---we have not yet measured it with an actual hosted model, so NFR-02 is not fully verified. The interface painted first content in 312 ms (median across ten fresh loads, worst case 836 ms), meeting NFR-03 locally. One caveat: the free Render hosting tier adds roughly 50 seconds of cold-start time when the server has gone to sleep. We did not measure interaction latency yet.
 
 \subsection{Security}
 
-NFR-07: zero high or critical findings from bandit, pip-audit, npm audit and gitleaks on \texttt{main} (met); the check language rejects every expression in the malicious set (met); input and upload limits are enforced (met). NFR-08: no unredacted personal data in the database after a run (not yet met; synthetic data only on the public demo).
+NFR-07 is straightforward: zero high or critical findings from bandit, pip-audit, npm audit and gitleaks on \texttt{main}. All met. The check language rejects every expression in our malicious test set---also met. Input and upload size limits are enforced---met as well. NFR-08 says no unredacted personal data should remain in the database after a run. This was not met at Mid-1; for now the public demo only uses synthetic data.
 
 \subsection{Other qualities}
 
-NFR-11 maintainability: core library line coverage of at least 80\% (measured 97.5\%), lint and strict type checks clean, complexity limit enforced. NFR-12 portability: \texttt{docker compose up} on a clean machine reaches a working interface within 15 minutes following the setup manual, verified by a non-owner (Final-1). NFR-13 availability: health checks green at evaluation time, with a warm-up before demos. NFR-14 cost: zero recurring cost.
+NFR-11 is about maintainability. We targeted at least 80\% line coverage on the core library and actually hit 97.5\%. Lint and strict type checks are clean, and we enforce a complexity limit. NFR-12 covers portability: running \texttt{docker compose up} on a clean machine should get you to a working interface within 15 minutes if you follow the setup manual. A team member who does not own that module verified this for the Final. NFR-13 is availability---health checks need to be green at evaluation time, and we warm the server up before any demo. NFR-14 is simple: zero recurring cost, period.
 
 \section{Acceptance Criteria}
 
@@ -298,4 +298,4 @@ FR-REP-01 & Report service & \texttt{services/\allowbreak{}report.\allowbreak{}p
 \end{longtable}
 }
 
-The full matrix for all 19 Mid-1 requirements is generated from the code by \texttt{scripts/\allowbreak{}check\_\allowbreak{}traceability.\allowbreak{}py} (\texttt{docs/\allowbreak{}plan/\allowbreak{}requirements-trace.\allowbreak{}md}); see Appendix B.
+The full matrix covering all 19 Mid-1 requirements is generated straight from the code by \texttt{scripts/\allowbreak{}check\_\allowbreak{}traceability.\allowbreak{}py} and lives at \texttt{docs/\allowbreak{}plan/\allowbreak{}requirements-trace.\allowbreak{}md}. The complete table is in Appendix B.

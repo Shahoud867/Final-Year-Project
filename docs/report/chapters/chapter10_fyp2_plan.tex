@@ -1,11 +1,11 @@
 \chapter{Remaining FYP Plan}
 \label{ch:fyp2-plan}
 
-The handbook calls the FYP-1 Final report ``the contract for FYP-2''. This chapter states what FYP-2 will add, how each addition will be evaluated, and when. Anything outside it would need a bounded change request (handbook Form 12).
+The handbook treats the FYP-1 Final report as ``the contract for FYP-2.'' So this chapter spells out exactly what FYP-2 will add, how we plan to evaluate each addition, and when. Anything not listed here would need a bounded change request through handbook Form 12.
 
 \section{Remaining Scope}
 
-FYP-1 built the whole investigation loop and the master plan's Iteration 2 list. What remains is mostly about evidence: showing that Granite still works when the system and its failures are not ours, and making the product fit for people other than the team.
+FYP-1 gave us the full investigation loop and everything on the master plan's Iteration 2 list. What is left is mostly about evidence. Can Granite still do its job when the system and its failures are not ones we wrote ourselves? And can the product actually serve people who are not on the team?
 
 \begin{enumerate}
 \item \textbf{A system with natural failures.} A Retail Agent on the tau-bench retail domain~\cite{taubench}, whose failures come from the model, not from faults we inject. A five-task spike decides feasibility in the first week. Math Crew already gives natural failures (the small model failed 11 of 12 problems), and these are labelled first.
@@ -17,11 +17,11 @@ FYP-1 built the whole investigation loop and the master plan's Iteration 2 list.
 \item \textbf{Reviewer login and API keys}, so reviews record who decided and the SDK can send traces to a hosted instance.
 \end{enumerate}
 
-\noindent If time allows, the master plan's CrewAI adapter and known-fix library follow. They are cut first.
+\noindent If we have time left over, the master plan's CrewAI adapter and known-fix library come next. Those two get cut first if anything slips.
 
 \section{Remaining Modules and Features}
 
-The modules are the ones the architecture already has places for (Chapter~\ref{ch:design}). The Retail Agent is a third workflow package beside \texttt{refund\_desk} and \texttt{math\_crew}. The second opinion is a new hypothesis method in the API that calls a model and never feeds the verdict. The ranking change for long workflows was made at the end of FYP-1 (Chapter~\ref{ch:iteration2}), and the FYP-2 studies will be pre-registered against the changed code. Login and keys sit in the API, and migrations replace the current table creation. The core library keeps its rule that it imports no web, database or network code, so the evaluation harness can keep calling it directly.
+None of these items require a new architectural layer---the architecture already has slots for them (Chapter~\ref{ch:design}). The Retail Agent is simply a third workflow package alongside \texttt{refund\_desk} and \texttt{math\_crew}. The second opinion is a new hypothesis method in the API; it calls a model but never feeds the verdict. We already made the ranking change for long workflows at the end of FYP-1 (Chapter~\ref{ch:iteration2}), and every FYP-2 study will be pre-registered against that updated code. Login and keys live in the API layer. Migrations replace the current table-creation approach. And the core library still imports no web, database or network code, so the evaluation harness can keep calling it directly.
 
 \section{Remaining Iterations}
 
@@ -32,12 +32,12 @@ The modules are the ones the architecture already has places for (Chapter~\ref{c
 
 \section{Implementation Plan}
 
-Each item has one owner and a reviewer, is developed on a branch and merged through a pull request with CI passing. Ownership continues Table~\ref{tab:chapter3_iteration_plan-2}: Shahoud owns the Retail Agent, the interviews and the user study; Noor owns the labelling, the evaluation and the second opinion; Saif owns the database, login and keys, and the LangGraph application study.
+Every item gets one owner and one reviewer. Work happens on a branch and merges through a pull request once CI is green---same process as FYP-1. Ownership follows the split in Table~\ref{tab:chapter3_iteration_plan-2}: Shahoud takes the Retail Agent, the interviews and the user study; Noor takes the labelling, the evaluation and the second opinion; Saif takes the database, login and keys, and the LangGraph application study.
 
 \section{Testing and Validation Plan}
 \label{sec:fyp2-evaluation}
 
-Every study is pre-registered (questions, setup, metrics and predictions hashed before any run), reports counts with Wilson 95\% intervals~\cite{wilson1927}, and reports ties and losses. The question for FYP-2 is whether Granite still finds and proves the cause when the system and its failures are not ours.
+We pre-register every study: questions, setup, metrics and predictions are hashed before any run happens. Results report counts with Wilson 95\% intervals~\cite{wilson1927}, and we report ties and losses, not just wins. The big question for FYP-2 is straightforward: does Granite still find and prove the cause when the system and its failures are not ones we built?
 
 {\small
 \begin{longtable}{>{\raggedright\arraybackslash}p{0.17\linewidth}>{\raggedright\arraybackslash}p{0.28\linewidth}>{\raggedright\arraybackslash}p{0.24\linewidth}>{\raggedright\arraybackslash}p{0.21\linewidth}}
@@ -61,11 +61,11 @@ E6 Cost & All studies & Replays, model calls and wall time per finding & Patch-o
 \end{longtable}
 }
 
-The FYP-1 benchmarks fix the baselines and the coverage protocol that E1 and E2 reuse, so FYP-2 results are comparable with Chapter~\ref{ch:iteration2}. MP-Bench argues that many failures have more than one defensible cause~\cite{mpbench}, so E1 records every step a labeller considers a cause, and reports top-1 against the first one and top-3 against any.
+Because the FYP-1 benchmarks already locked down the baselines and the coverage-thinning protocol, E1 and E2 can reuse them and the results stay directly comparable with Chapter~\ref{ch:iteration2}. MP-Bench makes a good point: many failures have more than one defensible cause~\cite{mpbench}. So E1 records every step a labeller considers a cause, then reports top-1 against whichever the labeller ranked first and top-3 against any of them.
 
 \section{Deployment Plan}
 
-The public demonstration stays on Render's free tier, deployed by CD after CI passes. Iteration 3 moves its data to a hosted PostgreSQL database with schema migrations, so that findings survive a restart; Iteration 4 adds login. A Docker image is published for self-hosting, which is the expected setting for teams whose traces are sensitive. Redaction is on by default in both.
+The public demo keeps running on Render's free tier, deployed automatically by CD once CI passes. In Iteration 3 we move the data to a hosted PostgreSQL database with proper schema migrations---right now a restart wipes everything, which is obviously not acceptable. Iteration 4 adds login. We also publish a Docker image for self-hosting, since that is the realistic deployment for any team whose traces contain sensitive data. Redaction stays on by default in both settings.
 
 \section{Tentative Timeline}
 
@@ -88,8 +88,8 @@ The public demonstration stays on Render's free tier, deployed by CD after CI pa
 \end{longtable}
 }
 
-\textbf{If time runs short}, cut in this order: the CrewAI adapter and known-fix library, reviewer login, then the second opinion. The Retail Agent, the labelling and E1 are not cut, because they answer the main objection to FYP-1: that we wrote both the faults and the checks.
+\textbf{If time runs short}, we cut things in this order: first the CrewAI adapter and known-fix library, then reviewer login, then the second opinion. The Retail Agent, the labelling and E1 are non-negotiable. They answer the biggest objection anyone can raise against FYP-1---that we wrote both the faults and the checks.
 
 \section{Expected Final Deliverables}
 
-Release v1.0.0 deployed and self-hostable; the Retail Agent; the evaluation results E1 to E6 with their pre-registrations; the interview and user-study records; the FYP-2 report, slides, poster and demonstration video; and updated Forms 10 and 13.
+What we hand in: release v1.0.0 deployed and self-hostable; the Retail Agent; evaluation results E1 through E6 together with their pre-registrations; interview and user-study records; the FYP-2 report, slides, poster and demonstration video; and updated Forms 10 and 13.

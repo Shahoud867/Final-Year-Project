@@ -10,12 +10,15 @@ from __future__ import annotations
 import io
 import re
 from datetime import UTC, datetime
+from pathlib import Path
 
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
 from reportlab.lib.units import mm
-from reportlab.platypus import ListFlowable, ListItem, Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
+from reportlab.platypus import Image, ListFlowable, ListItem, Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
+
+_LOGO_PATH = Path(__file__).resolve().parent.parent / "assets" / "granite-logo.png"
 
 _PLAIN = {"–": "-", "—": "-", "‘": "'", "’": "'", "“": '"', "”": '"', "→": "->",
           "≥": ">=", "≤": "<=", "×": "x", "…": "...", "≠": "!="}
@@ -60,10 +63,22 @@ def _table(rows: list[list[str]], st: dict[str, ParagraphStyle]) -> Table:
     return t
 
 
+def _brand_header(st: dict[str, ParagraphStyle]) -> Table | None:
+    if not _LOGO_PATH.is_file():
+        return None
+    logo = Image(str(_LOGO_PATH), width=11 * mm, height=11 * mm)
+    brand = Paragraph("<b>Granite</b> &#183; Find. Prove. Fix.", st["h2"])
+    t = Table([[logo, brand]], colWidths=[14 * mm, 160 * mm], hAlign="LEFT")
+    t.setStyle(TableStyle([("VALIGN", (0, 0), (-1, -1), "MIDDLE"), ("LEFTPADDING", (0, 0), (-1, -1), 0),
+                           ("BOTTOMPADDING", (0, 0), (-1, -1), 4)]))
+    return t
+
+
 def markdown_to_pdf(markdown: str, title: str) -> bytes:
     """Lay out the subset of Markdown the reports use: headings, paragraphs, bullet lists and pipe tables."""
     st = _styles()
-    story: list = []  # type: ignore[type-arg]
+    header = _brand_header(st)
+    story: list = [header, Spacer(1, 2)] if header else []  # type: ignore[type-arg]
     bullets: list[str] = []
     table: list[list[str]] = []
 

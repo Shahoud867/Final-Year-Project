@@ -107,14 +107,10 @@ export function Meter({ value, max = 1, threshold, label: name, tone = "replay",
   );
 }
 
-/** The Granite mark (docs/brand): a block split by a stepped fault line, with the origin marked upstream. */
-export function BrandMark({ size = 28 }: { size?: number }) {
+/** The Granite emblem (circular circuit-G mark used across the product, slides, and poster). */
+export function BrandMark({ size = 30 }: { size?: number }) {
   return (
-    <svg className="brand-mark" viewBox="8 6 80 84" width={size} height={size} aria-hidden="true" focusable="false">
-      <path fill="currentColor" fillRule="evenodd" d="M20 14H41V50H63V90H20L8 78V26ZM38 69A10 10 0 1 0 18 69A10 10 0 1 0 38 69Z" />
-      <path fill="currentColor" d="M47 6H76L88 18V70L76 82H69V44H47Z" />
-      <circle className="origin" cx="28" cy="69" r="7" />
-    </svg>
+    <img className="brand-mark" src="/granite-logo.png" width={size} height={size} alt="" aria-hidden="true" />
   );
 }
 

@@ -1,19 +1,19 @@
 \chapter{Feedback and Iteration Plan}
 \label{ch:feedback}
 
-This chapter covers the feedback we got at the proposal defence and the FYP-1 Mid evaluation, what we did about each comment, and our iteration plan. It lays out what each iteration delivered, who was responsible for what, how progress compared to the plan, where we fell behind, and what we did to catch up.
+Here we document the feedback from the proposal defense and the FYP-1 Mid evaluation, along with the changes we made in response. The chapter also lays out our iterative development plan, divides responsibilities across the team, and tracks actual progress against the schedule, including the delays we encountered and how we caught up.
 
 \section{Feedback Summary}
 
-\textbf{Proposal defence (11 September 2026).} The proposal was approved, but the panel gave us five comments: (1) ``UI/UX needs improvement''; (2) ``Features are not sufficiently clear''; (3) ``It is unclear what inputs each feature will accept''; (4) ``It is unclear how identified flaws/issues will be verified and how verification results will be captured''; and (5) ``The overall project workflow must be redefined.'' On top of that, a faculty requirement for the Mid evaluation added a sixth item: our core module had to run on a live interface with a CI/CD pipeline and meaningful use of GitHub.
+At the proposal defense on 11 September 2026, the panel approved the project subject to five comments: (1) ``UI/UX needs improvement''; (2) ``Features are not sufficiently clear''; (3) ``It is unclear what inputs each feature will accept''; (4) ``It is unclear how identified flaws/issues will be verified and how verification results will be captured''; and (5) ``The overall project workflow must be redefined.'' On top of those comments, a faculty requirement for the Mid evaluation specified that the core module needed to run behind a live interface with a working CI/CD pipeline and regular, meaningful GitHub usage.
 
-Looking at all five panel comments together, we realised they shared one root cause: we had designed mechanisms, not a user workflow. So our response was to redefine the entire product around one workflow and one unit of value---the verified finding.
+When we reviewed all five panel comments together, a single underlying issue stood out. Our initial proposal described separate technical mechanisms without tying them into a coherent user workflow. We responded by redesigning the product around one continuous investigation workflow centered on a single output, the verified finding.
 
-\textbf{FYP-1 Mid evaluation.} The Mid evaluation was a supervisor-only checkpoint. No specific comments came up. Afterwards we sat down with the supervisor and agreed on the plan for the rest of FYP-1, including integrations with Arize Phoenix and Langfuse.
+The FYP-1 Mid evaluation was conducted as a supervisor-only checkpoint, and no new issues were flagged during the review. Afterward, we met with our supervisor to finalize the plan for the remainder of FYP-1, adding the Arize Phoenix and Langfuse integrations to the schedule.
 
 \section{Action Register}
 
-The register below follows handbook Form 10; the form itself is Appendix~\ref{app:form10}.
+The action register in Table~\ref{tab:chapter3_iteration_plan-1} follows handbook Form 10, and the completed form appears in Appendix~\ref{app:form10}.
 
 {\small
 \begin{longtable}{>{\raggedright\arraybackslash\hspace{0pt}}p{0.035\linewidth}>{\raggedright\arraybackslash\hspace{0pt}}p{0.17\linewidth}>{\raggedright\arraybackslash\hspace{0pt}}p{0.36\linewidth}>{\raggedright\arraybackslash\hspace{0pt}}p{0.12\linewidth}>{\raggedright\arraybackslash\hspace{0pt}}p{0.2\linewidth}}
@@ -28,7 +28,7 @@ The register below follows handbook Form 10; the form itself is Appendix~\ref{ap
 \endhead
 \bottomrule
 \endlastfoot
-A1 & UI/UX needs improvement & Mid-1: five task-oriented screens replacing the PoC console. Final: a second redesign modelled on leading tools, with an Inbox of findings, one case page, tabbed run pages, contrast measured in a real browser and a browser test of the whole journey in CI. A usability pilot with three people outside the team on 5 December met every pre-registered threshold (14 of 15 tasks unaided, mean SUS 72.5) & Done & Section~\ref{sec:it2-interface}; \texttt{evidence/\allowbreak{}uat/} \\
+A1 & UI/UX needs improvement & Replaced the PoC console with five task-oriented screens for Mid-1. For the Final, rebuilt the interface with a findings Inbox, a dedicated case page, and tabbed run views, backed by in-browser contrast checks and a full end-to-end browser test in CI. A three-person external usability pilot on 5 December passed all pre-registered thresholds (14 of 15 tasks completed unaided, mean SUS 72.5) & Done & Section~\ref{sec:it2-interface}; \texttt{evidence/\allowbreak{}uat/} \\
 A2 & Features not sufficiently clear & Twenty features in one fixed order, each with inputs, outputs and edge cases; the same list is a page in the product & Done & Feature catalogue \\
 A3 & Unclear inputs & Every input has a type, a limit and a refusal message, enforced by the server and tested & Done & Data dictionary; validation tests \\
 A4 & Unclear verification & Rule VR-1 with controls; for the Final, check-derived corrections, the re-execution test VR-1/RX, fix suggestions that must pass VR-1, and three pre-registered benchmarks & Done & Chapter~\ref{ch:iteration2} \\
@@ -40,27 +40,27 @@ A7 & Mid-1: no specific comments at the evaluation. (The supervisor's seven comm
 
 \section{Iteration Strategy}
 
-Our strategy is iterative and incremental. Every iteration ends with something working and demonstrable---not just documents. Iteration 1 built one complete vertical slice: a single workflow and fault taken through every stage from run all the way to report. Iteration 2 widens that slice in the areas where it was weakest, and then extends to a second workflow and a second runtime. Each iteration gets a release tag, scope is prioritised using MoSCoW, and any changes to scope or design are recorded in the change log before we know the results.
+Our development follows an iterative, incremental approach in which each cycle finishes with working, demonstrable software instead of paper milestones. In Iteration 1, we built a single vertical slice that took one workflow and one fault all the way from execution to report export. Iteration 2 first addressed the main limitations exposed by that slice, then expanded the system to a second workflow and a second runtime. Every iteration ends with a tagged release, scope is ordered using MoSCoW, and any design or scope change is logged before evaluation results are known.
 
 \section{Iteration 1 Plan}
 
-\textbf{Objective:} get a working core investigation slice ready for Mid-1 (release v0.1.0-mid1). \textbf{What we delivered:} the core library (trace, runner, check language, checks, attribution, verification, lifecycle, evidence), the Refund Desk workflow running on real data with a real local model, the API with database and background jobs, the web interface, CI/CD, a pre-registered feasibility run, the design artefacts required by handbook Table 1a, system tests and manuals (Chapter~\ref{ch:iteration1}).
+The goal of Iteration 1 was to deliver a working core investigation slice for Mid-1 under release tag \texttt{v0.1.0-mid1}. By the checkpoint, we completed the core library (covering trace handling, the workflow runner, check language, checks, attribution, verification, lifecycle management, and evidence), the Refund Desk workflow running on real retail data with a local model, the FastAPI backend with database persistence and background jobs, the web UI, and CI/CD pipelines. The delivery also included a pre-registered feasibility run, the design artefacts required by handbook Table 1a, black-box system tests, and user manuals, all detailed in Chapter~\ref{ch:iteration1}.
 
 \section{Iteration 2 Plan}
 
-The master plan's Iteration 2 list (Section 31) called for trace import, a second ``Math Crew'' workflow, a check editor, redaction, fix suggestions with a recovered run, PDF reports, a Python SDK with a LangGraph adapter, three fault types with batch generation, regression-test export, and a benchmark of at least 120 runs on two workflows and two runtimes. But the feasibility run had also exposed a weakness the list did not cover: the fault, the check that caught it, and the rule that repaired it were all things we wrote ourselves.
+Section 31 of the master plan outlined the scope for Iteration 2. It called for trace import, a second workflow called Math Crew, a check editor, data redaction, model-generated fix suggestions paired with a recovered run, PDF report export, a Python SDK with a LangGraph adapter, three fault types with batch generation, regression-test export, and a benchmark of at least 120 runs spanning two workflows and two runtimes. At the same time, our Mid-1 feasibility run exposed a clear limitation that the original list did not cover, since we had authored the injected fault, the check that detected it, and the repair rule that fixed it.
 
-No product code changed between 14 October and 11 November, so we built Iteration 2 in two halves. The first half tackled the five items that address that weakness:
+Because no product code was merged between 14 October and 11 November, we split Iteration 2 into two phases. The first phase tackled the five items that directly addressed the self-authored repair weakness:
 
 \begin{enumerate}
-\item corrections derived from the failed check instead of hand-written repair rules;
-\item three fault types and batch generation (Fault Lab);
-\item verified attribution in one action (Investigate);
-\item an evaluation harness with baselines and two ablations;
-\item regression-test export;
+\item deriving replay corrections directly from failed checks so hand-written repair rules are no longer needed;
+\item adding three fault types and batch run generation in Fault Lab;
+\item combining ranked suspect verification into a single Investigate action;
+\item building an evaluation harness with baseline methods and two ablations;
+\item exporting confirmed findings as regression tests.
 \end{enumerate}
 
-\noindent together with the Phoenix and Langfuse integrations. The second half built the rest of the list: redaction, trace-file import with a Who\&When converter, the check editor, PDF reports, Math Crew, fix suggestions verified by replay with the recovered run, the SDK and LangGraph adapter, and benchmark v2. The CrewAI adapter, a known-fix library, sign-in and the larger benchmarks were always FYP-2 work in the master plan and stay there.
+Alongside those five items, we implemented the Arize Phoenix and Langfuse connectors. The second phase completed the remaining master-plan features, namely PII redaction, trace-file import with a Who\&When converter, the check editor, PDF export, the Math Crew workflow, replay-verified fix suggestions with recovered runs, the Python SDK and LangGraph adapter, and benchmark v2. Work originally placed in FYP-2, including the CrewAI adapter, a known-fix library, user sign-in, and the larger external benchmarks, remained scheduled for FYP-2.
 
 \section{Work Breakdown and Responsibilities}
 
@@ -83,15 +83,15 @@ Saif Shahzad & Verification and platform & Verification rule, lifecycle, API, da
 \end{longtable}
 }
 
-Who owns what comes from the master plan's weekly table. The owner has to be able to explain their item and change it on the spot; the code walkthrough (\texttt{docs/\allowbreak{}manuals/\allowbreak{}code-walkthrough.md}) is where each of us demonstrates that. How the code was actually written---including which parts an AI coding assistant helped with---is recorded in Section~\ref{sec:tools-ai} and Form 13.
+Each owner of record matches the weekly responsibility table in the master plan and is expected to understand and modify their assigned modules, which each member demonstrates in the code walkthrough (\texttt{docs/\allowbreak{}manuals/\allowbreak{}code-walkthrough.md}). Details on how the code was actually produced, including the portion assisted by an AI coding tool, appear in Section~\ref{sec:tools-ai} and Form 13.
 
 \section{Progress Against Plan}
 
-We finished every item on the master plan's Iteration 2 list. The first half went into \texttt{main}, CD deployed it, and the public build has been serving it since. The second half was merged on 5 December 2026---CI and CD both passed, and the public build, tagged \texttt{v0.2.0}, now serves all twenty features. We ran three benchmarks against pre-registered predictions: v0 on 15 November, v1 on 1 and 2 December, v2 on 5 December. The automated test count climbed from 381 at Mid-1 to the figure in Chapter~\ref{ch:testing}, and we ran the usability pilot on 5 December as well. Two things fell behind the plan: the four to six stakeholder interviews, and the labelling of 50 natural failures.
+Every feature planned for Iteration 2 in the master plan has been built and tested. The first half of the work was merged into \texttt{main} and rolled out to the live demo via CD. The second half was merged on 5 December 2026, after which CI and CD passed and the release was tagged \texttt{v0.2.0}, bringing all twenty features live. We ran three benchmarks against pre-registered predictions: v0 on 15 November, v1 across 1 and 2 December, and v2 on 5 December. Automated test coverage grew from 381 tests at Mid-1 to the final count reported in Chapter~\ref{ch:testing}, and the usability pilot took place on 5 December. Two planned activities remain unfinished, namely the four to six stakeholder interviews and the manual labelling of 50 natural failures.
 
 \section{Delays, Deviations and Recovery Plan}
 \label{sec:delays}
 
-\textbf{Delays.} Between 14 October and 11 November we wrote zero product code. The whole team was busy preparing the Mid evaluation and its report. On top of that, the build on \texttt{main} broke on 11 November because of a dependency audit failure. We recovered by tackling the items that address our weakest point first and leaving the rest for after. CI was green again from 22 November.
+Development stalled between 14 October and 11 November because the team shifted focus to preparing the Mid evaluation and writing its report, leaving product code untouched during that stretch. Starting on 11 November, the build on \texttt{main} also began failing due to a dependency audit issue. To recover lost time, we prioritized the items addressing our biggest technical weakness first and scheduled the rest of the Iteration 2 list right behind them. By 22 November, the CI pipeline was green again.
 
-\textbf{Deviations.} Every deviation is recorded in the change log with its reason, written down before we knew the results. The big ones: corrections now come from checks instead of repair rules (ADR-011); the re-execution test was added after benchmark v0 showed we needed it (ADR-013); and we integrated Phoenix and Langfuse, which the master plan had not listed at all (ADR-012). The stakeholder interviews and the natural-failure labelling move to the start of FYP-2, where the Retail Agent will give us failures we did not write.
+Every deviation from the original plan was logged with its rationale before experimental outcomes were observed. The three largest changes were switching from hand-written repair rules to check-derived corrections (ADR-011), introducing the re-execution test after seeing benchmark v0 results (ADR-013), and building the Arize Phoenix and Langfuse integrations even though they were not in the master plan (ADR-012). The delayed stakeholder interviews and natural-failure labelling have been moved to the start of FYP-2, when the Retail Agent will supply genuine failures that we did not inject ourselves.

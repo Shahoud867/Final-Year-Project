@@ -20,8 +20,9 @@ archive/proposal-phase/tracking/markdowns-index_pre-reorg.md::04-poc-evidence/
 archive/proposal-phase/tracking/markdowns-index_pre-reorg.md::05-deliverables/
 
 # Added 2026-10-07.
-# Vite entry point of the Granite web app; a root-relative path that is correct for the dev server, not a file link.
+# Vite entry point and public favicon of the Granite web app; root-relative paths served by Vite and FastAPI, not repo-root file links.
 apps/web/index.html::/src/main.tsx
+apps/web/index.html::/favicon.png
 # Frozen stage-0 deliverable (must not be edited). The target moved during the reorganization; it now lives at
 # deliverables/stage-0-proposal/proposal-documents/FYP_Scope_CCP_and_Implementation_Plan.md
 deliverables/stage-0-proposal/proposal-deck/Proposal_Defense_Package.md::../01-planning-and-scope/FYP_Scope_CCP_and_Implementation_Plan.md

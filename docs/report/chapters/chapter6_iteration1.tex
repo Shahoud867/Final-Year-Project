@@ -1,19 +1,19 @@
 \chapter{Iteration 1: Design and Implementation}
 \label{ch:iteration1}
 
-Here we describe the first iteration. We cover its objectives, the use cases we picked, how we designed the Refund Desk workflow that serves as the system under test, the way we organised the implementation, the algorithms at the core, the tools we used, and the evidence that it all works.
+This chapter covers the design and implementation completed during Iteration 1. It sets out the iteration goals and selected use cases, walks through the Refund Desk workflow used as our initial system under test, explains the package structure and core algorithms, lists the supporting toolchain, and presents live demonstration evidence.
 
 \section{Iteration Objectives}
 
-Get one complete investigation slice working end to end. That means: run a real multi-agent workflow on real data with a real model, catch a silent failure without an answer key, trace it back to where it started, prove the cause with controlled replays, record a human decision, and export the evidence. Ship it with automated tests, CI, a deployed instance, and design artefacts that actually match the code.
+The primary goal of Iteration 1 was to ship a single end-to-end investigation slice that works on real inputs and a real language model. That slice needed to execute a multi-agent workflow, flag a silent failure without relying on a pre-computed answer key, trace the error back to its originating step, confirm the cause through controlled replays, capture a human review decision, and export the supporting evidence. Alongside the working software, the iteration had to deliver automated test coverage, a CI pipeline, a live deployed instance, and code-generated design artefacts.
 
 \section{Selected Use Cases / Features}
 
-UC-03 (run), UC-05 (inspect), UC-06 (analyse), UC-07 (investigate), UC-08 (verify), UC-09 (review), UC-12 (history) and the report part of UC-11. These became eight features: F1 Run, F2 Check and detect, F3 Trace back, F4 Verify, F5 Review, F6 Evidence and report, F7 Find, F8 Guide.
+Iteration 1 targeted use cases UC-03 (run), UC-05 (inspect), UC-06 (analyse), UC-07 (investigate), UC-08 (verify), UC-09 (review), UC-12 (history), and the report-export portion of UC-11. Together, these map to eight user-facing features: F1 Run, F2 Check and detect, F3 Trace back, F4 Verify, F5 Review, F6 Evidence and report, F7 Find, and F8 Guide.
 
 \section{Design}
 
-Five steps make up the Refund Desk, and each one declares what it reads from earlier steps. s1 Intake (LLM) pulls the order number and items out of the customer message. s2 Order Lookup (tool) fetches the order and prices from the store. s3 Policy (deterministic code) decides eligibility based on the order status, owner and items. s4 Refund Calculator (LLM) adds up the refund. s5 Writer (LLM) drafts the reply. We attached seven checks: two on the outcome (the stated refund must equal the catalogue total of the refunded items; the decision must follow policy) and five step contracts, one per step. Repair rules tell verification how to compute the correct output for a step---that is the intervention it injects during a replay. The stale-price fault quietly lowers one requested item's price by \$0.25 at s2. No error is raised. (Figure~\ref{fig:refund-dataflow})
+Our first system under test is the Refund Desk workflow, illustrated in Figure~\ref{fig:refund-dataflow}. It chains five steps, each explicitly declaring the upstream fields it reads. First, s1 Intake (LLM) parses the customer's message to extract the order number and requested items. Next, s2 Order Lookup (tool) queries the retail store to retrieve order details and item prices. Step s3 Policy (deterministic code) then determines refund eligibility based on order status, ownership, and item rules. After that, s4 Refund Calculator (LLM) sums up the refund amount, and s5 Writer (LLM) drafts the final customer reply. Seven checks monitor every execution, consisting of two outcome checks (verifying that the quoted refund matches the catalogue total for refunded items and that the decision adheres to policy) plus one contract check per step. At Mid-1, repair rules defined how to compute a corrected output for a suspect step during replay verification. To trigger a silent failure, the stale-price fault deducts \$0.25 from one requested item's price inside s2 without throwing an exception.
 
 \section{Implementation}
 
@@ -38,9 +38,9 @@ Five steps make up the Refund Desk, and each one declares what it reads from ear
 \end{longtable}
 }
 
-Here is how a run request actually flows. The New run page posts the task. The route checks the token, enforces the rate limit, and hands back a 202 with a job id. The run service validates the task, stores a queued run and kicks off a background job. That job runs all five steps, records the trace, and applies the fault if one was requested. Once the run finishes, the analysis service takes over: it stores the trace and its hash, evaluates every check, opens findings for failures, ranks the hypotheses, and writes evidence. Verification follows a parallel path. The experiment service calls \texttt{build\_\allowbreak{}intervention} and \texttt{plan\_\allowbreak{}replay}, then \texttt{run\_\allowbreak{}experiment} fires off N + M replays each with its own seed, \texttt{decide} applies VR-1, and \texttt{transition} moves the finding to its next lifecycle state.
+When a user submits a task from the New run page, the HTTP route validates the access token and rate limit before responding with HTTP 202 and a job identifier. The run service checks the request fields, inserts a queued run record, and dispatches a background job. Inside that worker, the runner executes all five steps, injects the requested fault if enabled, and captures the full execution trace. The analysis service then persists the trace alongside its hash, evaluates all checks, opens findings for any failed outcome checks, ranks candidate origins, and stores evidence records. Verification requests follow a parallel path through the experiment service, invoking \texttt{build\_\allowbreak{}intervention}, \texttt{plan\_\allowbreak{}replay}, and \texttt{run\_\allowbreak{}experiment} (running $N + M$ replays with distinct seeds), before \texttt{decide} applies VR-1 and \texttt{transition} updates the finding lifecycle.
 
-Figure~\ref{fig:structure-chart} shows the modules and functions involved.
+The exact modules and function call paths involved are mapped in Figure~\ref{fig:structure-chart}.
 
 \begin{figure}[htbp]
 \centering
@@ -52,11 +52,11 @@ Figure~\ref{fig:structure-chart} shows the modules and functions involved.
 
 \section{Completed Features / Module}
 
-Every one of the eight features works and is tested. F1 runs and records each step. F2 checks the outcome and flags silent failures. F3 traces back to where the error started. F4 verifies by controlled replay. F5 handles the review. F6 exports evidence and reports. F7 lets you find earlier runs and findings. And F8 is the in-product guide and API reference. What we did \emph{not} build yet, and do not claim: trace import, a second workflow, a check editor, fix suggestions, PDF export, and redaction of stored data.
+By the end of Iteration 1, all eight planned features were built and verified with automated tests. Users can execute workflows and capture every step (F1), run checks to catch silent failures (F2), trace errors back to candidate origins (F3), confirm causes via controlled replay (F4), record formal reviews (F5), inspect hashed evidence and export reports (F6), search past runs and findings (F7), and consult the built-in guide and API reference (F8). Features deferred to Iteration 2, including trace import, a second workflow, the check editor, fix suggestions, PDF reports, and pre-storage redaction, were explicitly left out of the Mid-1 scope.
 
 \section{Technical Implementation Details}
 
-\textbf{Reproducible setup} (from the setup manual; works on Windows, Linux and macOS with Python 3.11 and Node 20+):
+The setup instructions below come directly from the setup manual and run on Windows, Linux, and macOS using Python 3.11 and Node 20+:
 
 \begin{lstlisting}[basicstyle=\ttfamily\footnotesize,breaklines=true,columns=fullflexible]
 python -m venv .venv && source .venv/bin/activate        # Windows: .venv\Scripts\activate
@@ -66,21 +66,21 @@ cd apps/api
 GRANITE_LLM_MODE=recorded GRANITE_STATIC_DIR=../web/dist uvicorn granite_api.main:app_from_env --factory --port 8000
 \end{lstlisting}
 
-Open \url{http://127.0.0.1:8000}. Recorded mode needs no model or key. For live mode, install Ollama, run \texttt{ollama pull llama3.\allowbreak{}2:3b}, and set \texttt{GRANITE\_\allowbreak{}LLM\_\allowbreak{}MODE=live}. The container runs with \texttt{docker compose up}. The setup was repeated on a second team member's laptop on 11 October and all 381 tests passed.
+Once the server starts, the application is accessible at \url{http://127.0.0.1:8000}. Running in recorded mode requires neither an external API key nor a local language model. To enable live inference, install Ollama, pull the model via \texttt{ollama pull llama3.\allowbreak{}2:3b}, and set \texttt{GRANITE\_\allowbreak{}LLM\_\allowbreak{}MODE=live}. A containerised deployment is also available through \texttt{docker compose up}. On 11 October, a second team member reproduced the full local setup on a separate laptop and verified that all 381 automated tests passed.
 
-\textbf{Key technical details.} Each step's inputs come from its declared reads, so the data flow is recorded, not inferred. We store traces as canonical JSON and hash them with SHA-256. Recorded answers are keyed by a hash of the model, messages, parameters and seed. If an answer is missing, the system raises an error---it never invents one. Model outputs are requested as JSON and parsed; invalid JSON fails the step visibly. Background work runs in a thread pool backed by a job table. Errors follow RFC 7807. Internal exception text never reaches the client.
+Several implementation choices keep execution traces reliable and auditable. Because each step declares the upstream fields it reads, the runner resolves inputs explicitly and records actual data-flow edges directly during execution. Completed traces are serialised as canonical JSON and fingerprinted using SHA-256. In recorded mode, cached responses are looked up by hashing the model identifier, prompt messages, generation parameters, and seed; if an entry is missing, the runner fails immediately with a clear error so no synthetic response is ever fabricated. All model steps request structured JSON output, and malformed responses cause that step to fail visibly. Long-running workflow and replay tasks execute asynchronously inside a thread pool backed by a database job table. API error payloads follow RFC 7807 formatting, stripping internal stack traces and exception strings before returning responses to the browser.
 
 \section{Algorithms and Technical Decisions}
 
-\textbf{Check language.} A check looks like this: \texttt{approx(\allowbreak{}number\_\allowbreak{}in(\allowbreak{}s5.\allowbreak{}message),\allowbreak{} truth.\allowbreak{}catalog\_\allowbreak{}total(\allowbreak{}pluck(\allowbreak{}s3.\allowbreak{}items\_\allowbreak{}to\_\allowbreak{}refund,\allowbreak{} 'item\_\allowbreak{}id')))}. We parse it with Python's \texttt{ast} module and accept it only when every syntax node and every function call sits on a whitelist. The expression must also stay under 500 characters, 150 AST nodes and depth 14. Our own interpreter evaluates it---\texttt{eval} is never called. If a field is missing the check returns ABSTAIN, not PASS. That distinction matters.
+Granite evaluates correctness using a restricted check expression language, for example \texttt{approx(\allowbreak{}number\_\allowbreak{}in(\allowbreak{}s5.\allowbreak{}message),\allowbreak{} truth.\allowbreak{}catalog\_\allowbreak{}total(\allowbreak{}pluck(\allowbreak{}s3.\allowbreak{}items\_\allowbreak{}to\_\allowbreak{}refund,\allowbreak{} 'item\_\allowbreak{}id')))}. Incoming expressions are parsed via Python's \texttt{ast} module and rejected unless every AST node type and function name belongs to an explicit allowlist. Structural caps restrict expressions to at most 500 characters, 150 AST nodes, and a nesting depth of 14. Validated trees are executed by a custom tree-walking interpreter, completely avoiding Python's \texttt{eval}. Whenever a referenced field is missing from a trace, the check returns ABSTAIN so an incomplete run can never silently evaluate to PASS.
 
-\textbf{Attribution.} The algorithm starts at the symptom step and walks backwards along the lineage edges that carry the failing field. At each step it looks at the evidence and assigns a weight: truth mismatch gets 1.0, a contract failure 0.8, hand-off drift (the step's input differs from what upstream actually produced) 0.7, no check defined 0.2, and consistent 0. We rank candidates by weight first, then by earliest position, with a decay that penalises distance from the symptom. When no step has direct evidence (weight $\geq$ 0.7) every candidate is labelled ``structural only, needs verification.'' The whole thing runs in O(V + E). No language model is involved.
+To localize where a failure began, the attribution engine starts at the symptom step and traverses backwards along the recorded lineage edges carrying the failing field. Each visited step is assigned an evidence weight based on its local check status: 1.0 for a truth mismatch, 0.8 for a contract failure, 0.7 for hand-off drift (where the input received by a step differs from what the upstream step emitted), 0.2 when no check covers the step, and 0 when the step's checks are consistent. Suspects are ordered primarily by evidence weight and secondarily by earliest execution position, applying a hop-distance decay moving away from the symptom. If no candidate reaches the direct-evidence threshold of 0.7 or higher, the engine marks all ranked suspects as ``structural only, needs verification.'' Traversal runs in $O(V + E)$ time and does not invoke any language model.
 
-\textbf{Verdict rule VR-1.} Say k of the N intervention replays pass (p = k/N) and c of the M controls pass (q = c/M). If p $\geq$ 0.8 and q $\leq$ 0.2 the verdict is CONFIRMED. If p $\leq$ 0.2 it is REFUTED. Anything else is INCONCLUSIVE. If fewer than N replays even complete, the verdict is ERROR. We report a 95\% Wilson interval alongside the verdict but do not use it to decide at N = 5. Any replay that introduces a new check failure counts as not passing---that is the regression guard. The thresholds are versioned; changing them would create VR-2.
+Verification outcomes are decided by rule VR-1 from two pass rates: $p = k/N$ across $N$ intervention replays (with $k$ passing) and $q = c/M$ across $M$ unmodified controls (with $c$ passing). The rule returns CONFIRMED when $p \geq 0.8$ and $q \leq 0.2$, REFUTED when $p \leq 0.2$, and INCONCLUSIVE for intermediate outcomes; if fewer than $N$ replays finish, the experiment ends in ERROR. Although a 95\% Wilson confidence interval is computed and shown alongside the result, it is not used to gate verdicts at $N = 5$. A built-in regression guard treats any replay that breaks a previously passing check as a failure. Because the numerical thresholds are explicitly versioned, any future threshold adjustment would be released as VR-2.
 
-\textbf{Replay plan.} To test a hypothesis about step s we keep the recorded outputs of every step before s, swap in the corrected value from s's repair rule at s, and re-execute only the steps after s. Frozen steps cost zero model calls.
+When testing a hypothesis at step $s$, the replay planner keeps the recorded outputs of all steps preceding $s$ fixed from the original trace. It substitutes the output of step $s$ with the corrected value produced by its repair rule and re-runs only the steps downstream of $s$. Freezing upstream steps avoids redundant model calls and isolates the causal effect of changing step $s$.
 
-Figures~\ref{fig:check-pipeline} to~\ref{fig:replay-plan} show the four algorithms.
+Figures~\ref{fig:check-pipeline} through~\ref{fig:replay-plan} illustrate these four core mechanisms in detail.
 
 \begin{figure}[htbp]
 \centering
@@ -109,20 +109,18 @@ Figures~\ref{fig:check-pipeline} to~\ref{fig:replay-plan} show the four algorith
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=\linewidth,height=0.42\textheight,keepaspectratio]{replay-plan.pdf}
-\caption{Replay plan: correct one step, keep everything before it}
+\caption{Replay plan showing how earlier steps remain fixed while one suspect step is corrected}
 \label{fig:replay-plan}
 \end{figure}
 
 
 \section{Tools, Frameworks and Technologies}
 
-On the backend: Python 3.11, FastAPI, Pydantic, SQLAlchemy, uvicorn. On the frontend: React 19, TypeScript, Vite. Database: SQLite, with PostgreSQL also supported. Model: Ollama running llama3.2:3b. Testing: pytest, Hypothesis, Vitest, Testing Library, axe-core. Static analysis and security: ruff, mypy in strict mode, ESLint, bandit, pip-audit, npm audit, gitleaks. Infrastructure: Docker and Docker Compose, GitHub Actions with the GitHub Container Registry, and Render for hosting. We used Claude Code as an AI coding assistant---that is disclosed in Section 8.7.
+The backend services and core library are written in Python 3.11 using FastAPI, Pydantic, SQLAlchemy, and uvicorn, persisting to SQLite locally with PostgreSQL compatibility. The frontend runs on React 19, TypeScript, and Vite, while local language-model execution uses Ollama running llama3.2:3b. Automated verification relies on pytest and Hypothesis on the backend alongside Vitest, Testing Library, and axe-core on the frontend. Code quality and security checks combine ruff, strict mypy, ESLint, bandit, pip-audit, npm audit, and gitleaks. Packaging and deployment use Docker, Docker Compose, GitHub Actions, GitHub Container Registry, and Render. Use of AI-assisted development with Claude Code is disclosed in Section 8.7.
 
 \section{Demonstration Evidence}
 
-The product is live at \url{https://granite-demo.onrender.com} and also runs locally from the setup steps above. Screenshots of every screen, the error state and the phone layout sit in \texttt{evidence/\allowbreak{}demos/\allowbreak{}} (the run page and finding page are shown as figures below). The demo script with expected values is \texttt{docs/\allowbreak{}manuals/\allowbreak{}demo-runbook.\allowbreak{}md}. It goes like this: run the first example with the stale-price fault. The run completes with Order Lookup and Writer failing their checks. Open the finding---Order Lookup is ranked first. Verify it: CONFIRMED, 5/5 fixed, 0/2 controls. Verify the calculator: REFUTED. Accept with a comment, download the report. Then show that a clean run raises no finding, and that invalid input and an unreachable model are handled gracefully.
-
-Figures~\ref{fig:shot-newrun} to~\ref{fig:shot-error} show the product during the demonstration.
+A live instance of Granite runs publicly at \url{https://granite-demo.onrender.com}, and the same build starts locally using the setup steps above. Captured screenshots covering every view, error handling, and mobile responsiveness are archived in \texttt{evidence/\allowbreak{}demos/\allowbreak{}}, with the key workflow screens shown in Figures~\ref{fig:shot-newrun} through~\ref{fig:shot-error}. The step-by-step walkthrough and expected outputs are documented in \texttt{docs/\allowbreak{}manuals/\allowbreak{}demo-runbook.\allowbreak{}md}. During a standard demonstration, we run the first retail example with the stale-price fault enabled and confirm that the run finishes with failing checks on Order Lookup and Writer. Opening the resulting finding shows Order Lookup ranked at the top, which replay verification marks as CONFIRMED (5/5 fixed replays passing and 0/2 controls passing), whereas verifying the Refund Calculator returns REFUTED. After accepting the finding with a review comment and downloading its report, the walkthrough finishes by running a clean task that raises zero findings and exercising both field validation errors and an unreachable model state.
 
 \begin{figure}[htbp]
 \centering
@@ -158,4 +156,4 @@ Figures~\ref{fig:shot-newrun} to~\ref{fig:shot-error} show the product during th
 
 \section{Iteration Outcome}
 
-Iteration 1 did what it set out to do. The full investigation loop works end to end on real data with a real model, the product is deployed, and 381 automated tests plus CI back it up. The pre-registered feasibility run met every threshold. What we still owe going into Iteration 2: redaction before storage, a usability test with people outside the team, fully automated deployment, and visible per-member ownership of the code.
+Iteration 1 achieved its core milestone. The complete investigation workflow runs end to end on real retail data with a real language model, is hosted publicly, and is backed by 381 automated tests running in CI. All pre-registered thresholds in the feasibility evaluation were satisfied. Four gaps were carried forward into Iteration 2: PII redaction before persistence, usability testing with external participants, fully automated continuous deployment, and clearer per-member ownership across the codebase.

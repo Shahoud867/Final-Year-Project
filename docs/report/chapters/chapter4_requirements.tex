@@ -1,10 +1,10 @@
 \chapter{Software Requirements}
 
-We organised Granite's requirements around the product's modules. Every functional requirement gets an identifier, a priority tag (M for Must, S for Should), the milestone it is due by, and an acceptance criterion you can actually test. For the Mid-1 requirements, we traced each one to the code file that implements it and the test that checks it. There is a script in CI that fails the build if any of those traced files or tests are missing.
+We group Granite's functional requirements by product module. Every requirement carries a unique identifier, a MoSCoW priority (M for Must, S for Should), a target milestone, and a testable acceptance criterion. All Mid-1 requirements link directly to their implementing source files and verification tests, and a CI script validates those paths on every build so stale references cause a failure.
 
 \section{User Interactions / Use Cases}
 
-There are two main human actors and a few external systems. The \textbf{Developer} is the one who runs workflows and digs into investigations. The \textbf{Reviewer} decides whether to accept or reject a finding---though in a small team, one person often wears both hats. An \textbf{Administrator} role comes in FYP-2 for managing a self-hosted instance. On the external side, the \textbf{LLM Provider} (which could be a local Ollama model, a hosted endpoint, or just recorded answers) handles the workflow's language-model calls. An \textbf{Observability Platform} like Arize Phoenix or Langfuse feeds in imported traces and gets verdicts back. And an \textbf{Instrumented Workflow} will eventually send traces through a LangGraph adapter, also planned for FYP-2.
+Granite interacts with two primary human roles and several external systems. A \textbf{Developer} executes workflows and investigates silent failures, while a \textbf{Reviewer} examines the evidence and decides whether to accept or reject each finding (on smaller teams, one engineer can cover both roles). An \textbf{Administrator} role is planned for FYP-2 to manage self-hosted deployments. On the external side, an \textbf{LLM Provider} supplies completions for language-model steps using either a local Ollama server, a hosted endpoint, or recorded responses. An \textbf{Observability Platform} such as Arize Phoenix or Langfuse exports traces into Granite and receives written-back verdicts, and an \textbf{Instrumented Workflow} emits traces through a LangGraph adapter (FYP-2).
 
 {\small
 \begin{longtable}{>{\raggedright\arraybackslash\hspace{0pt}}p{0.099\linewidth}>{\raggedright\arraybackslash\hspace{0pt}}p{0.398\linewidth}>{\raggedright\arraybackslash\hspace{0pt}}p{0.197\linewidth}>{\raggedright\arraybackslash\hspace{0pt}}p{0.166\linewidth}}
@@ -41,7 +41,7 @@ UC-17 & Sign in, manage API keys & Administrator & FYP-2; retention and deletion
 
 \section{Use Case Diagram}
 
-Figure~\ref{fig:use-case-diagram} lays out how the Developer and Reviewer interact with the Mid-1 use cases. Whenever someone runs a workflow (UC-03), the system automatically analyses the run (UC-06)---that is where checks get evaluated, findings get opened and hypotheses get ranked. If someone then investigates a finding (UC-07), that naturally leads into verification (UC-08), which pulls in the LLM Provider, and then review (UC-09). We drew the Iteration 2 and FYP-2 use cases separately so the diagram stays readable.
+Figure~\ref{fig:use-case-diagram} illustrates how the Developer and Reviewer engage with the Mid-1 use cases. Whenever a workflow executes (UC-03), the system automatically runs post-execution analysis (UC-06) to evaluate checks, open findings, and rank suspect steps. From an open finding (UC-07), the user can proceed to controlled verification (UC-08), which calls the LLM Provider, and then move to formal review (UC-09). Use cases scheduled for Iteration 2 and FYP-2 are distinguished visually in the diagram.
 
 \begin{figure}[htbp]
 \centering
@@ -56,37 +56,37 @@ Figure~\ref{fig:use-case-diagram} lays out how the Developer and Reviewer intera
 \textbf{UC-03 Run workflow with input}
 
 \begin{itemize}
-\item \textit{Actor:} Developer. \textit{Precondition:} the Refund Desk workflow is registered; the server is reachable.
-\item \textit{Main flow:} (1) The developer opens New run and loads an example or types a request, e-mail and order number. (2) The developer optionally selects the fault "stale price" and the model mode. (3) The developer presses Run workflow. (4) The system validates the input, stores a queued run and returns a job. (5) The system executes the five steps, records each step's inputs, outputs and timing, and applies the fault if selected. (6) The system analyses the run (UC-06) and shows the run page with the pipeline graph, the check results and any findings.
-\item \textit{Alternative flows:} 4a. A field is invalid: the system refuses the run and shows one plain message per field. 5a. The model is unreachable or a task has no recorded answers: the run ends as "errored" with the reason and a "Run again" button. 5b. Too many requests in a minute: the system answers "too many requests" (429).
-\item \textit{Postcondition:} a completed or errored run is stored with its trace and SHA-256 hash.
+\item \textit{Actor and precondition.} Initiated by a Developer once the Refund Desk workflow is registered and the backend server is reachable.
+\item \textit{Main flow.} (1) The developer navigates to New run and either selects a built-in example or enters a customer request, email address, and order number. (2) Optionally, they toggle the ``stale price'' fault and choose a model execution mode. (3) Clicking Run workflow submits the form. (4) The backend validates all inputs, creates a queued run record, and returns a job identifier. (5) The runner executes all five workflow steps, capturing inputs, outputs, and execution timings for each step while injecting the chosen fault when enabled. (6) Post-run analysis (UC-06) executes automatically, and the UI opens the run page displaying the pipeline graph, check outcomes, and any generated findings.
+\item \textit{Alternative flows.} In step 4a, if validation fails on any input, the server rejects the request and displays a clear error message next to each offending field. In step 5a, if the model server cannot be reached or recorded answers do not exist for the task, the run terminates in an ``errored'' state showing the cause alongside a ``Run again'' button. In step 5b, exceeding the per-minute request quota returns HTTP 429 (``too many requests'').
+\item \textit{Postcondition.} A completed or errored run is persisted together with its full trace and SHA-256 digest.
 \end{itemize}
 
 \textbf{UC-07 Investigate finding}
 
 \begin{itemize}
-\item \textit{Actor:} Developer or Reviewer. \textit{Precondition:} a finding exists.
-\item \textit{Main flow:} (1) The user opens the finding from the run page or the investigations list. (2) The system shows why it was flagged (the failed check with observed and expected values), the stage in the four-step stepper, and the ranked hypotheses under "Where did it begin?", each with its step, evidence type, score and a plain-language reason. (3) The user opens the evidence records to see the computation and its hash status.
-\item \textit{Alternative flow:} 2a. No step has direct evidence: hypotheses are ranked structurally and labelled as needing verification.
+\item \textit{Actor and precondition.} Initiated by a Developer or Reviewer for an existing finding.
+\item \textit{Main flow.} (1) The user selects the finding from either the run detail view or the investigations list. (2) The page displays the triggering failed check along with its observed and expected values, highlights current progress on the four-step stepper, and lists ranked origin hypotheses under ``Where did it begin?'', showing each suspect step, evidence type, score, and plain-language explanation. (3) Expanding the evidence panel lets the user inspect the underlying computation and verify its hash integrity.
+\item \textit{Alternative flow.} In step 2a, when no step has direct check evidence, candidates are ordered purely by graph structure and marked as requiring verification.
 \end{itemize}
 
 \textbf{UC-08 Verify hypothesis by controlled replay}
 
 \begin{itemize}
-\item \textit{Actor:} Developer; LLM Provider. \textit{Precondition:} a hypothesis exists for a step with a repair rule.
-\item \textit{Main flow:} (1) The user sets the number of replays with the fix (default 5) and controls (default 2) and presses Verify. (2) The system builds an intervention that replaces the step's output with the corrected value, keeps all earlier outputs fixed, and re-executes the later steps N times with the fix and M times without it. (3) The system applies rule VR-1 to the pass counts and shows the verdict (CONFIRMED, REFUTED or INCONCLUSIVE), the per-replay results and a 95\% Wilson interval, and stores the verdict as evidence. (4) The finding moves to the matching state.
-\item \textit{Alternative flows:} 2a. The step has no repair rule: the system refuses the verification and says why. 2b. Replays need model answers that are not recorded: the experiment ends with no verdict and an explanation that a live model is required. 3a. REFUTED: the user verifies the next hypothesis.
+\item \textit{Actor and precondition.} Involves the Developer and the LLM Provider, starting from a hypothesis on a step that has an available repair rule.
+\item \textit{Main flow.} (1) The user configures the intervention replay count (default 5) and control count (default 2), then clicks Verify. (2) The engine constructs an intervention that substitutes the corrected value at the target step, keeps every upstream step output unchanged, and re-executes all downstream steps $N$ times with the fix applied and $M$ times without it. (3) Verdict rule VR-1 evaluates the pass counts and displays the outcome (CONFIRMED, REFUTED, or INCONCLUSIVE) together with per-replay breakdowns and a 95\% Wilson interval, saving the verdict as an evidence record. (4) The finding transitions to the corresponding lifecycle state.
+\item \textit{Alternative flows.} In step 2a, if no repair rule exists for the chosen step, the server rejects the verification request and explains why. In step 2b, if replay execution requires model responses absent from the recorded cache, the experiment stops without issuing a verdict and informs the user that a live model is needed. In step 3a, a REFUTED outcome prompts the user to test the next ranked hypothesis.
 \end{itemize}
 
 \textbf{UC-09 Review finding}
 
 \begin{itemize}
-\item \textit{Actor:} Reviewer. \textit{Precondition:} the finding is CONFIRMED, INCONCLUSIVE or evidence-supported.
-\item \textit{Main flow:} (1) The reviewer reads the evidence and verdict. (2) The reviewer chooses Accept, Reject or Ask for information, with a name and a comment. (3) The system checks the comment rule, moves the finding to its new state, records the review with reviewer and time, adds the comment as evidence and writes an audit entry. (4) After acceptance, the reviewer can mark the finding resolved or close it without fixing.
-\item \textit{Alternative flows:} 2a. Reject, close or accepting an inconclusive finding without a comment of at least five characters: refused (422). 2b. An action not allowed in the current state (for example accepting before verification): refused (409) with the allowed actions.
+\item \textit{Actor and precondition.} Performed by a Reviewer on a finding that is CONFIRMED, INCONCLUSIVE, or backed by direct evidence.
+\item \textit{Main flow.} (1) The reviewer inspects the stored evidence records and replay verdict. (2) They pick Accept, Reject, or Ask for information, supplying their name and a written comment. (3) The server enforces the comment policy, advances the finding state, logs the review with reviewer identity and timestamp, appends the comment as evidence, and writes an entry to the audit log. (4) Once a finding is accepted, the reviewer may later mark it resolved or close it without applying a fix.
+\item \textit{Alternative flows.} In step 2a, attempting to reject a finding, close it, or accept an inconclusive finding without a comment of at least five characters returns HTTP 422. In step 2b, requesting a transition disallowed in the current state, such as accepting before verification, returns HTTP 409 along with the list of valid actions.
 \end{itemize}
 
-Figures~\ref{fig:run-sequence} and~\ref{fig:verification-sequence-uc} show the system sequences for running a workflow and verifying a hypothesis.
+The interaction sequences for executing a workflow and running a verification experiment are depicted in Figures~\ref{fig:run-sequence} and~\ref{fig:verification-sequence-uc}.
 
 \begin{figure}[htbp]
 \centering
@@ -106,7 +106,7 @@ Figures~\ref{fig:run-sequence} and~\ref{fig:verification-sequence-uc} show the s
 
 \section{Functional Requirements}
 
-Below are the functional requirements, grouped by module. Every requirement has an ID, a priority (M for Must, S for Should), an acceptance criterion that can be tested, and its status as of Mid-1. Anything planned for later milestones is in Appendix B.
+The tables below list the functional requirements by product module, specifying each item's identifier, priority (M for Must, S for Should), testable acceptance criterion, and Mid-1 completion status. Requirements deferred to later milestones appear in Appendix B.
 
 \subsection{Module 1: Run}
 
@@ -219,31 +219,31 @@ FR-SEC-01 & Redact personal data before storing step inputs and outputs & S & No
 
 \section*{Requirements added or changed for the Final}
 
-For the Final, we built out everything on the master plan's Iteration 2 list: trace import (FR-IMP-01), the SDK and LangGraph adapter (FR-SDK-01), the check editor (FR-CHK-05), fix suggestions and the recovered run (FR-FIX-01, FR-FIX-02), PDF export and redaction. A few requirements came up that the original plan did not anticipate---FR-INT-01 through FR-INT-06 for the Phoenix and Langfuse connectors, and FR-VER-06 for the re-execution test. The traceability table at \texttt{docs/\allowbreak{}plan/\allowbreak{}requirements-trace.md} is generated automatically and covers all 43 functional requirements from the plan. Out of those, 36 are traced to actual code and tests (28 fully done, 8 partly met), and the table explains where each of the other seven stands. A CI script verifies that every file and test named in the table actually exists. The remaining requirements are in Appendix~\ref{app:requirements}.
+For the Final release, we delivered the Iteration 2 requirements from the master plan, covering trace import (FR-IMP-01), the Python SDK and LangGraph adapter (FR-SDK-01), the check editor (FR-CHK-05), fix suggestions with recovered runs (FR-FIX-01, FR-FIX-02), PDF report export, and PII redaction. Beyond the original master plan, we added FR-INT-01 through FR-INT-06 for the Arize Phoenix and Langfuse connectors, along with FR-VER-06 for the re-execution verification test. Our generated traceability matrix in \texttt{docs/\allowbreak{}plan/\allowbreak{}requirements-trace.md} tracks all 43 planned functional requirements. Of those 43 items, 36 map directly to source files and tests (28 fully complete and 8 partially met), while the remaining seven document their current disposition. A CI check runs on every commit to verify that every referenced file and test path exists, and the full list of remaining requirements is included in Appendix~\ref{app:requirements}.
 
 \section{Non-Functional Requirements}
 
-These are the quality attributes we committed to, each with a concrete target and a way to measure it. Where we have already checked something at Mid-1, we note the result.
+Non-functional requirements capture the measurable quality targets Granite must meet. Each requirement below lists its target threshold, verification method, and current status where already checked.
 
 \subsection{Reliability}
 
-NFR-04 says no unhandled exception should ever reach the user. We identified six specific failure modes---model down, model timeout, malformed input, check error, database unavailable and partial replay---and each one has to end in a documented, recoverable state. By Mid-1 we had system tests SYS-ERR-01 through 07 and SYS-REL-01 through 03 covering model-down, unrecorded-task, illegal-transition, rate-limit and restart-recovery scenarios. NFR-05 is about determinism: the checks engine, the attribution algorithm and the verdict rule must give byte-identical output every time you re-evaluate the same input. We verify this with golden-file tests.
+Under NFR-04, no unhandled exception may propagate to the user interface. Every named failure condition (model unreachable, model timeout, malformed request payload, check evaluation error, database outage, and partial replay completion) must resolve into a documented error state. At Mid-1, black-box system tests SYS-ERR-01 through 07 and SYS-REL-01 through 03 verified model downtime, unrecorded tasks, illegal state transitions, rate and size limits, and recovery after restart. Under NFR-05, deterministic modules covering check evaluation, provenance attribution, and verdict computation must produce byte-identical output across repeated runs, verified through golden-file tests.
 
 \subsection{Usability}
 
-NFR-09 sets a usability bar: we need a System Usability Scale score of at least 68 and at least 80\% of core-journey tasks completed without anyone helping the participant. We ran a pilot with three people at the Final and the protocol was ready beforehand. NFR-10 targets WCAG 2.2 AA compliance. That means contrast of at least 4.5:1, a complete keyboard path through the core journey, and status never conveyed by colour alone. We run automated axe-core accessibility checks on every screen in both light and dark themes.
+NFR-09 sets a usability benchmark of at least 68 on the System Usability Scale (SUS) alongside an 80\% or higher unaided completion rate on core-journey tasks, evaluated through a three-participant pilot at Final-1 using a pre-written protocol. NFR-10 targets WCAG 2.2 AA compliance, requiring a minimum 4.5:1 colour contrast ratio, complete keyboard navigation across the core workflow, and status indicators that never rely on colour alone. Automated axe-core checks validate every view in both light and dark themes.
 
 \subsection{Performance}
 
-NFR-01 requires that checks and attribution for a run of up to 50 steps finish with a 95th-percentile latency of at most 2 seconds. NFR-02 says a full VR-1 verification experiment (N = 5 replays, M = 2 controls) should wrap up within 3 minutes when using a hosted model; for a local 3B model on a CPU we just report what we see, since those are inherently slow. NFR-03 asks for first contentful paint within 3 seconds after the server wakes, and interactions under 200 ms. We measured all of these on a team laptop on 5 December (details in \texttt{research/\allowbreak{}eval/\allowbreak{}results/\allowbreak{}2026-12-05\_nfr-measurements.md}). Checks, findings and attribution on a synthetic 50-step trace came in at 6.8 ms at the 95th percentile, so NFR-01 is comfortably met. A VR-1 experiment in recorded mode took 0.18 seconds, but that is just Granite's own overhead---we have not yet measured it with an actual hosted model, so NFR-02 is not fully verified. The interface painted first content in 312 ms (median across ten fresh loads, worst case 836 ms), meeting NFR-03 locally. One caveat: the free Render hosting tier adds roughly 50 seconds of cold-start time when the server has gone to sleep. We did not measure interaction latency yet.
+Three performance targets govern runtime responsiveness. NFR-01 requires check evaluation and attribution on runs of up to 50 steps to finish within 2 seconds at the 95th percentile. NFR-02 specifies that a VR-1 verification with $N = 5$ and $M = 2$ should finish within 3 minutes against a hosted model, while local 3B CPU execution times are measured and reported without a hard target. NFR-03 requires first contentful paint within 3 seconds once the server is awake and UI interaction responses under 200 ms. Measurements collected on a team laptop on 5 December (\texttt{research/\allowbreak{}eval/\allowbreak{}results/\allowbreak{}2026-12-05\_nfr-measurements.md}) showed that checks, finding creation, and attribution over a synthetic 50-step trace completed in 6.8 ms at the 95th percentile, satisfying NFR-01. A recorded-mode VR-1 experiment took 0.18 s, which captures Granite's internal overhead without a hosted LLM, so NFR-02 remains unmeasured under its full hosted-model specification. Locally, the built web bundle achieved a median first contentful paint of 312 ms across ten cold loads (836 ms worst case), meeting NFR-03 locally, though waking the free hosting tier from sleep adds roughly 50 seconds. Individual UI interaction latency has not yet been benchmarked.
 
 \subsection{Security}
 
-NFR-07 is straightforward: zero high or critical findings from bandit, pip-audit, npm audit and gitleaks on \texttt{main}. All met. The check language rejects every expression in our malicious test set---also met. Input and upload size limits are enforced---met as well. NFR-08 says no unredacted personal data should remain in the database after a run. This was not met at Mid-1; for now the public demo only uses synthetic data.
+Under NFR-07, static analysis and dependency scans using bandit, pip-audit, npm audit, and gitleaks must report zero high or critical issues on \texttt{main}, the check evaluator must block every expression in the malicious test suite, and request and upload size limits must be strictly enforced. All three parts of NFR-07 are met. NFR-08 specifies that no unredacted personal data may remain in the database after a run; at Mid-1 this requirement was still open, and the public demo ran exclusively on synthetic data.
 
 \subsection{Other qualities}
 
-NFR-11 is about maintainability. We targeted at least 80\% line coverage on the core library and actually hit 97.5\%. Lint and strict type checks are clean, and we enforce a complexity limit. NFR-12 covers portability: running \texttt{docker compose up} on a clean machine should get you to a working interface within 15 minutes if you follow the setup manual. A team member who does not own that module verified this for the Final. NFR-13 is availability---health checks need to be green at evaluation time, and we warm the server up before any demo. NFR-14 is simple: zero recurring cost, period.
+Four operational targets round out the quality profile. For maintainability (NFR-11), core library line coverage must stay at or above 80\% (currently 97.5\%), with clean lint, strict type checking, and enforced cyclomatic complexity limits. For portability (NFR-12), running \texttt{docker compose up} on a clean machine must bring up a working UI within 15 minutes using the setup manual, verified by a non-owner at Final-1. Availability (NFR-13) requires healthy status endpoints during evaluations, supported by a warm-up step prior to live demonstrations. Finally, NFR-14 constrains the entire project to zero recurring operating cost.
 
 \section{Acceptance Criteria}
 
@@ -264,7 +264,7 @@ Run & A valid example run completes with 5 recorded steps and a trace hash & SYS
 Detect & The stale-price run opens one silent-failure finding; a clean run opens none & SYS-CORE-01, SYS-CORE-02 & Pass \\
 Trace back & Order Lookup is ranked first with a truth-mismatch reason & SYS-CORE-01, feasibility M3 (10/10) & Pass \\
 Verify & Verifying Order Lookup gives CONFIRMED (5/5 fixed, 0/2 controls); verifying the calculator gives REFUTED & SYS-CORE-03, feasibility M4/M5 & Pass \\
-Review & Accept before verification is refused; reject needs a comment; decisions are recorded & SYS-ERR-03 & Pass \\
+Review & Accepting before verification is blocked, rejections require a comment, and all decisions are logged & SYS-ERR-03 & Pass \\
 Evidence & Evidence is append-only and hashes match; ground truth never appears in evidence & SYS-SEC-02, SYS-SEC-03 & Pass \\
 Errors & Invalid input refused per field; model down ends errored with a reason & SYS-ERR-01, SYS-ERR-07 & Pass \\
 History & Runs and findings can be found again with filters & SYS-CORE-05 & Pass \\
@@ -298,4 +298,4 @@ FR-REP-01 & Report service & \texttt{services/\allowbreak{}report.\allowbreak{}p
 \end{longtable}
 }
 
-The full matrix covering all 19 Mid-1 requirements is generated straight from the code by \texttt{scripts/\allowbreak{}check\_\allowbreak{}traceability.\allowbreak{}py} and lives at \texttt{docs/\allowbreak{}plan/\allowbreak{}requirements-trace.\allowbreak{}md}. The complete table is in Appendix B.
+A complete traceability matrix covering all 19 Mid-1 requirements is generated directly from the codebase via \texttt{scripts/\allowbreak{}check\_\allowbreak{}traceability.\allowbreak{}py} into \texttt{docs/\allowbreak{}plan/\allowbreak{}requirements-trace.\allowbreak{}md} (see Appendix B).

@@ -46,6 +46,8 @@ def cover() -> Slide:
         s.oval(110, 106, 46, fill="paper")
         s.image(71, 67, 78, 78, "granite-emblem.png", alt="Granite emblem from the project poster")
         s.text(176, 106, "F26-060 · FYP-1 Final", size=22, color="fog", valign="m")
+        s.image(1136, 66, 80, 80, "fast-logo.png", alt="FAST-NUCES logo")
+        s.text(1118, 106, ["FAST-NUCES", "Islamabad"], size=18, color="fog", align="r", valign="m")
     name = s.title_id
     tag = s.text(64, 356, ["Find the failure. Prove the cause.", "A person decides."], size=34, color="mint", name="Tagline")
     with s.group("people") as people:
@@ -53,11 +55,9 @@ def cover() -> Slide:
         s.text(64, 592, [[("Shahoud Shahid", {}), ("   23i-2515", {"color": "fog"})], [("Muhammad Noor Ul Haq", {}), ("   23i-2520", {"color": "fog"})],
                          [("Saif Shahzad", {}), ("   23i-2634", {"color": "fog"})]], size=20, color="white")
         s.text(470, 592, [[("Supervisor", {"color": "fog"})], "Dr. Adil Majeed"], size=20, color="white")
-        s.image(1136, 600, 80, 80, "fast-logo.png", alt="FAST-NUCES logo")
-        s.text(1118, 640, ["FAST-NUCES", "Islamabad"], size=18, color="fog", align="r", valign="m")
 
     # The thesis as a picture: the error shows at the last step, the trace leads back to the second.
-    pts = [(760, 150), (860, 240), (960, 330), (1060, 420), (1160, 510)]
+    pts = [(760, 240), (860, 330), (960, 420), (1060, 510), (1160, 600)]
     nodes, links = [], []
     for i, (x, y) in enumerate(pts[:-1]):
         links.append(s.path([("M", x + 34, y), ("L", x + 100, y), ("L", x + 100, y + 56)], stroke="everline", sw=3, name=f"link {i + 1}"))
@@ -67,14 +67,14 @@ def cover() -> Slide:
             s.icon(AGENTS[i][2], x, y, 32, "mint")
         nodes.append(g)
     with s.group("symptom") as symptom:
-        s.box(1126, 476, 68, 68, fill="ever", stroke="coral", sw=4, r=16)
-        s.icon("x", 1160, 510, 32, "coral", sw=4)
-        s.text(1106, 510, "it showed here", size=22, color="coral", align="r", valign="m")
-    back = s.path([("M", 1194, 476), ("C", 1240, 330, 1110, 190, 910, 232)], stroke="gold", sw=3.5, dash=True, arrow=True, name="trace back")
+        s.box(1126, 566, 68, 68, fill="ever", stroke="coral", sw=4, r=16)
+        s.icon("x", 1160, 600, 32, "coral", sw=4)
+        s.text(1106, 600, "it showed here", size=22, color="coral", align="r", valign="m")
+    back = s.path([("M", 1194, 566), ("C", 1240, 420, 1110, 280, 910, 322)], stroke="gold", sw=3.5, dash=True, arrow=True, name="trace back")
     with s.group("origin") as origin:
-        s.box(826, 206, 68, 68, fill="gold", r=16)
-        s.icon(AGENTS[1][2], 860, 240, 34, "ever", sw=3)
-        s.text(806, 240, "it began here", size=22, color="gold", align="r", valign="m")
+        s.box(826, 296, 68, 68, fill="gold", r=16)
+        s.icon(AGENTS[1][2], 860, 330, 34, "ever", sw=3)
+        s.text(806, 330, "it began here", size=22, color="gold", align="r", valign="m")
     s.auto()
     s.fx(brand, "fade", 0, 500)
     s.fx(name, "rise", 150, 700)

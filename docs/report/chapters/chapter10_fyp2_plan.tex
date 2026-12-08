@@ -1,43 +1,43 @@
 \chapter{Remaining FYP Plan}
 \label{ch:fyp2-plan}
 
-The handbook treats the FYP-1 Final report as ``the contract for FYP-2.'' So this chapter spells out exactly what FYP-2 will add, how we plan to evaluate each addition, and when. Anything not listed here would need a bounded change request through handbook Form 12.
+The FYP handbook treats the FYP-1 Final report as the binding contract for FYP-2. This chapter defines the features and studies scheduled for FYP-2, how each piece will be evaluated, and the target timeline. Adding work outside this scope requires a bounded change request submitted through handbook Form 12.
 
 \section{Remaining Scope}
 
-FYP-1 gave us the full investigation loop and everything on the master plan's Iteration 2 list. What is left is mostly about evidence. Can Granite still do its job when the system and its failures are not ones we wrote ourselves? And can the product actually serve people who are not on the team?
+FYP-1 delivered the end-to-end investigation loop alongside the master plan's full Iteration 2 checklist. Remaining work centers mainly on empirical validity and operational readiness. We need to prove that Granite holds up on workflows and failures we did not engineer ourselves, and we need to harden the platform for external users.
 
 \begin{enumerate}
-\item \textbf{A system with natural failures.} A Retail Agent on the tau-bench retail domain~\cite{taubench}, whose failures come from the model, not from faults we inject. A five-task spike decides feasibility in the first week. Math Crew already gives natural failures (the small model failed 11 of 12 problems), and these are labelled first.
-\item \textbf{Labels for natural failures.} Two team members label the failing step of at least 50 natural failures independently, blind to Granite's answer, and report their agreement (Cohen's kappa). This item and the stakeholder interviews below were planned for FYP-1 and were not done.
-\item \textbf{Stakeholder interviews.} Four to six interviews with developers who build agent systems, to test whether the problem and the workflow match their practice before the user study.
-\item \textbf{The Who\&When boundary study with a language-model second opinion.} The converter built in FYP-1 imports the 184 failure logs~\cite{whowhen}. These logs have no step checks and cannot be replayed, so the study measures what ranking alone can do there, with a model's opinion offered beside it and labelled as unverified.
-\item \textbf{A LangGraph workflow we did not write.} The adapter and checkpoint fork are built and tested on our own graph. FYP-2 applies them to an open-source LangGraph application.
-\item \textbf{A durable hosted database with migrations}, replacing the demo's database that resets on every deploy.
-\item \textbf{Reviewer login and API keys}, so reviews record who decided and the SDK can send traces to a hosted instance.
+\item \textbf{A system with natural failures.} We will build a Retail Agent on the tau-bench retail domain~\cite{taubench} where failures arise naturally from model mistakes rather than synthetic fault injection. A five-task feasibility spike in Week 1 will decide whether to proceed. Math Crew already generates natural failures because the small model missed 11 of 12 problems, so we will label those cases first.
+\item \textbf{Labels for natural failures.} Two team members will independently label the originating step across at least 50 natural failures without seeing Granite's output, then report inter-annotator agreement via Cohen's kappa. Both this labelling effort and the stakeholder interviews below were originally scheduled for FYP-1 and carry over here.
+\item \textbf{Stakeholder interviews.} We will interview four to six developers who build agent systems to check how closely Granite's assumptions and workflow match real debugging practice ahead of the formal user study.
+\item \textbf{The Who\&When boundary study with a language-model second opinion.} Using the converter built in FYP-1, we will import all 184 Who\&When failure logs~\cite{whowhen}. Because these logs contain neither step checks nor replayable code, the study will measure standalone ranking accuracy alongside an optional LLM second opinion explicitly tagged as unverified.
+\item \textbf{A LangGraph workflow we did not write.} Our LangGraph adapter and checkpoint fork currently run against an internal graph. In FYP-2 we will point them at an existing open-source LangGraph application.
+\item \textbf{A durable hosted database with migrations.} We will replace the demo's ephemeral database, which currently wipes on every deployment, with persistent storage and versioned migrations.
+\item \textbf{Reviewer login and API keys.} Adding authentication lets review decisions log who signed off and lets the Python SDK push traces directly into a hosted deployment.
 \end{enumerate}
 
-\noindent If we have time left over, the master plan's CrewAI adapter and known-fix library come next. Those two get cut first if anything slips.
+\noindent Should schedule headroom remain, the CrewAI adapter and known-fix library from the master plan follow next and sit first in line to be dropped if time tightens.
 
 \section{Remaining Modules and Features}
 
-None of these items require a new architectural layer---the architecture already has slots for them (Chapter~\ref{ch:design}). The Retail Agent is simply a third workflow package alongside \texttt{refund\_desk} and \texttt{math\_crew}. The second opinion is a new hypothesis method in the API; it calls a model but never feeds the verdict. We already made the ranking change for long workflows at the end of FYP-1 (Chapter~\ref{ch:iteration2}), and every FYP-2 study will be pre-registered against that updated code. Login and keys live in the API layer. Migrations replace the current table-creation approach. And the core library still imports no web, database or network code, so the evaluation harness can keep calling it directly.
+Every planned addition slots into boundaries already laid out in the system architecture (Chapter~\ref{ch:design}). The Retail Agent will live as a third workflow package alongside \texttt{refund\_desk} and \texttt{math\_crew}. The second opinion will be added as a new API hypothesis method that queries a language model while remaining isolated from verdict calculation. Since the long-workflow ranking update landed at the close of FYP-1 (Chapter~\ref{ch:iteration2}), all FYP-2 benchmarks will pre-register against that revised code. Reviewer login and API keys belong in the API layer, where proper schema migrations will replace startup table creation. Throughout these additions, \texttt{granite\_core} will keep its strict isolation rule of zero web, database, or network imports so the evaluation harness can continue calling core functions directly.
 
 \section{Remaining Iterations}
 
 \begin{description}
-\item[Iteration 3 (FYP-2 weeks 1 to 7, ends at the FYP-2 Mid):] interviews, the hosted database with migrations, the Retail Agent spike and then the Retail Agent, natural-failure labelling, the Who\&When study with the second opinion, and the LangGraph application. Release v0.3.0.
-\item[Iteration 4 (weeks 9 to 14):] login and API keys, the full evaluation below, and the user study. Release v1.0.0.
+\item[Iteration 3 (FYP-2 weeks 1 to 7, ending at FYP-2 Mid):] Complete developer interviews, migrate to a hosted database with migrations, run the Retail Agent spike and build the agent, finish natural-failure labelling, execute the Who\&When study with the second opinion, and integrate the external LangGraph application. Ship release \texttt{v0.3.0}.
+\item[Iteration 4 (weeks 9 to 14):] Implement reviewer login and API keys, execute the full evaluation suite detailed below, and conduct the external user study. Ship release \texttt{v1.0.0}.
 \end{description}
 
 \section{Implementation Plan}
 
-Every item gets one owner and one reviewer. Work happens on a branch and merges through a pull request once CI is green---same process as FYP-1. Ownership follows the split in Table~\ref{tab:chapter3_iteration_plan-2}: Shahoud takes the Retail Agent, the interviews and the user study; Noor takes the labelling, the evaluation and the second opinion; Saif takes the database, login and keys, and the LangGraph application study.
+Every work item gets one designated owner and one peer reviewer, develops on a feature branch, and merges through a pull request only after CI passes. Ownership carries forward from Table~\ref{tab:chapter3_iteration_plan-2}. Shahoud owns the Retail Agent, developer interviews, and usability study. Noor owns failure labelling, benchmark execution, and the second-opinion feature. Saif owns database persistence and migrations, login and API keys, and the external LangGraph study.
 
 \section{Testing and Validation Plan}
 \label{sec:fyp2-evaluation}
 
-We pre-register every study: questions, setup, metrics and predictions are hashed before any run happens. Results report counts with Wilson 95\% intervals~\cite{wilson1927}, and we report ties and losses, not just wins. The big question for FYP-2 is straightforward: does Granite still find and prove the cause when the system and its failures are not ones we built?
+Every FYP-2 study will follow our pre-registration discipline by hashing research questions, setup details, metrics, and predictions before running experiments. Results will report raw counts paired with 95\% Wilson confidence intervals~\cite{wilson1927} and will disclose ties and losses openly. The central question for FYP-2 is whether Granite still identifies and proves failure causes when the team authored neither the system nor its faults.
 
 {\small
 \begin{longtable}{>{\raggedright\arraybackslash}p{0.17\linewidth}>{\raggedright\arraybackslash}p{0.28\linewidth}>{\raggedright\arraybackslash}p{0.24\linewidth}>{\raggedright\arraybackslash}p{0.21\linewidth}}
@@ -61,11 +61,11 @@ E6 Cost & All studies & Replays, model calls and wall time per finding & Patch-o
 \end{longtable}
 }
 
-Because the FYP-1 benchmarks already locked down the baselines and the coverage-thinning protocol, E1 and E2 can reuse them and the results stay directly comparable with Chapter~\ref{ch:iteration2}. MP-Bench makes a good point: many failures have more than one defensible cause~\cite{mpbench}. So E1 records every step a labeller considers a cause, then reports top-1 against whichever the labeller ranked first and top-3 against any of them.
+Studies E1 and E2 keep the exact baseline definitions and check-coverage protocol established in FYP-1 so FYP-2 numbers stay directly comparable with Chapter~\ref{ch:iteration2}. Following MP-Bench's observation that multi-agent failures often admit more than one valid root cause~\cite{mpbench}, E1 will record every step an annotator marks as causal, scoring top-1 against the primary step and top-3 against any annotated cause.
 
 \section{Deployment Plan}
 
-The public demo keeps running on Render's free tier, deployed automatically by CD once CI passes. In Iteration 3 we move the data to a hosted PostgreSQL database with proper schema migrations---right now a restart wipes everything, which is obviously not acceptable. Iteration 4 adds login. We also publish a Docker image for self-hosting, since that is the realistic deployment for any team whose traces contain sensitive data. Redaction stays on by default in both settings.
+The public demo will remain on Render's free tier with CI-gated continuous deployment. During Iteration 3 we will move persistence onto a hosted PostgreSQL database backed by schema migrations so recorded findings survive container restarts, followed by reviewer authentication in Iteration 4. We will also continue publishing Docker images for self-hosting, which is how teams handling sensitive traces are expected to run Granite. Pre-storage redaction stays enabled by default in both hosted and self-hosted setups.
 
 \section{Tentative Timeline}
 
@@ -88,8 +88,8 @@ The public demo keeps running on Render's free tier, deployed automatically by C
 \end{longtable}
 }
 
-\textbf{If time runs short}, we cut things in this order: first the CrewAI adapter and known-fix library, then reviewer login, then the second opinion. The Retail Agent, the labelling and E1 are non-negotiable. They answer the biggest objection anyone can raise against FYP-1---that we wrote both the faults and the checks.
+If the schedule tightens, scope will be trimmed in a fixed priority order. First to drop are the CrewAI adapter and known-fix library, followed by reviewer login, and then the LLM second opinion. The Retail Agent, dual-annotator failure labelling, and study E1 are protected from cuts because they directly test the biggest caveat of FYP-1, which is that our team wrote both the faults and the checks.
 
 \section{Expected Final Deliverables}
 
-What we hand in: release v1.0.0 deployed and self-hostable; the Retail Agent; evaluation results E1 through E6 together with their pre-registrations; interview and user-study records; the FYP-2 report, slides, poster and demonstration video; and updated Forms 10 and 13.
+At the end of FYP-2 we will deliver release \texttt{v1.0.0} both hosted online and packaged for self-hosting, the Retail Agent workflow, pre-registered results for evaluations E1 through E6, complete stakeholder interview and user-study records, the final FYP-2 report with slides, poster, and demonstration video, and updated Forms 10 and 13.

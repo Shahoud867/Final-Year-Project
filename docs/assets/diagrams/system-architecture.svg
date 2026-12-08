@@ -1,0 +1,274 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 740" width="1200" height="740" role="img" aria-labelledby="title desc">
+  <title id="title">Granite System Architecture — Modular Monolith</title>
+  <desc id="desc">Layered architecture of Granite showing the React web workbench, FastAPI application layer, pure-Python granite_core domain library with zero web/DB/network imports, runnable workflows and LangGraph SDK, Arize Phoenix and Langfuse connectors, SQLAlchemy persistence, and LLM providers.</desc>
+  <defs>
+    <style>
+      .sans { font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+      .mono { font-family: "JetBrains Mono", "Cascadia Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+      .h1 { font-size: 20px; font-weight: 700; fill: #10243E; letter-spacing: -0.3px; }
+      .sub { font-size: 12.5px; font-weight: 500; fill: #5A564E; }
+      .sec-title { font-size: 13.5px; font-weight: 700; fill: #10243E; }
+      .sec-sub { font-size: 11px; font-weight: 500; fill: #5A564E; }
+      .chip-t { font-size: 11px; font-weight: 700; fill: #10243E; }
+      .chip-d { font-size: 10px; font-weight: 450; fill: #403C36; }
+      .pill { font-size: 10px; font-weight: 700; letter-spacing: 0.25px; }
+      .edge-lbl { font-size: 9.8px; font-weight: 600; fill: #403C36; }
+    </style>
+    <marker id="arr-ink" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M1,1.5 L8.5,5 L1,8.5 z" fill="#403C36"/>
+    </marker>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M1,1.5 L8.5,5 L1,8.5 z" fill="#0A66D6"/>
+    </marker>
+    <marker id="arr-green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M1,1.5 L8.5,5 L1,8.5 z" fill="#1A8C3C"/>
+    </marker>
+  </defs>
+
+  <!-- Outer Paper Frame (legible on both GitHub Light and Dark themes) -->
+  <rect x="2" y="2" width="1196" height="736" rx="16" fill="#F7F6F3" stroke="#D8D4CB" stroke-width="1.5"/>
+
+  <!-- Subtle dot grid header accent -->
+  <rect x="2" y="2" width="1196" height="74" rx="16" fill="#FFFFFF"/>
+  <rect x="2" y="60" width="1196" height="16" fill="#FFFFFF"/>
+  <line x1="2" y1="76" x2="1198" y2="76" stroke="#E2DFD8" stroke-width="1"/>
+
+  <!-- Header Brand Dot & Title -->
+  <rect x="28" y="22" width="32" height="32" rx="8" fill="#10243E"/>
+  <polygon points="36,28 42,28 42,40 48,40 48,50 36,50 32,46 32,32" fill="#FFFFFF"/>
+  <polygon points="45,25 53,25 56,28 56,43 53,46 50,46 50,37 45,37" fill="#FFFFFF"/>
+  <circle cx="39" cy="44" r="3" fill="#4F9DFF"/>
+
+  <text x="72" y="38" class="sans h1">Granite — System Architecture</text>
+  <text x="72" y="57" class="sans sub">Modular monolith (ADR-001) · Enforced import boundaries via scripts/check_architecture.py (0 violations across 41 source files)</text>
+
+  <!-- Header Right Badges -->
+  <rect x="862" y="26" width="146" height="26" rx="13" fill="#EAF2FE" stroke="#A7C9FA" stroke-width="1"/>
+  <text x="935" y="43" text-anchor="middle" class="mono pill" fill="#0A52AD">TRACE SCHEMA v1</text>
+  <rect x="1018" y="26" width="154" height="26" rx="13" fill="#E8F5EC" stroke="#9DD5AE" stroke-width="1"/>
+  <text x="1095" y="43" text-anchor="middle" class="mono pill" fill="#0F7032">ZERO-I/O CORE</text>
+
+  <!-- ==================== ROW 1: CLIENTS & UI ==================== -->
+  <!-- Web Workbench -->
+  <rect x="28" y="94" width="746" height="100" rx="12" fill="#FFFFFF" stroke="#D8D4CB" stroke-width="1.2"/>
+  <rect x="28" y="94" width="6" height="100" rx="3" fill="#0A66D6"/>
+  <text x="48" y="117" class="sans sec-title">Web Workbench</text>
+  <text x="163" y="117" class="mono sec-sub">apps/web · React 19 · TypeScript · Vite 8 · WCAG AA Light &amp; Dark</text>
+  <rect x="652" y="103" width="108" height="20" rx="10" fill="#F0EEE8" stroke="#D8D4CB" stroke-width="1"/>
+  <text x="706" y="116.5" text-anchor="middle" class="mono pill" fill="#403C36">SPA + /docs</text>
+
+  <!-- Web View Pills -->
+  <g transform="translate(48, 130)">
+    <rect x="0" y="0" width="96" height="24" rx="6" fill="#F7F6F3" stroke="#E2DFD8"/>
+    <text x="48" y="15.5" text-anchor="middle" class="sans chip-d" font-weight="600">Inbox (V0–V3)</text>
+    <rect x="104" y="0" width="106" height="24" rx="6" fill="#F7F6F3" stroke="#E2DFD8"/>
+    <text x="157" y="15.5" text-anchor="middle" class="sans chip-d" font-weight="600">Runs &amp; DAG</text>
+    <rect x="218" y="0" width="116" height="24" rx="6" fill="#EAF2FE" stroke="#A7C9FA"/>
+    <text x="276" y="15.5" text-anchor="middle" class="sans chip-d" font-weight="700" fill="#0A52AD">Case File &amp; Rail</text>
+    <rect x="342" y="0" width="92" height="24" rx="6" fill="#F7F6F3" stroke="#E2DFD8"/>
+    <text x="388" y="15.5" text-anchor="middle" class="sans chip-d" font-weight="600">Fault Lab</text>
+    <rect x="442" y="0" width="104" height="24" rx="6" fill="#F7F6F3" stroke="#E2DFD8"/>
+    <text x="494" y="15.5" text-anchor="middle" class="sans chip-d" font-weight="600">Check Editor</text>
+    <rect x="554" y="0" width="156" height="24" rx="6" fill="#F7F6F3" stroke="#E2DFD8"/>
+    <text x="632" y="15.5" text-anchor="middle" class="sans chip-d" font-weight="600">Evaluation &amp; Connections</text>
+  </g>
+  <text x="48" y="180" class="sans sec-sub">Static bundle served by FastAPI (GRANITE_STATIC_DIR) in single-container deployment, or Vite dev proxy on :5173</text>
+
+  <!-- External Clients / SDK / CLI -->
+  <rect x="794" y="94" width="378" height="100" rx="12" fill="#FFFFFF" stroke="#D8D4CB" stroke-width="1.2"/>
+  <rect x="794" y="94" width="6" height="100" rx="3" fill="#10243E"/>
+  <text x="814" y="117" class="sans sec-title">SDK, Imports &amp; CI Clients</text>
+  <text x="814" y="138" class="mono chip-d">granite_sdk.Tracer + send()</text>
+  <text x="814" y="155" class="mono chip-d">POST /api/imports (Trace v1 / Who&amp;When)</text>
+  <text x="814" y="172" class="mono chip-d">scripts/smoke-test.sh · pytest tests/system</text>
+
+  <!-- Arrows Row 1 -> Row 2 -->
+  <line x1="395" y1="194" x2="395" y2="224" stroke="#0A66D6" stroke-width="1.8" marker-end="url(#arr-blue)"/>
+  <rect x="297" y="199" width="196" height="18" rx="9" fill="#F7F6F3"/>
+  <text x="395" y="211.5" text-anchor="middle" class="mono edge-lbl" fill="#0A52AD">REST JSON · Job Polling</text>
+
+  <line x1="983" y1="194" x2="983" y2="224" stroke="#403C36" stroke-width="1.6" marker-end="url(#arr-ink)"/>
+  <rect x="898" y="199" width="170" height="18" rx="9" fill="#F7F6F3"/>
+  <text x="983" y="211.5" text-anchor="middle" class="mono edge-lbl">HTTPS · Bearer Auth</text>
+
+  <!-- ==================== ROW 2: APPLICATION / API LAYER ==================== -->
+  <rect x="28" y="226" width="1144" height="118" rx="12" fill="#FFFFFF" stroke="#10243E" stroke-width="1.4"/>
+  <rect x="28" y="226" width="1144" height="30" rx="11" fill="#10243E"/>
+  <rect x="28" y="244" width="1144" height="12" fill="#10243E"/>
+  <text x="44" y="246" class="sans" font-size="12.5" font-weight="700" fill="#FFFFFF">Application &amp; HTTP Layer — apps/api (FastAPI · Uvicorn)</text>
+  <text x="1156" y="246" text-anchor="end" class="mono" font-size="10.5" font-weight="600" fill="#7CC0FF">39 endpoints · Only layer allowed network / DB / threads</text>
+
+  <!-- 5 Service Cards inside API -->
+  <g transform="translate(44, 268)">
+    <rect x="0" y="0" width="212" height="64" rx="8" fill="#FAF9F7" stroke="#E2DFD8"/>
+    <text x="12" y="19" class="sans chip-t">Security &amp; Guard</text>
+    <text x="12" y="35" class="sans chip-d">Bearer token · Rate limit (120/m)</text>
+    <text x="12" y="49" class="sans chip-d">256 KB / 4 MB cap · 411 · CSP</text>
+
+    <rect x="225" y="0" width="212" height="64" rx="8" fill="#FAF9F7" stroke="#E2DFD8"/>
+    <text x="237" y="19" class="sans chip-t">REST Routers &amp; Services</text>
+    <text x="237" y="35" class="sans chip-d">Runs · Findings · Experiments</text>
+    <text x="237" y="49" class="sans chip-d">Investigations · Checks · Batches</text>
+
+    <rect x="450" y="0" width="212" height="64" rx="8" fill="#FAF9F7" stroke="#E2DFD8"/>
+    <text x="462" y="19" class="sans chip-t">Background JobRunner</text>
+    <text x="462" y="35" class="sans chip-d">ThreadPoolExecutor (202 Accepted)</text>
+    <text x="462" y="49" class="sans chip-d">Restart recovery · Progress API</text>
+
+    <rect x="675" y="0" width="212" height="64" rx="8" fill="#FAF9F7" stroke="#E2DFD8"/>
+    <text x="687" y="19" class="sans chip-t">Token-Vault Privacy</text>
+    <text x="687" y="35" class="sans chip-d">PII tokenized on store (FR-SEC-01)</text>
+    <text x="687" y="49" class="sans chip-d">Originals restored only for replay</text>
+
+    <rect x="900" y="0" width="212" height="64" rx="8" fill="#FAF9F7" stroke="#E2DFD8"/>
+    <text x="912" y="19" class="sans chip-t">Reports &amp; Exports</text>
+    <text x="912" y="35" class="sans chip-d">Markdown · ReportLab PDF</text>
+    <text x="912" y="49" class="sans chip-d">Hashed JSON · pytest ZIP bundle</text>
+  </g>
+
+  <!-- Arrows Row 2 -> Row 3 -->
+  <line x1="315" y1="344" x2="315" y2="376" stroke="#0A66D6" stroke-width="1.8" marker-end="url(#arr-blue)"/>
+  <rect x="242" y="350" width="146" height="18" rx="9" fill="#F7F6F3"/>
+  <text x="315" y="362.5" text-anchor="middle" class="mono edge-lbl" fill="#0A52AD">Pure Python calls</text>
+
+  <line x1="754" y1="344" x2="754" y2="376" stroke="#403C36" stroke-width="1.6" marker-end="url(#arr-ink)"/>
+  <rect x="688" y="350" width="132" height="18" rx="9" fill="#F7F6F3"/>
+  <text x="754" y="362.5" text-anchor="middle" class="mono edge-lbl">Workflow registry</text>
+
+  <line x1="1039" y1="344" x2="1039" y2="376" stroke="#403C36" stroke-width="1.6" marker-end="url(#arr-ink)"/>
+  <rect x="965" y="350" width="148" height="18" rx="9" fill="#F7F6F3"/>
+  <text x="1039" y="362.5" text-anchor="middle" class="mono edge-lbl">Sync &amp; Write-back</text>
+
+  <!-- ==================== ROW 3: DOMAIN CORE, WORKFLOWS, CONNECTORS ==================== -->
+  <!-- Left: Pure Domain Core -->
+  <rect x="28" y="378" width="576" height="168" rx="12" fill="#FFFFFF" stroke="#0A66D6" stroke-width="2" stroke-dasharray="6 4"/>
+  <text x="44" y="401" class="sans sec-title" fill="#0A52AD">Pure Domain Core — packages/granite_core</text>
+  <rect x="372" y="386" width="218" height="22" rx="11" fill="#EAF2FE" stroke="#A7C9FA"/>
+  <text x="481" y="400.5" text-anchor="middle" class="mono pill" fill="#0A52AD">STDLIB + PYDANTIC ONLY (93% COV)</text>
+
+  <g transform="translate(44, 416)">
+    <!-- Row 1 of core modules -->
+    <rect x="0" y="0" width="131" height="54" rx="7" fill="#F7F6F3" stroke="#E2DFD8"/>
+    <text x="10" y="18" class="mono chip-t">trace · lineage</text>
+    <text x="10" y="33" class="sans chip-d">Canonical Trace v1</text>
+    <text x="10" y="46" class="sans chip-d">Data-flow DAG</text>
+
+    <rect x="138" y="0" width="131" height="54" rx="7" fill="#F7F6F3" stroke="#E2DFD8"/>
+    <text x="148" y="18" class="mono chip-t">dsl · checks</text>
+    <text x="148" y="33" class="sans chip-d">AST whitelist (no eval)</text>
+    <text x="148" y="46" class="sans chip-d">ABSTAIN on missing</text>
+
+    <rect x="276" y="0" width="131" height="54" rx="7" fill="#F7F6F3" stroke="#E2DFD8"/>
+    <text x="286" y="18" class="mono chip-t">attribution</text>
+    <text x="286" y="33" class="sans chip-d">Deterministic ranking</text>
+    <text x="286" y="46" class="sans chip-d">Weights 1.0 → 0.1</text>
+
+    <rect x="414" y="0" width="131" height="54" rx="7" fill="#EAF2FE" stroke="#A7C9FA"/>
+    <text x="424" y="18" class="mono chip-t" fill="#0A52AD">interventions</text>
+    <text x="424" y="33" class="sans chip-d">Check-derived patches</text>
+    <text x="424" y="46" class="sans chip-d">Atomic field invert</text>
+
+    <!-- Row 2 of core modules -->
+    <rect x="0" y="62" width="131" height="54" rx="7" fill="#E8F5EC" stroke="#9DD5AE"/>
+    <text x="10" y="80" class="mono chip-t" fill="#0F7032">verification</text>
+    <text x="10" y="95" class="sans chip-d">VR-1 &amp; VR-1/RX</text>
+    <text x="10" y="108" class="sans chip-d">Wilson 95% CI</text>
+
+    <rect x="138" y="62" width="131" height="54" rx="7" fill="#F7F6F3" stroke="#E2DFD8"/>
+    <text x="148" y="80" class="mono chip-t">investigation</text>
+    <text x="148" y="95" class="sans chip-d">Budgeted replay loop</text>
+    <text x="148" y="108" class="sans chip-d">Regression guard</text>
+
+    <rect x="276" y="62" width="131" height="54" rx="7" fill="#F7F6F3" stroke="#E2DFD8"/>
+    <text x="286" y="80" class="mono chip-t">lifecycle · ev</text>
+    <text x="286" y="95" class="sans chip-d">11 states · V0 → V3</text>
+    <text x="286" y="108" class="sans chip-d">SHA-256 ledger</text>
+
+    <rect x="414" y="62" width="131" height="54" rx="7" fill="#F7F6F3" stroke="#E2DFD8"/>
+    <text x="424" y="80" class="mono chip-t">redaction · fix</text>
+    <text x="424" y="95" class="sans chip-d">PII token vault</text>
+    <text x="424" y="108" class="sans chip-d">LLM fix proposal</text>
+  </g>
+
+  <!-- Middle: Workflows & SDK -->
+  <rect x="622" y="378" width="264" height="168" rx="12" fill="#FFFFFF" stroke="#D8D4CB" stroke-width="1.2"/>
+  <text x="638" y="401" class="sans sec-title">Workflows &amp; SDK</text>
+  <g transform="translate(636, 412)">
+    <rect x="0" y="0" width="236" height="27" rx="6" fill="#F7F6F3" stroke="#E2DFD8"/>
+    <text x="10" y="17" class="mono chip-d"><tspan font-weight="700" fill="#10243E">refund_desk</tspan> · 5 steps · 3 faults</text>
+
+    <rect x="0" y="32" width="236" height="27" rx="6" fill="#F7F6F3" stroke="#E2DFD8"/>
+    <text x="10" y="49" class="mono chip-d"><tspan font-weight="700" fill="#10243E">math_crew</tspan> · GSM8K · 4 steps</text>
+
+    <rect x="0" y="64" width="236" height="27" rx="6" fill="#F7F6F3" stroke="#E2DFD8"/>
+    <text x="10" y="81" class="mono chip-d"><tspan font-weight="700" fill="#10243E">refund_desk_langgraph</tspan> · parity</text>
+
+    <rect x="0" y="96" width="236" height="27" rx="6" fill="#EAF2FE" stroke="#A7C9FA"/>
+    <text x="10" y="113" class="mono chip-d" fill="#0A52AD"><tspan font-weight="700">granite_sdk</tspan> · Tracer + LangGraph</text>
+  </g>
+
+  <!-- Right: Connectors -->
+  <rect x="906" y="378" width="266" height="168" rx="12" fill="#FFFFFF" stroke="#D8D4CB" stroke-width="1.2"/>
+  <text x="922" y="401" class="sans sec-title">Connectors</text>
+  <text x="1008" y="401" class="mono sec-sub">granite_connectors</text>
+  <g transform="translate(920, 412)">
+    <rect x="0" y="0" width="238" height="36" rx="6" fill="#F7F6F3" stroke="#E2DFD8"/>
+    <text x="10" y="15" class="sans chip-t">Arize Phoenix (REST v1)</text>
+    <text x="10" y="29" class="sans chip-d">Spans in/out · granite.verdict annotations</text>
+
+    <rect x="0" y="43" width="238" height="36" rx="6" fill="#F7F6F3" stroke="#E2DFD8"/>
+    <text x="10" y="58" class="sans chip-t">Langfuse Cloud v4 (OTLP)</text>
+    <text x="10" y="72" class="sans chip-d">v2 observations · OTLP export · v3 scores</text>
+
+    <rect x="0" y="86" width="238" height="36" rx="6" fill="#F7F6F3" stroke="#E2DFD8"/>
+    <text x="10" y="101" class="sans chip-t">Who&amp;When Converter</text>
+    <text x="10" y="115" class="sans chip-d">ICML 2025 logs → Granite Trace v1</text>
+  </g>
+
+  <!-- Horizontal dependency arrows in Row 3 (Workflows/Connectors depend ONLY on Core) -->
+  <line x1="622" y1="462" x2="607" y2="462" stroke="#0A66D6" stroke-width="1.6" marker-end="url(#arr-blue)"/>
+
+  <!-- Arrows Row 2/3 -> Row 4 Infrastructure -->
+  <line x1="212" y1="546" x2="212" y2="578" stroke="#403C36" stroke-width="1.6" marker-end="url(#arr-ink)"/>
+  <rect x="136" y="552" width="152" height="18" rx="9" fill="#F7F6F3"/>
+  <text x="212" y="564.5" text-anchor="middle" class="mono edge-lbl">SQLAlchemy 2.0 ORM</text>
+
+  <line x1="600" y1="546" x2="600" y2="578" stroke="#1A8C3C" stroke-width="1.6" marker-end="url(#arr-green)"/>
+  <rect x="515" y="552" width="170" height="18" rx="9" fill="#F7F6F3"/>
+  <text x="600" y="564.5" text-anchor="middle" class="mono edge-lbl" fill="#0F7032">LLMProvider Protocol</text>
+
+  <line x1="1039" y1="546" x2="1039" y2="578" stroke="#403C36" stroke-width="1.6" marker-end="url(#arr-ink)"/>
+  <rect x="952" y="552" width="174" height="18" rx="9" fill="#F7F6F3"/>
+  <text x="1039" y="564.5" text-anchor="middle" class="mono edge-lbl">stdlib urllib · OTLP/REST</text>
+
+  <!-- ==================== ROW 4: DATA, MODELS, EXTERNAL ==================== -->
+  <!-- Persistence -->
+  <rect x="28" y="580" width="368" height="132" rx="12" fill="#FFFFFF" stroke="#D8D4CB" stroke-width="1.2"/>
+  <rect x="28" y="580" width="368" height="6" rx="3" fill="#10243E"/>
+  <text x="44" y="608" class="sans sec-title">Persistence &amp; Audit Ledger</text>
+  <text x="44" y="626" class="mono chip-d" fill="#0A52AD">SQLite (tested) · PostgreSQL URL ready</text>
+  <text x="44" y="646" class="sans chip-d">• 20 relational tables (runs, findings, hypotheses, replays)</text>
+  <text x="44" y="663" class="sans chip-d">• Append-only evidence (SHA-256), audit_log, check_versions</text>
+  <text x="44" y="680" class="sans chip-d">• Isolated redaction_vault table (never returned by API)</text>
+  <text x="44" y="697" class="sans chip-d">• Read-only evaluation JSONs (data/evaluations/)</text>
+
+  <!-- LLM Providers -->
+  <rect x="416" y="580" width="368" height="132" rx="12" fill="#FFFFFF" stroke="#D8D4CB" stroke-width="1.2"/>
+  <rect x="416" y="580" width="368" height="6" rx="3" fill="#1A8C3C"/>
+  <text x="432" y="608" class="sans sec-title">LLM Providers &amp; Recorded Cassettes</text>
+  <text x="432" y="626" class="mono chip-d" fill="#0F7032">GRANITE_LLM_MODE = recorded | live | auto</text>
+  <text x="432" y="646" class="sans chip-d">• Recorded Cassettes: prompt-hashed real model answers ($0)</text>
+  <text x="432" y="663" class="sans chip-d">• Local Ollama: llama3.2:3b (default) / qwen2.5:7b</text>
+  <text x="432" y="680" class="sans chip-d">• Hosted OpenAI-Compatible HTTP (GRANITE_OPENAI_*)</text>
+  <text x="432" y="697" class="sans chip-d">• Seed truth stores: tau-bench retail (75) &amp; GSM8K snapshot</text>
+
+  <!-- Observability Platforms -->
+  <rect x="804" y="580" width="368" height="132" rx="12" fill="#FFFFFF" stroke="#D8D4CB" stroke-width="1.2"/>
+  <rect x="804" y="580" width="368" height="6" rx="3" fill="#B26A00"/>
+  <text x="820" y="608" class="sans sec-title">External Observability Platforms</text>
+  <text x="820" y="626" class="mono chip-d" fill="#8A5200">Optional bi-directional sync (ADR-012)</text>
+  <text x="820" y="646" class="sans chip-d">• Arize Phoenix 21+: verified live roundtrip &amp; span annotations</text>
+  <text x="820" y="663" class="sans chip-d">• Langfuse Cloud v4.86+: verified live OTLP + v2/v3 scores</text>
+  <text x="820" y="680" class="sans chip-d">• API keys stay strictly in server environment variables</text>
+  <text x="820" y="697" class="sans chip-d">• Hosted Demo: Render Docker + GHCR automated CD</text>
+</svg>
